@@ -43,21 +43,29 @@ Thanksgiving is Thu Nov 27: try to have the code finished before it.
 
 ## Task 1 — Database schema (`database/`)
 
-**Goal:** create the 8 tables in SQLite with all their constraints. Worth 3 points.
+**Goal:** create the 8 tables in MySQL with all their constraints. Worth 3 points.
 
 Steps:
-1. Create `database/schema.sql` with one `CREATE TABLE` per table in [docs/relational_schemas.md](docs/relational_schemas.md), in this order (a table must exist before another points to it): `seller`, `buyer`, `category`, `listing`, `orders`, `payment`, `shipment`, `review`.
-2. For every table add:
-   - `PRIMARY KEY` (use `INTEGER PRIMARY KEY` for IDs so SQLite numbers them automatically).
+1. Create `database/schema.sql`. It starts with:
+   ```sql
+   DROP DATABASE IF EXISTS resale_platform;
+   CREATE DATABASE resale_platform;
+   USE resale_platform;
+   ```
+2. Then one `CREATE TABLE` per table in [docs/relational_schemas.md](docs/relational_schemas.md), in this order (a table must exist before another points to it): `seller`, `buyer`, `category`, `listing`, `orders`, `payment`, `shipment`, `review`. End each one with `ENGINE=InnoDB`.
+3. For every table add:
+   - `PRIMARY KEY` — IDs as `INT AUTO_INCREMENT PRIMARY KEY`.
    - `FOREIGN KEY (...) REFERENCES ...` for every FK.
    - `NOT NULL` on columns that must always have a value (names, prices, dates, every FK because participation is total).
    - `UNIQUE` on `username` and `email` in `seller` and `buyer`.
    - `CHECK` rules, for example: `price > 0`, `quantity >= 0`, `rating BETWEEN 1 AND 5`, `status IN (...)`.
-3. Create `database/create_db.py` that deletes any old `resale.db`, creates a new one, runs `PRAGMA foreign_keys = ON;` and executes `schema.sql`.
-4. Run it and open the database to check the 8 tables exist.
+   - Good types: `DECIMAL(10,2)` for money, `DATE` for dates, `VARCHAR(n)` for text, `CHAR(2)` for state.
+   - `condition` is a reserved word in MySQL: write it as `` `condition` `` (with backticks) or rename it `item_condition` (then update the docs too).
+4. Create `app/config.example.py` with `HOST`, `USER`, `PASSWORD`, `DATABASE = "resale_platform"`, and make sure `app/config.py` is in `.gitignore`.
+5. Run `mysql -u root -p < database/schema.sql` and check with `SHOW TABLES;`.
 
 Done when:
-- [ ] `python database/create_db.py` creates `database/resale.db` with 8 empty tables
+- [ ] `mysql -u root -p < database/schema.sql` creates `resale_platform` with 8 empty tables, without errors
 - [ ] Inserting a listing with a `seller_ID` that does not exist **fails** (proves the FK works)
 - [ ] Inserting a review with `rating = 7` **fails** (proves the CHECK works)
 
@@ -66,7 +74,7 @@ Done when:
 **Goal:** fill every table with realistic fake data using a script. Worth 3 points (the script must be submitted).
 
 Steps:
-1. Create `data/generate_data.py` using only `random` and `datetime` (no Faker — it needs pip).
+1. Create `data/generate_data.py` using only `random` and `datetime` (no Faker). It **writes `database/data.sql`** (one `INSERT` per row, starting with `USE resale_platform;`), so the grader can load the data with MySQL alone.
 2. Use lists of sample first names, last names, cities, item titles, carriers, etc.
 3. Suggested amounts: 10 categories, 30 sellers, 50 buyers, 150 listings, 200 orders, ~220 payments, ~180 shipments, ~120 reviews.
 4. Keep the data consistent:
@@ -75,27 +83,30 @@ Steps:
    - `ship_date` ≥ `order_date`, `delivery_date` ≥ `ship_date`
    - only buyers who ordered an item review it
 5. Use `random.seed(4402)` so everyone gets the same data.
+6. Insert in the same order as the tables are created (parents before children), so no FK fails.
 
 Done when:
-- [ ] `python data/generate_data.py` fills `resale.db` without errors
+- [ ] `python data/generate_data.py` writes `database/data.sql`
+- [ ] `mysql -u root -p resale_platform < database/data.sql` loads it without errors
 - [ ] Every table has rows (`SELECT COUNT(*)` for each table)
+- [ ] `database/data.sql` is committed
 
 ## Task 3 — Test queries (`queries/`)
 
 **Goal:** 5 queries that show the database works. Worth 2 (code) + 2 (report) points.
 
 Steps:
-1. Create `queries/test_queries.sql` with 5 queries, each with a comment explaining what it answers. Use different SQL features. Ideas:
+1. Create `queries/test_queries.sql` (starts with `USE resale_platform;`) with 5 queries, each with a comment explaining what it answers. Use different SQL features. Ideas:
    1. Number of active listings and average price per category (`JOIN` + `GROUP BY`)
    2. Top 5 sellers by total sales revenue (`JOIN` across orders, listing, seller + `ORDER BY` + `LIMIT`)
    3. Buyers who have never written a review (`NOT IN` / `NOT EXISTS`)
    4. Orders paid but not shipped yet (`LEFT JOIN` … `IS NULL`)
    5. Listings with an average rating ≥ 4 and at least 3 reviews (`GROUP BY` + `HAVING`)
-2. Create `queries/run_queries.py` that runs the 5 queries and prints each result as a table.
-3. Save the output in `queries/sample_output.txt` (the report needs sample outcomes).
+2. Run them: `mysql -u root -p -t resale_platform < queries/test_queries.sql` (`-t` prints the results as tables).
+3. Save the output in `queries/sample_output.txt` (the report needs sample outcomes): add `> queries/sample_output.txt` to the command above.
 
 Done when:
-- [ ] `python queries/run_queries.py` prints 5 results, none empty
+- [ ] The command prints 5 results, none empty
 - [ ] `queries/sample_output.txt` is committed
 
 ## Task 4 — Seller interface + main menu (`app/`)
@@ -103,7 +114,7 @@ Done when:
 **Goal:** CLI for sellers, plus the pieces the other interfaces share. Part of 2.5 (code) + 2 (report) points.
 
 Steps:
-1. `app/db.py`: a `get_connection()` function that opens `database/resale.db` with `PRAGMA foreign_keys = ON`. Push this first so Tasks 5 and 6 can use it.
+1. `app/db.py`: a `get_connection()` function that uses `mysql.connector.connect(...)` with the values from `app/config.py`. Push this first so Tasks 5 and 6 can use it. Always use parameters (`cursor.execute("... WHERE seller_ID = %s", (seller_id,))`), never build SQL by joining strings, and call `conn.commit()` after INSERT/UPDATE/DELETE.
 2. `app/main.py`: main menu → 1) Seller 2) Buyer 3) Admin 0) Exit.
 3. `app/seller_ui.py`: the seller enters their `seller_ID`, then can:
    - **Insert** a new listing
@@ -141,9 +152,9 @@ Done when: same checklist as Task 4.
 ## Task 7 — README, final test, ZIP
 
 Steps:
-1. Rewrite the "How to run" part of `README.md` with **detailed** steps for someone who has never seen the project: install Python, download, each command, what they should see.
+1. Rewrite the "How to run" part of `README.md` with **detailed** steps for someone who has never seen the project: install MySQL 8 and Python, download, `pip install -r requirements.txt`, create `app/config.py`, each command (Windows and Mac), and what they should see.
 2. On a computer that never ran the project, follow the README exactly from zero. Fix anything that fails.
-3. Build the ZIP: `database/`, `data/`, `queries/`, `app/`, `README.md`.
+3. Build the ZIP: `database/` (schema.sql + data.sql), `data/`, `queries/`, `app/` (with `config.example.py`, **without** your `config.py`), `requirements.txt`, `README.md`.
 
 Done when:
 - [ ] A teammate who did not write the code runs everything only by reading the README

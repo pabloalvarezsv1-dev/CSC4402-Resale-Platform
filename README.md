@@ -47,14 +47,16 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 | 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | ⬜ |
 | 5 | README with **detailed instructions** to run everything | 2 | ⬜ |
 
-> ⚠️ "If we are unable to run your code, you will only be partially graded." Everything must run on a clean computer with **only Python installed**.
+> ⚠️ "If we are unable to run your code, you will only be partially graded." Everything must run on a clean computer with **only MySQL and Python installed**, following the README.
 
 ---
 
 ## Technical decisions (rules for everyone)
 
-- **Database:** SQLite (one file, `database/resale.db`, nothing to install — recommended by the professor).
-- **Language:** Python 3.10 or newer, **standard library only** (`sqlite3`, `random`, `datetime`). No `pip install` — the grader must be able to run it as is.
+- **Database:** MySQL 8.0 or newer (one of the two systems the professor recommends). Database name: `resale_platform`. Engine: InnoDB (needed for foreign keys). MySQL 8.0.16+ is required so `CHECK` constraints are enforced.
+- **Database files we submit:** `database/schema.sql` (tables) and `database/data.sql` (all the data as `INSERT`s). The grader can load both with only MySQL — no Python needed for that part.
+- **Language:** Python 3.10 or newer. Allowed packages: the standard library + **`mysql-connector-python`** only (listed in `requirements.txt`). Nothing else.
+- **Connection settings:** each person copies `app/config.example.py` to `app/config.py` and puts their own MySQL user and password there. `config.py` is in `.gitignore` — **never commit your password**.
 - **Interfaces:** command-line (CLI) menus in Python.
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
 - **Design is frozen:** the 8 tables in [docs/relational_schemas.md](docs/relational_schemas.md). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together.
@@ -69,10 +71,11 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 ├── TASKS.md               ← step-by-step tasks and who owns each one
 ├── CONTRIBUTING.md        ← Git workflow
 ├── docs/                  ← E-R diagram, relational schemas
-├── database/              ← schema.sql (CREATE TABLE) and resale.db
-├── data/                  ← generate_data.py (synthetic data script)
-├── queries/               ← test_queries.sql + run_queries.py
-├── app/                   ← CLI user interfaces
+├── requirements.txt       ← mysql-connector-python
+├── database/              ← schema.sql (CREATE TABLE) + data.sql (INSERTs)
+├── data/                  ← generate_data.py (writes database/data.sql)
+├── queries/               ← test_queries.sql + sample_output.txt
+├── app/                   ← CLI user interfaces + config.example.py
 └── report/                ← report drafts, screenshots, final PDF
 ```
 
@@ -81,15 +84,20 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 ## How to run (final instructions — will be completed in Task 7)
 
 ```bash
-# 1. Create the database and tables
-python database/create_db.py
+# 0. One time: install the MySQL connector for Python
+pip install -r requirements.txt
 
-# 2. Fill it with synthetic data
-python data/generate_data.py
+# 1. Create the database and the 8 tables
+mysql -u root -p < database/schema.sql
+
+# 2. Load the synthetic data
+mysql -u root -p resale_platform < database/data.sql
 
 # 3. Run the 5 test queries
-python queries/run_queries.py
+mysql -u root -p resale_platform < queries/test_queries.sql
 
-# 4. Open the user interface
+# 4. Open the user interface (after creating app/config.py)
 python app/main.py
 ```
+
+To regenerate the data (only if the data script changes): `python data/generate_data.py` → rewrites `database/data.sql`.

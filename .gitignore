@@ -6,5 +6,5 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
-# local test databases (the final resale.db is added on purpose at the end)
-*.db-journal
+# personal MySQL settings (each person has their own)
+app/config.py

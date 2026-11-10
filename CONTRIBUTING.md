@@ -72,10 +72,10 @@ git push
 
 ## Before you open a Pull Request — checklist
 
-- [ ] It runs from a fresh start: `create_db.py` → `generate_data.py` → your part
-- [ ] Python standard library only (no `pip install`)
+- [ ] It runs from a fresh start: `schema.sql` → `data.sql` → your part
+- [ ] Python: standard library + `mysql-connector-python` only
 - [ ] Table and column names match [docs/relational_schemas.md](docs/relational_schemas.md)
-- [ ] No passwords, personal data or `.db` files from your own testing that don't belong in the repo
+- [ ] Your `app/config.py` (with your MySQL password) is **not** in the commit
 
 ## Participation (2 points, graded individually)
 

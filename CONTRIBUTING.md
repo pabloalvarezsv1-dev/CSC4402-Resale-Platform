@@ -1,16 +1,15 @@
 # How we work (Git workflow)
 
-Same workflow as our other team projects: **one issue → one branch → one Pull Request into `dev`**.
+**One issue → one branch → one Pull Request into `main`**, reviewed by a teammate before it is merged.
 
 ## Branches
 
 | Branch | What it is | Who writes to it |
 |---|---|---|
-| `main` | The final version we submit. Only changes when `dev` is stable. | Merged from `dev` at the end |
-| `dev` | Where everyone's work comes together. | Only through Pull Requests |
+| `main` | Where everyone's work comes together; the version we submit. | Only through reviewed Pull Requests |
 | `issue-<number>-<short-name>` | Your work on one task. Example: `issue-3-test-queries` | You |
 
-**Never push directly to `main` or `dev`.**
+**Never push directly to `main`.** We use a single main branch (no `dev`): the project is short and every Pull Request is reviewed, so `main` stays working.
 
 ## Step by step for every task
 
@@ -23,11 +22,11 @@ Same workflow as our other team projects: **one issue → one branch → one Pul
 ```bash
 git clone https://github.com/<owner>/<repo>.git   # only the first time
 cd <repo>
-git checkout dev
-git pull origin dev
+git checkout main
+git pull origin main
 ```
 
-### 3. Create your branch from `dev`
+### 3. Create your branch from `main`
 
 ```bash
 git checkout -b issue-3-test-queries
@@ -51,21 +50,21 @@ git push -u origin issue-3-test-queries
 
 ### 6. Open a Pull Request
 - On GitHub: **Compare & pull request**.
-- **Base: `dev`** ← compare: your branch. (Not `main`.)
+- **Base: `main`** ← compare: your branch.
 - Title: same as the issue. In the description write `Closes #3` and how to test it.
 - Ask at least **one teammate** to review.
 
 ### 7. Review and merge
 - The reviewer runs the code on their own computer, then approves or asks for changes.
-- After approval, merge into `dev` and delete the branch.
+- After approval, merge into `main` and delete the branch. `Closes #3` closes the issue automatically.
 
-### 8. If `dev` changed while you worked
+### 8. If `main` changed while you worked
 
 ```bash
-git checkout dev
-git pull origin dev
+git checkout main
+git pull origin main
 git checkout issue-3-test-queries
-git merge dev
+git merge main
 # fix conflicts if any, then:
 git push
 ```

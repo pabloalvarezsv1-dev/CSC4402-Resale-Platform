@@ -41,8 +41,8 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 
 | # | Item | Points | Status |
 |---|---|---|---|
-| 1 | Database relations **with constraints** (PK, FK, NOT NULL, CHECK) | 3 | ⬜ |
-| 2 | Data in the database (synthetic is fine) **+ the script that generated it** | 3 | ⬜ |
+| 1 | Database relations **with constraints** (PK, FK, NOT NULL, CHECK) | 3 | ✅ `database/schema.sql` |
+| 2 | Data in the database (synthetic is fine) **+ the script that generated it** | 3 | ✅ `data/generate_data.py` → `database/data.sql` |
 | 3 | 5 test queries in an **executable file** | 2 | ⬜ |
 | 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | ⬜ |
 | 5 | README with **detailed instructions** to run everything | 2 | ⬜ |

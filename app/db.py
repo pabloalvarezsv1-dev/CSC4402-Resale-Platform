@@ -8,6 +8,8 @@ def get_connection():
         user=config.USER,
         password=config.PASSWORD,
         database=config.DATABASE,
+        client_flags=[mysql.connector.ClientFlag.FOUND_ROWS],
+
     )
 
 

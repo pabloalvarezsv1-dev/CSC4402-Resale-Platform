@@ -26,8 +26,8 @@ TODAY = date(2026, 11, 10)
 # How many rows to create
 NUM_SELLERS = 30
 NUM_BUYERS = 50
-NUM_LISTINGS = 150
-NUM_ORDERS = 200
+NUM_LISTINGS = 300
+NUM_ORDERS = 150
 
 # Where to write the output: <repo>/database/data.sql
 OUTPUT_FILE = Path(__file__).resolve().parent.parent / "database" / "data.sql"

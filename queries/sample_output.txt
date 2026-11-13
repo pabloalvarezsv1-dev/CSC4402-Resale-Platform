@@ -6,95 +6,93 @@
 +-------------------+-----------------+----------------+-----------+
 | category          | active_listings | units_in_stock | avg_price |
 +-------------------+-----------------+----------------+-----------+
-| Tools             |              11 |             38 |    100.62 |
-| Sports & Outdoors |              10 |             31 |    249.22 |
-| Books             |               7 |             21 |     56.12 |
-| Electronics       |               7 |             16 |    418.54 |
-| Furniture         |               6 |             17 |    154.73 |
-| Shoes             |               6 |              8 |    108.62 |
-| Toys & Games      |               5 |             16 |     74.05 |
-| Clothing          |               4 |              8 |     41.14 |
-| Video Games       |               4 |             18 |     44.61 |
-| Home & Kitchen    |               2 |              6 |     43.54 |
+| Tools             |              34 |             98 |    124.65 |
+| Sports & Outdoors |              28 |             90 |    238.14 |
+| Books             |              25 |             75 |     50.98 |
+| Electronics       |              24 |             69 |    402.04 |
+| Video Games       |              22 |             56 |     35.18 |
+| Furniture         |              19 |             54 |    204.24 |
+| Toys & Games      |              19 |             64 |     90.71 |
+| Home & Kitchen    |              18 |             53 |    162.94 |
+| Shoes             |              18 |             54 |     97.07 |
+| Clothing          |              17 |             40 |     76.80 |
 +-------------------+-----------------+----------------+-----------+
 +-----------------------------------------+
 | test                                    |
 +-----------------------------------------+
 | Query 2: Top 5 sellers by sales revenue |
 +-----------------------------------------+
-+-----------+------------------+--------------+-------------+---------------+
-| seller_ID | seller           | city         | orders_sold | total_revenue |
-+-----------+------------------+--------------+-------------+---------------+
-|         8 | Mark Lopez       | New Orleans  |           9 |       2302.90 |
-|         5 | Thomas Williams  | Lake Charles |           5 |       2252.76 |
-|         1 | William Lopez    | Lake Charles |           7 |       2190.45 |
-|        10 | Patricia Jackson | Lafayette    |           8 |       1863.30 |
-|        23 | Grace Wilson     | Houston      |           7 |       1846.30 |
-+-----------+------------------+--------------+-------------+---------------+
++-----------+-----------------+--------------+-------------+---------------+
+| seller_ID | seller          | city         | orders_sold | total_revenue |
++-----------+-----------------+--------------+-------------+---------------+
+|        11 | Mary White      | Baton Rouge  |          10 |       1938.06 |
+|        22 | Patricia Martin | Lake Charles |          10 |       1820.11 |
+|        23 | Grace Wilson    | Houston      |           7 |       1741.97 |
+|         1 | William Lopez   | Lake Charles |           5 |       1324.31 |
+|         9 | Nancy Moore     | Shreveport   |           6 |       1308.71 |
++-----------+-----------------+--------------+-------------+---------------+
 +----------------------------------------------------------------+
 | test                                                           |
 +----------------------------------------------------------------+
 | Query 3: Buyers with delivered orders who never wrote a review |
 +----------------------------------------------------------------+
-+----------+------------------+----------------------------+
-| buyer_ID | buyer            | email                      |
-+----------+------------------+----------------------------+
-|        2 | Elizabeth Garcia | elizabeth.garcia32@lsu.edu |
-|        3 | Mark Martinez    | mark.martinez33@lsu.edu    |
-|       30 | Joshua Perez     | joshua.perez60@outlook.com |
-+----------+------------------+----------------------------+
++----------+----------------+----------------------------+
+| buyer_ID | buyer          | email                      |
++----------+----------------+----------------------------+
+|        1 | Nancy Johnson  | nancy.johnson31@gmail.com  |
+|       14 | Jessica Thomas | jessica.thomas44@yahoo.com |
+|       15 | Nancy Thomas   | nancy.thomas45@icloud.com  |
+|       21 | Linda Smith    | linda.smith51@gmail.com    |
+|       36 | Mary Jones     | mary.jones66@lsu.edu       |
++----------+----------------+----------------------------+
 +-----------------------------------------------------+
 | test                                                |
 +-----------------------------------------------------+
 | Query 4: Paid orders that have not been shipped yet |
 +-----------------------------------------------------+
-+----------+------------+------------------------------------+----------------------+---------+--------------+
-| order_ID | order_date | title                              | seller               | paid    | days_waiting |
-+----------+------------+------------------------------------+----------------------+---------+--------------+
-|       69 | 2024-09-05 | Polo Shirt (Like New)              | Luis Landry          |   72.65 |          796 |
-|      117 | 2024-09-26 | GoPro Hero 10 (Good)               | Grace Wilson         |  497.25 |          775 |
-|       46 | 2024-11-24 | Jordan 1 Mid (New)                 | Andrew Martinez      |   94.23 |          716 |
-|       11 | 2025-05-02 | Mountain Bike (Like New)           | Mark Lopez           |  151.78 |          557 |
-|      134 | 2025-07-17 | Catan Board Game (Fair)            | Camila Perez         |  222.92 |          481 |
-|      145 | 2025-08-01 | Kayak Paddle (Like New)            | William Lopez        |  688.32 |          466 |
-|      102 | 2025-12-13 | Dresser (Good)                     | Barbara Thibodeaux   |  285.67 |          332 |
-|       42 | 2025-12-23 | Levi's Jeans (Fair)                | Barbara Thibodeaux   |   13.71 |          322 |
-|      113 | 2025-12-27 | Coffee Table (Like New)            | Carlos Hebert        |  111.70 |          318 |
-|       67 | 2026-04-28 | DeWalt Drill (Like New)            | Kevin Garcia         |  283.74 |          196 |
-|      196 | 2026-06-03 | Zelda: Tears of the Kingdom (Good) | Elizabeth Thibodeaux |   53.47 |          160 |
-|       76 | 2026-06-19 | Golf Clubs (New)                   | Sofia Hebert         |  110.09 |          144 |
-|        2 | 2026-06-22 | Nike Hoodie (Like New)             | Kevin Sanchez        |   29.74 |          141 |
-|      121 | 2026-06-27 | Craftsman Tool Set (Good)          | Elizabeth Thibodeaux |  134.55 |          136 |
-|      164 | 2026-06-28 | Converse Chuck 70 (Like New)       | Mary White           |  164.32 |          135 |
-|       77 | 2026-07-12 | Dresser (Good)                     | Barbara Thibodeaux   |  571.34 |          121 |
-|      180 | 2026-07-17 | Instant Pot (Like New)             | Camila Perez         |   69.54 |          116 |
-|      188 | 2026-08-04 | iPhone 13 (Like New)               | Thomas Williams      | 1123.58 |           98 |
-|      120 | 2026-08-05 | Columbia Rain Jacket (Good)        | Luis Landry          |   98.32 |           97 |
-|      193 | 2026-08-08 | Instant Pot (Like New)             | Camila Perez         |   34.77 |           94 |
-|       47 | 2026-08-29 | Nike Hoodie (Good)                 | Elizabeth Martin     |   30.14 |           73 |
-|      176 | 2026-09-02 | iPhone 13 (Good)                   | Patricia Jackson     |  235.08 |           69 |
-|      132 | 2026-09-17 | Bookshelf (Like New)               | Maria Broussard      |  577.70 |           54 |
-|      124 | 2026-09-23 | Ninja Air Fryer (Good)             | Joseph Lewis         |  115.56 |           48 |
-|      168 | 2026-09-29 | Catan Board Game (Like New)        | William Lopez        |   49.84 |           42 |
-|      103 | 2026-11-08 | Milwaukee Impact Driver (New)      | Mark Lopez           |   56.72 |            2 |
-+----------+------------+------------------------------------+----------------------+---------+--------------+
++----------+------------+----------------------------------+----------------------+--------+--------------+
+| order_ID | order_date | title                            | seller               | paid   | days_waiting |
++----------+------------+----------------------------------+----------------------+--------+--------------+
+|       17 | 2024-04-25 | Fishing Rod (Good)               | Mary White           | 153.18 |          929 |
+|       86 | 2024-09-04 | Calculus Textbook (Good)         | Nancy Moore          |  57.81 |          797 |
+|       36 | 2025-02-23 | LSU T-Shirt (Fair)               | Grace Wilson         | 104.53 |          625 |
+|       13 | 2025-06-14 | Keurig Coffee Maker (Like New)   | Sofia Moore          | 299.68 |          514 |
+|      131 | 2025-08-11 | Mario Kart 8 (Like New)          | Thomas Williams      |  59.70 |          456 |
+|       25 | 2025-09-05 | Craftsman Tool Set (Good)        | Elizabeth Thibodeaux | 269.10 |          431 |
+|       48 | 2025-12-04 | Mountain Bike (Fair)             | Jennifer Hebert      | 285.90 |          341 |
+|      106 | 2026-02-06 | Milwaukee Impact Driver (Fair)   | Camila Perez         | 180.72 |          277 |
+|       96 | 2026-02-21 | Golf Clubs (New)                 | Sofia Hebert         | 220.18 |          262 |
+|        2 | 2026-03-01 | Ninja Air Fryer (New)            | Kevin Sanchez        | 232.62 |          254 |
+|      126 | 2026-03-14 | Golf Clubs (New)                 | Sofia Hebert         | 110.09 |          241 |
+|       63 | 2026-05-05 | Dell Monitor 27in (Good)         | Barbara Thibodeaux   | 562.28 |          189 |
+|      140 | 2026-05-16 | Bluetooth Speaker (Like New)     | Grace Wilson         |  52.78 |          178 |
+|       20 | 2026-05-26 | Harry Potter Box Set (Good)      | Joseph Lewis         |  68.01 |          168 |
+|       32 | 2026-06-16 | Dyson Vacuum (Good)              | Jose Jones           | 196.62 |          147 |
+|       65 | 2026-06-29 | Dumbbell Set (Like New)          | William Lopez        | 249.98 |          134 |
+|       42 | 2026-07-05 | Kayak Paddle (Good)              | Patricia Martin      | 266.24 |          128 |
+|      143 | 2026-07-11 | New Balance 550 (New)            | Mary White           |  49.29 |          122 |
+|       38 | 2026-08-10 | Dyson Vacuum (Good)              | Elizabeth Thibodeaux | 158.29 |           92 |
+|       23 | 2026-08-11 | Call of Duty (Good)              | Jose Jones           |  54.69 |           91 |
+|       21 | 2026-08-19 | Ryobi Leaf Blower (Like New)     | Elizabeth Martin     | 108.32 |           83 |
+|      137 | 2026-08-23 | Calculus Textbook (Good)         | Grace Wilson         |  48.71 |           79 |
+|      119 | 2026-08-24 | Levi's Jeans (Good)              | Sofia Hebert         |  63.69 |           78 |
+|        8 | 2026-09-18 | New Balance 550 (Like New)       | Patricia Martin      | 249.90 |           53 |
+|       33 | 2026-10-10 | Bar Stools (set of 2) (Like New) | Jennifer Hebert      |  62.78 |           31 |
+|       78 | 2026-10-11 | Converse Chuck 70 (Good)         | Camila Perez         |  58.28 |           30 |
+|       82 | 2026-10-31 | Bar Stools (set of 2) (Like New) | Jennifer Hebert      |  62.78 |           10 |
+|       68 | 2026-11-01 | GoPro Hero 10 (Good)             | Michael Taylor       | 397.58 |            9 |
+|       79 | 2026-11-01 | Ninja Air Fryer (Good)           | Joseph Lewis         | 115.56 |            9 |
++----------+------------+----------------------------------+----------------------+--------+--------------+
 +-----------------------------------------------------------------------+
 | test                                                                  |
 +-----------------------------------------------------------------------+
 | Query 5: Sellers with an average rating of 4 or more (min. 3 reviews) |
 +-----------------------------------------------------------------------+
-+-----------+----------------------+---------+------------+
-| seller_ID | seller               | reviews | avg_rating |
-+-----------+----------------------+---------+------------+
-|        23 | Grace Wilson         |       4 |       5.00 |
-|        20 | Lisa Jones           |       3 |       5.00 |
-|         9 | Nancy Moore          |       4 |       4.75 |
-|        11 | Mary White           |       6 |       4.67 |
-|        14 | Kevin Sanchez        |       3 |       4.67 |
-|        10 | Patricia Jackson     |       3 |       4.67 |
-|        29 | Elizabeth Martin     |       5 |       4.60 |
-|        30 | Elizabeth Thibodeaux |       3 |       4.33 |
-|        26 | Luis Landry          |       7 |       4.00 |
-|        24 | Barbara Thibodeaux   |       3 |       4.00 |
-|        21 | Carlos Hebert        |       3 |       4.00 |
-+-----------+----------------------+---------+------------+
++-----------+-----------------+---------+------------+
+| seller_ID | seller          | reviews | avg_rating |
++-----------+-----------------+---------+------------+
+|        11 | Mary White      |       4 |       5.00 |
+|        27 | Kevin Garcia    |       3 |       4.67 |
+|        22 | Patricia Martin |       5 |       4.00 |
+|         1 | William Lopez   |       3 |       4.00 |
++-----------+-----------------+---------+------------+

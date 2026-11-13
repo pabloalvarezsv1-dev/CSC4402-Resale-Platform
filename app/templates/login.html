@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card login">
+  <h1>Seller sign in</h1>
+  <p class="muted">Enter your seller ID to manage your listings.</p>
+  <form action="{{ url_for('enter') }}" method="post">
+    <label for="seller_id">Seller ID</label>
+    <input id="seller_id" name="seller_id" type="number" min="1" required autofocus>
+    <button type="submit" class="btn primary">Enter</button>
+  </form>
+</section>
+{% endblock %}

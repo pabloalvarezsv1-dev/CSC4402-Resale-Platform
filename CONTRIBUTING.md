@@ -72,7 +72,8 @@ git push
 ## Before you open a Pull Request — checklist
 
 - [ ] It runs from a fresh start: `schema.sql` → `data.sql` → your part
-- [ ] Python: standard library + `mysql-connector-python` only
+- [ ] Python: standard library + `mysql-connector-python` + `flask` only
+- [ ] The app still starts with `python3 app/main.py` and the pages you touched work
 - [ ] Table and column names match [docs/relational_schemas.md](docs/relational_schemas.md)
 - [ ] Your `app/config.py` (with your MySQL password) is **not** in the commit
 

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block nav %}
-  {% include "seller_nav.html" %}
+  {% include "seller/nav.html" %}
 {% endblock %}
 
 {% block content %}
@@ -44,7 +44,7 @@
         <td>
           {% if o.status == "Paid" %}
             {# Paid: the seller can ship it #}
-            <form class="inline" action="{{ url_for('ship', order_id=o.order_ID) }}" method="post">
+            <form class="inline" action="{{ url_for('seller.ship', order_id=o.order_ID) }}" method="post">
               <select name="carrier" required>
                 {% for c in carriers %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
               </select>
@@ -56,7 +56,7 @@
             {# Shipped: show tracking and let the seller confirm delivery #}
             <div class="small">{{ o.carrier }} · {{ o.tracking_number }}</div>
             <div class="small muted">shipped {{ o.ship_date.strftime("%b %d, %Y") }}</div>
-            <form class="inline" action="{{ url_for('delivered', order_id=o.order_ID) }}" method="post">
+            <form class="inline" action="{{ url_for('seller.delivered', order_id=o.order_ID) }}" method="post">
               <button type="submit" class="btn small">Mark delivered</button>
             </form>
           {% else %}

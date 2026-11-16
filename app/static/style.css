@@ -241,3 +241,33 @@ select option { background: var(--panel); }
 
 .small a { color: var(--blue-light); font-weight: 600; text-decoration: none; }
 .small a:hover { text-decoration: underline; }
+
+/* ---------- Home page: choose a role ---------- */
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  max-width: 960px;
+  margin: 0 auto 60px;
+}
+.role {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  text-decoration: none; color: var(--text);
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.role h2 { margin: 6px 0 0; font-size: 20px; }
+.role p { margin: 0 0 14px; flex: 1; }
+.role.ready:hover {
+  border-color: var(--blue);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(70, 120, 255, 0.18);
+}
+.role.disabled { opacity: 0.55; }
+.role-icon {
+  font-size: 26px; width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--panel-2); border: 1px solid var(--border-strong);
+}
+.signed-in { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.signed-in strong { color: var(--text); }
+.role-actions { display: flex; gap: 8px; align-items: center; }

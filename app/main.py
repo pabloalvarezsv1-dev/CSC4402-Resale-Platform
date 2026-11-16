@@ -1,0 +1,73 @@
+"""Resale Platform — start here.
+
+Run from the project folder:
+    python3.15 app/main.py
+The browser opens http://127.0.0.1:5001 by itself.
+Press Ctrl+C in the Terminal to stop the server.
+
+This file creates the website and plugs in one Blueprint (group of pages)
+per type of user:
+    seller_gui.py  -> /seller/...   (done)
+    buyer_gui.py   -> /buyer/...    (Task 5)
+    admin_gui.py   -> /admin/...    (Task 6)
+"""
+import os
+import threading
+import webbrowser
+
+from flask import Flask, render_template, session
+
+from seller_gui import seller_bp
+from seller_db import get_seller_name
+
+app = Flask(__name__)
+app.secret_key = "csc4402-resale-platform"   # signs the session cookie and flash() messages
+
+# ---- Plug in each group of pages ----
+app.register_blueprint(seller_bp)
+
+# When a teammate finishes their part, they add two lines like these:
+#   from buyer_gui import buyer_bp
+#   app.register_blueprint(buyer_bp)
+
+
+# The cards on the home page. "endpoint" is the login page of each group.
+ROLES = [
+    {"title": "Seller", "icon": "🏷️", "endpoint": "seller.login",
+     "session_key": "seller_id", "logout": "seller.logout",
+     "text": "Post items, ship your orders and manage your account."},
+    {"title": "Buyer", "icon": "🛒", "endpoint": "buyer.login",
+     "session_key": "buyer_id", "logout": "buyer.logout",
+     "text": "Browse items, place orders and leave reviews."},
+    {"title": "Admin", "icon": "🛠️", "endpoint": "admin.login",
+     "session_key": "admin_id", "logout": "admin.logout",
+     "text": "Oversee users, payments and platform reports."},
+]
+
+
+@app.route("/")
+def home():
+    # A card is clickable only if its Blueprint is plugged in above.
+    roles = []
+    for role in ROLES:
+        blueprint_name = role["endpoint"].split(".")[0]      # "seller.login" -> "seller"
+        roles.append({**role, "ready": blueprint_name in app.blueprints})
+
+    # If someone is still signed in (the session "wristband" from last time),
+    # show who it is so it doesn't look like the site picked an account by itself.
+    signed_in = {}
+    if session.get("seller_id") is not None:
+        signed_in["seller_id"] = f"{get_seller_name(session['seller_id'])} · Seller #{session['seller_id']}"
+
+    return render_template("home.html", roles=roles, signed_in=signed_in)
+
+
+URL = "http://127.0.0.1:5001"
+
+if __name__ == "__main__":
+    # Debug mode starts the program twice (the second copy reloads the page
+    # when you save a file). Open the browser only from the first copy.
+    if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        print(f"Opening {URL} in your browser...")
+        threading.Timer(1.5, lambda: webbrowser.open(URL)).start()
+    app.run(debug=True, port=5001)

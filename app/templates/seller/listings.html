@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block nav %}
-  {% include "seller_nav.html" %}
+  {% include "seller/nav.html" %}
 {% endblock %}
 
 {% block content %}
@@ -27,14 +27,14 @@
       {% for product_id, title, price, quantity, status in rows %}
       <tr>
         <td class="muted">#{{ product_id }}</td>
-        <td><a class="item-link" href="{{ url_for('listing_page', product_id=product_id) }}">{{ title }}</a></td>
+        <td><a class="item-link" href="{{ url_for('seller.listing_page', product_id=product_id) }}">{{ title }}</a></td>
         <td class="num">${{ "%.2f"|format(price) }}</td>
         <td class="num">{{ quantity }}</td>
         <td><span class="badge {{ status|lower }}">{{ status }}</span></td>
         <td>
           {% if status == "Active" %}
           <form class="inline"
-                action="{{ url_for('update_price', product_id=product_id) }}"
+                action="{{ url_for('seller.update_price', product_id=product_id) }}"
                 method="post">
             <input name="new_price" type="number" step="0.01" min="0.01"
                    placeholder="{{ '%.2f'|format(price) }}" required>
@@ -46,7 +46,7 @@
         </td>
         <td>
           <form class="inline"
-                action="{{ url_for('delete', product_id=product_id) }}"
+                action="{{ url_for('seller.delete', product_id=product_id) }}"
                 method="post"
                 onsubmit="return confirm('Delete listing #{{ product_id }}?');">
             <button type="submit" class="btn small danger">Delete</button>
@@ -61,7 +61,7 @@
 
 <section class="card">
   <h2>Add a listing</h2>
-  <form class="grid" action="{{ url_for('add') }}" method="post">
+  <form class="grid" action="{{ url_for('seller.add') }}" method="post">
     <label>Title
       <input name="title" type="text" maxlength="100" required>
     </label>

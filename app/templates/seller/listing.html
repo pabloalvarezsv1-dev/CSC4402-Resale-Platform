@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
 {% block nav %}
-  {% include "seller_nav.html" %}
+  {% include "seller/nav.html" %}
 {% endblock %}
 
 {% block content %}
-<a class="back" href="{{ url_for('seller_page') }}">← Back to my listings</a>
+<a class="back" href="{{ url_for('seller.seller_page') }}">← Back to my listings</a>
 
 <!-- ===== Product header ===== -->
 <section class="card">
@@ -40,7 +40,7 @@
   {% if listing.status != "Active" %}
     <p class="muted">This listing is {{ listing.status }}, so it can't be edited.</p>
   {% else %}
-  <form class="grid" action="{{ url_for('edit_listing', product_id=listing.product_ID) }}" method="post">
+  <form class="grid" action="{{ url_for('seller.edit_listing', product_id=listing.product_ID) }}" method="post">
     <label class="wide">Title
       <input name="title" type="text" maxlength="100" value="{{ listing.title }}" required>
     </label>
@@ -80,7 +80,7 @@
   </form>
   {% endif %}
 
-  <form action="{{ url_for('delete', product_id=listing.product_ID) }}" method="post"
+  <form action="{{ url_for('seller.delete', product_id=listing.product_ID) }}" method="post"
         onsubmit="return confirm('Delete listing #{{ listing.product_ID }}?');" class="delete-zone">
     <button type="submit" class="btn small danger">Delete this listing</button>
     <span class="muted small">Listings that already have orders can't be deleted.</span>
@@ -133,7 +133,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="small"><a href="{{ url_for('orders_page') }}">Manage shipping in Orders →</a></p>
+  <p class="small"><a href="{{ url_for('seller.orders_page') }}">Manage shipping in Orders →</a></p>
   {% endif %}
 </section>
 {% endblock %}

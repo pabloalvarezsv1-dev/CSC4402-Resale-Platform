@@ -1,17 +1,12 @@
-"""Web interface for sellers (Flask + HTML + CSS).
+"""Seller pages of the website (a Flask Blueprint).
 
-Run it from the project folder (or from app/):
-    python3.15 app/seller_gui.py
-The browser opens http://127.0.0.1:5001 by itself.
-Press Ctrl+C in the Terminal to stop the server.
+A Blueprint is a group of pages. main.py creates the website and plugs this
+group in, so every page here lives under /seller/... and every link to it is
+written as url_for("seller.<function name>").
 
 Test login: seller ID 8, password "password-8" (every seller is "password-<ID>").
 """
-import os
-import threading
-import webbrowser
-
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 
 from seller_db import (
     check_login,
@@ -34,8 +29,7 @@ from seller_db import (
     change_password,
 )
 
-app = Flask(__name__)
-app.secret_key = "csc4402-resale-platform"   # signs the session cookie and flash() messages
+seller_bp = Blueprint("seller", __name__)
 
 CONDITIONS = ["New", "Like New", "Good", "Fair", "Poor"]
 CARRIERS = ["USPS", "UPS", "FedEx", "DHL"]
@@ -97,43 +91,43 @@ def current_seller():
 
 # ---------- Page 1: log in ----------
 
-@app.route("/")
+@seller_bp.route("/seller/login")
 def login():
     if current_seller() is not None:              # already logged in
-        return redirect(url_for("seller_page"))
-    return render_template("login.html")
+        return redirect(url_for("seller.seller_page"))
+    return render_template("seller/login.html")
 
 
-@app.route("/login", methods=["POST"])
+@seller_bp.route("/seller/login", methods=["POST"])
 def do_login():
     seller_id = to_int(request.form.get("seller_id"))
     password = request.form.get("password", "")
 
     if seller_id is None or not check_login(seller_id, password):
         flash("Wrong seller ID or password.", "error")
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     session["seller_id"] = seller_id              # the "wristband"
-    return redirect(url_for("seller_page"))
+    return redirect(url_for("seller.seller_page"))
 
 
-@app.route("/logout")
+@seller_bp.route("/seller/logout")
 def logout():
     session.clear()                               # take the wristband off
     flash("You signed out.", "success")
-    return redirect(url_for("login"))
+    return redirect(url_for("home"))             # back to the home page
 
 
 # ---------- Page 2: the seller's dashboard ----------
 
-@app.route("/seller")
+@seller_bp.route("/seller")
 def seller_page():
     seller_id = current_seller()
     if seller_id is None:
         flash("Please sign in first.", "error")
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
     return render_template(
-        "seller.html",
+        "seller/listings.html",
         seller_id=seller_id,
         name=get_seller_name(seller_id),
         rows=get_listings(seller_id),
@@ -143,11 +137,11 @@ def seller_page():
     )
 
 
-@app.route("/seller/add", methods=["POST"])
+@seller_bp.route("/seller/add", methods=["POST"])
 def add():
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     values, error = read_listing_form(request.form)
     if error:
@@ -158,21 +152,21 @@ def add():
                                 values["description"], values["category_id"])
         flash(f"Listing created with ID #{new_id}.", "success")
 
-    return redirect(url_for("seller_page"))
+    return redirect(url_for("seller.seller_page"))
 
 
-@app.route("/seller/price/<int:product_id>", methods=["POST"])
+@seller_bp.route("/seller/price/<int:product_id>", methods=["POST"])
 def update_price(product_id):
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     new_price = to_price(request.form.get("new_price"))
     info = get_price_and_status(seller_id, product_id)
 
     if info is None:
         flash("Product not found or it's not yours.", "error")
-        return redirect(url_for("seller_page"))
+        return redirect(url_for("seller.seller_page"))
 
     current_price, status = info
 
@@ -186,14 +180,14 @@ def update_price(product_id):
         change_price(seller_id, product_id, new_price)
         flash(f"Price of #{product_id} updated to ${new_price:.2f}.", "success")
 
-    return redirect(url_for("seller_page"))
+    return redirect(url_for("seller.seller_page"))
 
 
-@app.route("/seller/delete/<int:product_id>", methods=["POST"])
+@seller_bp.route("/seller/delete/<int:product_id>", methods=["POST"])
 def delete(product_id):
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     result = remove_listing(seller_id, product_id)
 
@@ -204,17 +198,17 @@ def delete(product_id):
     else:
         flash(f"#{product_id} has orders or reviews, so it can't be deleted.", "error")
 
-    return redirect(url_for("seller_page"))
+    return redirect(url_for("seller.seller_page"))
 
 
 # ---------- Page 3: orders (sales to ship) ----------
 
-@app.route("/seller/orders")
+@seller_bp.route("/seller/orders")
 def orders_page():
     seller_id = current_seller()
     if seller_id is None:
         flash("Please sign in first.", "error")
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     orders = get_orders(seller_id)
     # "open" = still needs something; "closed" = finished
@@ -223,7 +217,7 @@ def orders_page():
     to_ship = len([o for o in orders if o["status"] == "Paid"])
 
     return render_template(
-        "orders.html",
+        "seller/orders.html",
         seller_id=seller_id,
         name=get_seller_name(seller_id),
         open_orders=open_orders,
@@ -234,11 +228,11 @@ def orders_page():
     )
 
 
-@app.route("/seller/orders/<int:order_id>/ship", methods=["POST"])
+@seller_bp.route("/seller/orders/<int:order_id>/ship", methods=["POST"])
 def ship(order_id):
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     carrier = request.form.get("carrier")
     tracking = request.form.get("tracking_number", "").strip().upper()
@@ -258,14 +252,14 @@ def ship(order_id):
         else:
             flash(f"Tracking number {tracking} is already used by another shipment.", "error")
 
-    return redirect(url_for("orders_page"))
+    return redirect(url_for("seller.orders_page"))
 
 
-@app.route("/seller/orders/<int:order_id>/delivered", methods=["POST"])
+@seller_bp.route("/seller/orders/<int:order_id>/delivered", methods=["POST"])
 def delivered(order_id):
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     result = mark_delivered(seller_id, order_id)
     if result == "delivered":
@@ -275,22 +269,22 @@ def delivered(order_id):
     else:
         flash(f"Order #{order_id} has to be shipped before it can be delivered.", "error")
 
-    return redirect(url_for("orders_page"))
+    return redirect(url_for("seller.orders_page"))
 
 
 # ---------- Page 4: one listing (product page) ----------
 
-@app.route("/seller/listing/<int:product_id>")
+@seller_bp.route("/seller/listing/<int:product_id>")
 def listing_page(product_id):
     seller_id = current_seller()
     if seller_id is None:
         flash("Please sign in first.", "error")
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     listing = get_listing(seller_id, product_id)
     if listing is None:
         flash("Product not found or it's not yours.", "error")
-        return redirect(url_for("seller_page"))
+        return redirect(url_for("seller.seller_page"))
 
     reviews = get_listing_reviews(product_id)
     average = None
@@ -299,7 +293,7 @@ def listing_page(product_id):
     sales = [o for o in get_orders(seller_id) if o["product_ID"] == product_id]
 
     return render_template(
-        "listing.html",
+        "seller/listing.html",
         seller_id=seller_id,
         name=get_seller_name(seller_id),
         listing=listing,
@@ -312,15 +306,15 @@ def listing_page(product_id):
     )
 
 
-@app.route("/seller/listing/<int:product_id>/edit", methods=["POST"])
+@seller_bp.route("/seller/listing/<int:product_id>/edit", methods=["POST"])
 def edit_listing(product_id):
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     if get_listing(seller_id, product_id) is None:
         flash("Product not found or it's not yours.", "error")
-        return redirect(url_for("seller_page"))
+        return redirect(url_for("seller.seller_page"))
 
     values, error = read_listing_form(request.form)
     if error:
@@ -334,7 +328,7 @@ def edit_listing(product_id):
         else:
             flash("Only your active listings can be edited.", "error")
 
-    return redirect(url_for("listing_page", product_id=product_id))
+    return redirect(url_for("seller.listing_page", product_id=product_id))
 
 
 # ---------- Page 5: the seller's profile ----------
@@ -346,17 +340,17 @@ def mask(text, keep=4):
     return "•" * (len(text) - keep) + text[-keep:]
 
 
-@app.route("/seller/profile")
+@seller_bp.route("/seller/profile")
 def profile_page():
     seller_id = current_seller()
     if seller_id is None:
         flash("Please sign in first.", "error")
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     profile = get_profile(seller_id)
     average, count = get_rating_summary(seller_id)
     return render_template(
-        "profile.html",
+        "seller/profile.html",
         seller_id=seller_id,
         name=get_seller_name(seller_id),
         p=profile,
@@ -368,11 +362,11 @@ def profile_page():
     )
 
 
-@app.route("/seller/profile", methods=["POST"])
+@seller_bp.route("/seller/profile", methods=["POST"])
 def save_profile():
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     f = request.form
     first_name = f.get("first_name", "").strip()
@@ -409,7 +403,7 @@ def save_profile():
 
     if error:
         flash(error, "error")
-        return redirect(url_for("profile_page"))
+        return redirect(url_for("seller.profile_page"))
 
     result = update_profile(seller_id, first_name, last_name, username, email, phone,
                             street_no, street_name, city, state, zip_code, bank)
@@ -419,14 +413,14 @@ def save_profile():
         flash("That email is already used by another seller.", "error")
     else:
         flash("That username is already taken.", "error")
-    return redirect(url_for("profile_page"))
+    return redirect(url_for("seller.profile_page"))
 
 
-@app.route("/seller/profile/password", methods=["POST"])
+@seller_bp.route("/seller/profile/password", methods=["POST"])
 def save_password():
     seller_id = current_seller()
     if seller_id is None:
-        return redirect(url_for("login"))
+        return redirect(url_for("seller.login"))
 
     current = request.form.get("current_password", "")
     new = request.form.get("new_password", "")
@@ -440,15 +434,4 @@ def save_password():
         flash("Your current password is wrong.", "error")
     else:
         flash("Password changed.", "success")
-    return redirect(url_for("profile_page"))
-
-
-URL = "http://127.0.0.1:5001"
-
-if __name__ == "__main__":
-    # Debug mode starts the program twice (the second copy reloads the page
-    # when you save a file). Open the browser only from the first copy.
-    if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
-        print(f"Opening {URL} in your browser...")
-        threading.Timer(1.5, lambda: webbrowser.open(URL)).start()
-    app.run(debug=True, port=5001)
+    return redirect(url_for("seller.profile_page"))

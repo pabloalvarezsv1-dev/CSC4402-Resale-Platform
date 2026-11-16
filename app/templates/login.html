@@ -1,9 +1,13 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="hero">
+  <h1>Sell what you don't use</h1>
+  <p>Manage your listings, ship your orders and see your reviews in one place.</p>
+</div>
+
 <section class="card login">
-  <h1>Seller sign in</h1>
-  <p class="muted">Enter your seller ID and password to manage your listings.</p>
+  <h2>Seller sign in</h2>
   <form action="{{ url_for('do_login') }}" method="post">
     <label for="seller_id">Seller ID</label>
     <input id="seller_id" name="seller_id" type="number" min="1" required autofocus>

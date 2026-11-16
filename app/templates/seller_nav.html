@@ -1,0 +1,8 @@
+{# Top navigation for every seller page. Included with {% include %}. #}
+<nav class="tabs">
+  <a href="{{ url_for('seller_page') }}"  class="{{ 'on' if page == 'listings' }}">Listings</a>
+  <a href="{{ url_for('orders_page') }}"  class="{{ 'on' if page == 'orders' }}">Orders</a>
+  <a href="{{ url_for('profile_page') }}" class="{{ 'on' if page == 'profile' }}">Profile</a>
+</nav>
+<span class="who">{{ name }} · Seller #{{ seller_id }}</span>
+<a class="btn ghost" href="{{ url_for('logout') }}">Sign out</a>

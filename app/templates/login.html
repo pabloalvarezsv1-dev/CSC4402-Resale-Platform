@@ -3,11 +3,15 @@
 {% block content %}
 <section class="card login">
   <h1>Seller sign in</h1>
-  <p class="muted">Enter your seller ID to manage your listings.</p>
-  <form action="{{ url_for('enter') }}" method="post">
+  <p class="muted">Enter your seller ID and password to manage your listings.</p>
+  <form action="{{ url_for('do_login') }}" method="post">
     <label for="seller_id">Seller ID</label>
     <input id="seller_id" name="seller_id" type="number" min="1" required autofocus>
-    <button type="submit" class="btn primary">Enter</button>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+
+    <button type="submit" class="btn primary">Sign in</button>
   </form>
 </section>
 {% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  {% include "seller/nav.html" %}
+{% endblock %}
+
+{% block content %}
+<!-- ===== Account summary (read only) ===== -->
+<section class="card summary">
+  <div class="avatar">{{ p.first_name[0] }}{{ p.last_name[0] }}</div>
+  <div>
+    <h1>{{ p.first_name }} {{ p.last_name }}</h1>
+    <div class="muted">
+      @{{ p.username }} · Seller #{{ p.seller_ID }} · Member since {{ p.join_date.strftime("%b %Y") }}
+    </div>
+    <div class="rating-line">
+      {% if average %}
+        <span class="stars">{% for i in range(1, 6) %}<span class="{{ 'full' if i <= average|round|int }}">★</span>{% endfor %}</span>
+        <strong>{{ "%.1f"|format(average) }}</strong>
+        <span class="muted">({{ count }} review{{ "s" if count != 1 }})</span>
+      {% else %}
+        <span class="muted">No reviews yet</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ===== Editable information ===== -->
+<section class="card">
+  <h2>My information</h2>
+  <form action="{{ url_for('seller.save_profile') }}" method="post">
+
+    <h3>Personal</h3>
+    <div class="grid">
+      <label>First name
+        <input name="first_name" maxlength="50" value="{{ p.first_name }}" required>
+      </label>
+      <label>Last name
+        <input name="last_name" maxlength="50" value="{{ p.last_name }}" required>
+      </label>
+      <label>Date of birth
+        <input value="{{ p.date_of_birth.strftime('%m/%d/%Y') }}" disabled>
+      </label>
+      <label>SSN
+        <input value="{{ ssn_masked }}" disabled>
+      </label>
+    </div>
+    <p class="hint">Date of birth and SSN can't be changed online.</p>
+
+    <h3>Account &amp; contact</h3>
+    <div class="grid">
+      <label>Username
+        <input name="username" maxlength="30" value="{{ p.username }}" required>
+      </label>
+      <label>Email
+        <input name="email" type="email" maxlength="100" value="{{ p.email }}" required>
+      </label>
+      <label>Phone
+        <input name="phone_number" type="tel" maxlength="20" value="{{ p.phone_number or '' }}">
+      </label>
+    </div>
+
+    <h3>Address</h3>
+    <div class="grid">
+      <label>Street number
+        <input name="street_no" maxlength="10" value="{{ p.street_no }}" required>
+      </label>
+      <label class="span2">Street name
+        <input name="street_name" maxlength="100" value="{{ p.street_name }}" required>
+      </label>
+      <label>City
+        <input name="city" maxlength="50" value="{{ p.city }}" required>
+      </label>
+      <label>State
+        <input name="state" maxlength="2" value="{{ p.state }}" required>
+      </label>
+      <label>ZIP code
+        <input name="zip_code" maxlength="10" value="{{ p.zip_code }}" required>
+      </label>
+    </div>
+
+    <h3>Payouts</h3>
+    <div class="grid">
+      <label>Bank account on file
+        <input value="{{ bank_masked }}" disabled>
+      </label>
+      <label>New bank account number
+        <input name="bank_account_no" inputmode="numeric" maxlength="20"
+               placeholder="Leave empty to keep the current one" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn primary">Save my information</button>
+    </div>
+  </form>
+</section>
+
+<!-- ===== Password ===== -->
+<section class="card">
+  <h2>Change password</h2>
+  <form class="grid" action="{{ url_for('seller.save_password') }}" method="post">
+    <label>Current password
+      <input name="current_password" type="password" required autocomplete="current-password">
+    </label>
+    <label>New password
+      <input name="new_password" type="password" minlength="8" required autocomplete="new-password">
+    </label>
+    <label>Confirm new password
+      <input name="confirm_password" type="password" minlength="8" required autocomplete="new-password">
+    </label>
+    <div class="wide actions">
+      <button type="submit" class="btn primary">Change password</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

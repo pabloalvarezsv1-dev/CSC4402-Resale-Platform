@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  {% include "seller/nav.html" %}
+{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Orders that need attention
+    {% if to_ship %}<span class="count">{{ to_ship }} to ship</span>{% endif %}
+  </h1>
+
+  {% if not open_orders %}
+    <p class="muted">Nothing to do right now.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Date</th>
+        <th>Product</th>
+        <th>Buyer</th>
+        <th class="num">Qty</th>
+        <th class="num">Total</th>
+        <th>Payment</th>
+        <th>Order status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in open_orders %}
+      <tr>
+        <td class="muted">#{{ o.order_ID }}</td>
+        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td>{{ o.title }}</td>
+        <td>{{ o.buyer_first }} {{ o.buyer_last }}</td>
+        <td class="num">{{ o.quantity }}</td>
+        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td>
+          <span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span>
+          {% if o.method %}<div class="small muted">{{ o.method }}</div>{% endif %}
+        </td>
+        <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+        <td>
+          {% if o.status == "Paid" %}
+            {# Paid: the seller can ship it #}
+            <form class="inline" action="{{ url_for('seller.ship', order_id=o.order_ID) }}" method="post">
+              <select name="carrier" required>
+                {% for c in carriers %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+              </select>
+              <input name="tracking_number" type="text" maxlength="40"
+                     placeholder="Tracking #" required>
+              <button type="submit" class="btn small primary">Ship</button>
+            </form>
+          {% elif o.status == "Shipped" %}
+            {# Shipped: show tracking and let the seller confirm delivery #}
+            <div class="small">{{ o.carrier }} · {{ o.tracking_number }}</div>
+            <div class="small muted">shipped {{ o.ship_date.strftime("%b %d, %Y") }}</div>
+            <form class="inline" action="{{ url_for('seller.delivered', order_id=o.order_ID) }}" method="post">
+              <button type="submit" class="btn small">Mark delivered</button>
+            </form>
+          {% else %}
+            {# Pending: payment hasn't gone through yet #}
+            <span class="muted small">Waiting for payment</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Order history</h2>
+
+  {% if not closed_orders %}
+    <p class="muted">No finished orders yet.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Date</th>
+        <th>Product</th>
+        <th>Buyer</th>
+        <th class="num">Qty</th>
+        <th class="num">Total</th>
+        <th>Payment</th>
+        <th>Order status</th>
+        <th>Shipping</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in closed_orders %}
+      <tr>
+        <td class="muted">#{{ o.order_ID }}</td>
+        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td>{{ o.title }}</td>
+        <td>{{ o.buyer_first }} {{ o.buyer_last }}</td>
+        <td class="num">{{ o.quantity }}</td>
+        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td><span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span></td>
+        <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+        <td class="small">
+          {% if o.carrier %}
+            {{ o.carrier }} · {{ o.tracking_number }}
+            {% if o.delivery_date %}<div class="muted">delivered {{ o.delivery_date.strftime("%b %d, %Y") }}</div>{% endif %}
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

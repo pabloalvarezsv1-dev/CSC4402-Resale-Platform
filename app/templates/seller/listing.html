@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  {% include "seller/nav.html" %}
+{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('seller.seller_page') }}">← Back to my listings</a>
+
+<!-- ===== Product header ===== -->
+<section class="card">
+  <div class="item-head">
+    <div>
+      <div class="muted small">Item #{{ listing.product_ID }} · {{ listing.category }}</div>
+      <h1>{{ listing.title }}</h1>
+    </div>
+    <span class="badge {{ listing.status|lower }} big">{{ listing.status }}</span>
+  </div>
+
+  <div class="facts">
+    <div><span class="label">Price</span><span class="value price">${{ "%.2f"|format(listing.price) }}</span></div>
+    <div><span class="label">Condition</span><span class="value">{{ listing.condition }}</span></div>
+    <div><span class="label">Available</span><span class="value">{{ listing.quantity }}</span></div>
+    <div><span class="label">Posted</span><span class="value">{{ listing.date_posted.strftime("%b %d, %Y") }}</span></div>
+    <div><span class="label">Rating</span>
+      <span class="value">
+        {% if average %}★ {{ "%.1f"|format(average) }} <span class="muted small">({{ reviews|length }})</span>
+        {% else %}<span class="muted">No reviews</span>{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <h2>Description</h2>
+  <p class="description">{{ listing.description or "No description." }}</p>
+</section>
+
+<!-- ===== Edit (only active listings) ===== -->
+<section class="card">
+  <h2>Edit listing</h2>
+  {% if listing.status != "Active" %}
+    <p class="muted">This listing is {{ listing.status }}, so it can't be edited.</p>
+  {% else %}
+  <form class="grid" action="{{ url_for('seller.edit_listing', product_id=listing.product_ID) }}" method="post">
+    <label class="wide">Title
+      <input name="title" type="text" maxlength="100" value="{{ listing.title }}" required>
+    </label>
+
+    <label>Price
+      <input name="price" type="number" step="0.01" min="0.01"
+             value="{{ '%.2f'|format(listing.price) }}" required>
+    </label>
+
+    <label>Condition
+      <select name="condition" required>
+        {% for c in conditions %}
+          <option value="{{ c }}" {{ "selected" if c == listing.condition }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Quantity
+      <input name="quantity" type="number" min="1" value="{{ listing.quantity }}" required>
+    </label>
+
+    <label>Category
+      <select name="category_id" required>
+        {% for category_id, category_name in categories %}
+          <option value="{{ category_id }}" {{ "selected" if category_id == listing.category_ID }}>{{ category_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="wide">Description
+      <textarea name="description" rows="4">{{ listing.description or "" }}</textarea>
+    </label>
+
+    <div class="wide actions">
+      <button type="submit" class="btn primary">Save changes</button>
+    </div>
+  </form>
+  {% endif %}
+
+  <form action="{{ url_for('seller.delete', product_id=listing.product_ID) }}" method="post"
+        onsubmit="return confirm('Delete listing #{{ listing.product_ID }}?');" class="delete-zone">
+    <button type="submit" class="btn small danger">Delete this listing</button>
+    <span class="muted small">Listings that already have orders can't be deleted.</span>
+  </form>
+</section>
+
+<!-- ===== Reviews of this item ===== -->
+<section class="card">
+  <h2>Reviews {% if reviews %}<span class="muted">({{ reviews|length }})</span>{% endif %}</h2>
+  {% if not reviews %}
+    <p class="muted">No reviews yet. Buyers can review an item after it's delivered.</p>
+  {% else %}
+    {% for r in reviews %}
+    <div class="review">
+      <div class="review-head">
+        <div class="stars">
+          {% for i in range(1, 6) %}<span class="{{ 'full' if i <= r.rating }}">★</span>{% endfor %}
+        </div>
+        <span class="muted small">{{ r.review_date.strftime("%b %d, %Y") }}</span>
+      </div>
+      <p class="comment">{{ r.comment or "(no comment)" }}</p>
+      <div class="small muted">{{ r.buyer_first }} {{ r.buyer_last[0] }}.</div>
+    </div>
+    {% endfor %}
+  {% endif %}
+</section>
+
+<!-- ===== Sales of this item ===== -->
+<section class="card">
+  <h2>Sales of this item</h2>
+  {% if not sales %}
+    <p class="muted">No orders yet.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr><th>Order</th><th>Date</th><th>Buyer</th><th class="num">Qty</th>
+          <th class="num">Total</th><th>Payment</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for o in sales %}
+      <tr>
+        <td class="muted">#{{ o.order_ID }}</td>
+        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td>{{ o.buyer_first }} {{ o.buyer_last }}</td>
+        <td class="num">{{ o.quantity }}</td>
+        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td><span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span></td>
+        <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="small"><a href="{{ url_for('seller.orders_page') }}">Manage shipping in Orders →</a></p>
+  {% endif %}
+</section>
+{% endblock %}

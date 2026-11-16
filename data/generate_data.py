@@ -26,8 +26,8 @@ TODAY = date(2026, 11, 10)
 # How many rows to create
 NUM_SELLERS = 30
 NUM_BUYERS = 50
-NUM_LISTINGS = 150
-NUM_ORDERS = 200
+NUM_LISTINGS = 300
+NUM_ORDERS = 150
 
 # Where to write the output: <repo>/database/data.sql
 OUTPUT_FILE = Path(__file__).resolve().parent.parent / "database" / "data.sql"
@@ -137,9 +137,13 @@ def insert_statement(table, columns, rows):
     return f"INSERT INTO {table} ({col_list}) VALUES\n  {values};\n"
 
 
-def fake_password_hash(username):
-    """Synthetic password hash (SHA-256). Never store real passwords in plain text."""
-    return hashlib.sha256(f"password-{username}".encode()).hexdigest()
+def fake_password_hash(user_id):
+    """Synthetic password hash (SHA-256). Never store real passwords in plain text.
+
+    The test password of every user is "password-<their ID>", for example
+    seller 8 -> "password-8" and buyer 12 -> "password-12".
+    """
+    return hashlib.sha256(f"password-{user_id}".encode()).hexdigest()
 
 
 def make_person(person_id, used_usernames, used_emails):
@@ -168,7 +172,6 @@ def make_person(person_id, used_usernames, used_emails):
         "state": state,
         "zip_code": random.choice(zips),
         "username": username,
-        "password_hash": fake_password_hash(username),
         "phone_number": f"({random.choice(['225', '504', '337', '318'])}) "
                         f"{random.randint(200, 999)}-{random.randint(1000, 9999)}",
         "email": email,
@@ -192,6 +195,7 @@ for seller_id in range(1, NUM_SELLERS + 1):
 
     person.update({
         "seller_ID": seller_id,
+        "password_hash": fake_password_hash(seller_id),
         "SSN": ssn,
         "bank_account_no": str(random.randint(10**9, 10**12 - 1)),
     })
@@ -205,6 +209,7 @@ for buyer_id in range(1, NUM_BUYERS + 1):
     person = make_person(NUM_SELLERS + buyer_id, used_usernames, used_emails)
     person.update({
         "buyer_ID": buyer_id,
+        "password_hash": fake_password_hash(buyer_id),
         # bank_account_no is optional for buyers: about half have one
         "bank_account_no": str(random.randint(10**9, 10**12 - 1)) if random.random() < 0.5 else None,
     })

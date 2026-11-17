@@ -12,6 +12,8 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 
 | What | Where |
 |---|---|
+| **How to run the project** | [How to run](#how-to-run) (below) |
+| Test accounts | [Test accounts](#test-accounts) |
 | Who does what, step by step | [TASKS.md](TASKS.md) |
 | How we work with Git (branches, PRs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | E-R diagram | [docs/ER_Diagram.png](docs/ER_Diagram.png) ([PDF](docs/ER_Diagram.pdf)) |
@@ -43,9 +45,9 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 |---|---|---|---|
 | 1 | Database relations **with constraints** (PK, FK, NOT NULL, CHECK) | 3 | ✅ `database/schema.sql` |
 | 2 | Data in the database (synthetic is fine) **+ the script that generated it** | 3 | ✅ `data/generate_data.py` → `database/data.sql` |
-| 3 | 5 test queries in an **executable file** | 2 | ⬜ |
-| 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | ⬜ |
-| 5 | README with **detailed instructions** to run everything | 2 | ⬜ |
+| 3 | 5 test queries in an **executable file** | 2 | ✅ `queries/test_queries.sql` + `sample_output.txt` |
+| 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | 🟡 Seller ✅ (web + CLI) · Buyer ⬜ · Admin ⬜ |
+| 5 | README with **detailed instructions** to run everything | 2 | 🟡 run steps written below; final check in Task 7 |
 
 > ⚠️ "If we are unable to run your code, you will only be partially graded." Everything must run on a clean computer with **only MySQL and Python installed**, following the README.
 
@@ -55,9 +57,11 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 
 - **Database:** MySQL 8.0 or newer (one of the two systems the professor recommends). Database name: `resale_platform`. Engine: InnoDB (needed for foreign keys). MySQL 8.0.16+ is required so `CHECK` constraints are enforced.
 - **Database files we submit:** `database/schema.sql` (tables) and `database/data.sql` (all the data as `INSERT`s). The grader can load both with only MySQL — no Python needed for that part.
-- **Language:** Python 3.10 or newer. Allowed packages: the standard library + **`mysql-connector-python`** only (listed in `requirements.txt`). Nothing else.
+- **Language:** Python 3.10 or newer. Allowed packages: the standard library + **`mysql-connector-python`** + **`Flask`** (both listed in `requirements.txt`). Nothing else.
 - **Connection settings:** each person copies `app/config.example.py` to `app/config.py` and puts their own MySQL user and password there. `config.py` is in `.gitignore` — **never commit your password**.
-- **Interfaces:** command-line (CLI) menus in Python.
+- **Interfaces:** web pages made with **Flask** (Python serves HTML/CSS pages that open in the browser). Everything starts from `app/main.py`. Each type of user is a Flask *Blueprint* in its own file: `seller_gui.py` (done), `buyer_gui.py`, `admin_gui.py`. A command-line version of the seller interface (`app/seller_ui.py`) is kept as a backup.
+- **Code layers:** SQL lives only in the `*_db.py` files (`seller_db.py`, …): functions receive values and `return` results, with no `input()`/`print()`. The `*_gui.py` files only read forms, call those functions and choose which page/message to show. HTML goes in `app/templates/<role>/`, styles in `app/static/style.css`.
+- **Passwords:** stored only as a SHA-256 hash (`password_hash`). Test password of every user: `password-<their ID>` (see [Test accounts](#test-accounts)).
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
 - **Design is frozen:** the 8 tables in [docs/relational_schemas.md](docs/relational_schemas.md). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together.
 
@@ -67,37 +71,168 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 
 ```
 .
-├── README.md              ← this file (becomes the final run instructions)
+├── README.md              ← this file: what to submit + how to run
 ├── TASKS.md               ← step-by-step tasks and who owns each one
 ├── CONTRIBUTING.md        ← Git workflow
+├── requirements.txt       ← mysql-connector-python, flask
 ├── docs/                  ← E-R diagram, relational schemas
-├── requirements.txt       ← mysql-connector-python
 ├── database/              ← schema.sql (CREATE TABLE) + data.sql (INSERTs)
 ├── data/                  ← generate_data.py (writes database/data.sql)
 ├── queries/               ← test_queries.sql + sample_output.txt
-├── app/                   ← CLI user interfaces + config.example.py
+├── app/                   ← the application (see app/README.md)
+│   ├── main.py            ← START HERE: web app + home page
+│   ├── config.example.py  ← copy to config.py and add your MySQL password
+│   ├── db.py              ← get_connection()
+│   ├── seller_db.py       ← seller SQL (data layer)
+│   ├── seller_gui.py      ← seller web pages (Flask Blueprint)
+│   ├── seller_ui.py       ← seller command-line version (backup)
+│   ├── templates/         ← HTML: base.html, home.html, seller/…
+│   └── static/style.css   ← design (dark theme)
 └── report/                ← report drafts, screenshots, final PDF
 ```
 
 ---
 
-## How to run (final instructions — will be completed in Task 7)
+## How to run
+
+These steps start from a computer that has never run the project. Commands are shown for **macOS (Terminal)** and **Windows (Command Prompt)**. Run them from the **project folder** (the folder that contains this README).
+
+### 0. What you need installed
+
+| Program | Version | Check it with |
+|---|---|---|
+| MySQL Server | 8.0.16 or newer | `mysql --version` |
+| Python | 3.10 or newer | macOS: `python3 --version` · Windows: `py --version` |
+
+> If `mysql` is "not found", add MySQL's `bin` folder to your PATH (macOS: `/usr/local/mysql/bin`; Windows: `C:\Program Files\MySQL\MySQL Server 8.x\bin`).
+
+### 1. Get the code
+
+Unzip the submitted ZIP (or `git clone` the repository) and open a terminal **inside that folder**:
 
 ```bash
-# 0. One time: install the MySQL connector for Python
-pip install -r requirements.txt
-
-# 1. Create the database and the 8 tables
-mysql -u root -p < database/schema.sql
-
-# 2. Load the synthetic data
-mysql -u root -p resale_platform < database/data.sql
-
-# 3. Run the 5 test queries
-mysql -u root -p resale_platform < queries/test_queries.sql
-
-# 4. Open the user interface (after creating app/config.py)
-python app/main.py
+cd path/to/CSC4402-Resale-Platform
 ```
 
-To regenerate the data (only if the data script changes): `python data/generate_data.py` → rewrites `database/data.sql`.
+### 2. Install the Python packages (one time)
+
+```bash
+# macOS
+python3 -m pip install -r requirements.txt
+
+# Windows
+py -m pip install -r requirements.txt
+```
+
+This installs `mysql-connector-python` (talks to MySQL) and `flask` (serves the web pages).
+
+### 3. Tell the app your MySQL password (one time)
+
+```bash
+# macOS
+cp app/config.example.py app/config.py
+
+# Windows
+copy app\config.example.py app\config.py
+```
+
+Open `app/config.py` and replace `your_mysql_password_here` with **your** MySQL `root` password (change `USER` too if you don't use `root`). This file is ignored by Git, so the password is never uploaded.
+
+### 4. Create the database and load the data
+
+Each command asks for your MySQL password.
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p resale_platform < database/data.sql
+```
+
+- `schema.sql` deletes any old `resale_platform` database and creates the 8 tables with all their constraints.
+- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 160 payments, 92 shipments, 49 reviews.
+
+> **Windows PowerShell** does not support `<`. Use **Command Prompt (cmd)**, or in PowerShell write: `Get-Content database/schema.sql | mysql -u root -p`
+
+**Run these two commands again any time you want to reset the data** (for example, after testing deletes or a password change).
+
+### 5. Run the 5 test queries
+
+```bash
+mysql -u root -p -t resale_platform < queries/test_queries.sql
+```
+
+`-t` prints the results as tables. You should see 5 results; they match `queries/sample_output.txt`.
+
+### 6. Start the application
+
+```bash
+# macOS
+python3 app/main.py
+
+# Windows
+py app\main.py
+```
+
+The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens by itself** on the home page. If it doesn't, open **http://127.0.0.1:5001** yourself.
+
+**Leave the Terminal open** while you use the site: it is the server. To stop it, press **Ctrl + C** in the Terminal.
+
+### 7. Use it
+
+1. On the home page, choose **Seller → Enter as seller**.
+2. Sign in with seller ID **11** and password **password-11** (any account from the table below works).
+3. Use the tabs at the top:
+
+| Page | What the seller can do | Database actions |
+|---|---|---|
+| **Listings** | See all their items; **add** a new listing; **change the price** of an active item; **delete** an item | `SELECT`, `INSERT`, `UPDATE`, `DELETE` on `listing` |
+| **Item page** (click a title) | See every detail (description, date posted, category); **edit** the listing; read the **reviews** of that item; see its **sales** | `SELECT` with `JOIN`s; `UPDATE listing` |
+| **Orders** | See paid orders waiting to ship and **ship them** (carrier + tracking number); **mark shipped orders delivered**; order history with payment status | `INSERT shipment` + `UPDATE orders` in one transaction |
+| **Profile** | See and **update** their information (name, username, email, phone, address, payout account); **change password**. SSN and bank account are shown masked | `UPDATE seller` |
+
+The app protects the data with the same rules as the database: you can only see and change **your own** items and orders, sold or removed items can't be edited, paid orders are the only ones that can be shipped, and an item that already has orders can't be deleted (foreign key) — you'll see a red message instead of an error.
+
+Buyer and Admin show **"Coming soon"** until their pages are added (Tasks 5 and 6).
+
+### Test accounts
+
+Every user's password is `password-` followed by their ID.
+
+| Role | IDs | Password example | Good account to try |
+|---|---|---|---|
+| Seller | 1 – 30 | seller 8 → `password-8` | **11** (has orders in every status and reviews) |
+| Buyer | 1 – 50 | buyer 12 → `password-12` | (when the buyer pages are ready) |
+
+### Optional: command-line version (no browser)
+
+```bash
+# macOS
+python3 app/seller_ui.py
+
+# Windows
+py app\seller_ui.py
+```
+
+Enter a seller ID, then use the menu: 1) Add listing 2) View my listings 3) Update price 4) Delete listing 5) Exit.
+
+### If something goes wrong
+
+| Message | Cause | Fix |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'flask'` (or `'mysql'`) | Packages not installed for this Python | Repeat step 2 with the same `python3`/`py` you use to run the app |
+| `No module named 'config'` | `app/config.py` doesn't exist | Do step 3 |
+| `Access denied for user 'root'` | Wrong password in `app/config.py` | Fix the password in `app/config.py` |
+| `Can't connect to MySQL server on 'localhost:3306'` | MySQL server is not running | Start it (macOS: System Settings → MySQL; Windows: Services → MySQL80) |
+| `Unknown database 'resale_platform'` | Step 4 was skipped | Run step 4 |
+| `Address already in use` / port 5001 | The app is already running in another Terminal | Stop it there with Ctrl + C, or close that Terminal |
+| Browser says "This site can't be reached" | The server isn't running | Start it again (step 6) and keep the Terminal open |
+| "Wrong seller ID or password" | Typo, or the password was changed during testing | Use `password-<ID>`, or reset the data (step 4) |
+| Old colors/design after an update | The browser cached the old CSS | Reload with Cmd + Shift + R (macOS) or Ctrl + F5 (Windows) |
+
+### Regenerating the data (only if `data/generate_data.py` changes)
+
+```bash
+python3 data/generate_data.py          # rewrites database/data.sql
+mysql -u root -p < database/schema.sql
+mysql -u root -p resale_platform < database/data.sql
+mysql -u root -p -t resale_platform < queries/test_queries.sql > queries/sample_output.txt
+```

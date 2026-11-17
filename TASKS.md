@@ -26,10 +26,10 @@ Task 9: Report part B (after Tasks 3–6)
 
 | Task | Owner | Due | Depends on |
 |---|---|---|---|
-| 1. Database schema | _ | Thu Nov 13 | — |
-| 2. Data generation | _ | Mon Nov 17 | 1 |
-| 3. Test queries | _ | Wed Nov 19 | 2 |
-| 4. Seller interface + main menu | _ | Fri Nov 21 | 1 |
+| 1. Database schema ✅ | Pablo | Thu Nov 13 | — |
+| 2. Data generation ✅ | Pablo | Mon Nov 17 | 1 |
+| 3. Test queries ✅ | Pablo | Wed Nov 19 | 2 |
+| 4. Seller interface + main menu ✅ (PR #16) | Pablo | Fri Nov 21 | 1 |
 | 5. Buyer interface | _ | Fri Nov 21 | 1, 4 (helper) |
 | 6. Admin interface | _ | Fri Nov 21 | 1, 4 (helper) |
 | 7. README + final test + ZIP | _ | Wed Nov 26 | 1–6 |
@@ -109,52 +109,54 @@ Done when:
 - [ ] The command prints 5 results, none empty
 - [ ] `queries/sample_output.txt` is committed
 
-## Task 4 — Seller interface + main menu (`app/`)
+## Task 4 — Seller interface + main menu (`app/`) ✅
 
-**Goal:** CLI for sellers, plus the pieces the other interfaces share. Part of 2.5 (code) + 2 (report) points.
+**Done in PR #16.** The interfaces are **web pages made with Flask** (decided by the team; the CLI is kept as a backup).
 
-Steps:
-1. `app/db.py`: a `get_connection()` function that uses `mysql.connector.connect(...)` with the values from `app/config.py`. Push this first so Tasks 5 and 6 can use it. Always use parameters (`cursor.execute("... WHERE seller_ID = %s", (seller_id,))`), never build SQL by joining strings, and call `conn.commit()` after INSERT/UPDATE/DELETE.
-2. `app/main.py`: main menu → 1) Seller 2) Buyer 3) Admin 0) Exit.
-3. `app/seller_ui.py`: the seller enters their `seller_ID`, then can:
-   - **Insert** a new listing
-   - **Update** price, quantity or status of their listing
-   - **Delete** one of their listings
-   - View their listings and their sales
-4. Validate input (numbers where numbers are expected) and show friendly errors instead of crashing.
+What was built:
+- `app/db.py` — `get_connection()` (uses `app/config.py`).
+- `app/main.py` — starts the website, opens the browser, home page with Seller / Buyer / Admin cards.
+- `app/seller_db.py` — all seller SQL (no input/print; functions return results).
+- `app/seller_gui.py` + `app/templates/seller/` — seller pages: login (ID + password), listings (insert / update price / delete), item page (details, edit, reviews, sales), orders (ship, mark delivered), profile (update info, change password).
+- `app/seller_ui.py` — command-line version (insert / view / update price / delete).
+- Input is validated in Python and errors show as red messages instead of crashing.
+
+**How to add Tasks 5 and 6:** follow [app/README.md](app/README.md#adding-the-buyer-task-5-or-admin-task-6-pages) — same pattern as the seller: `<role>_db.py` + `<role>_gui.py` + `templates/<role>/`, then two lines in `main.py`.
+
+## Task 5 — Buyer interface (`app/buyer_db.py`, `app/buyer_gui.py`, `app/templates/buyer/`)
+
+Steps — the buyer signs in with `buyer_ID` + password (`password-<ID>`), then can:
+1. Browse/search **active** listings by category or keyword, and open an item page (details + reviews)
+2. **Insert** an order and its payment; lower the listing's quantity (and set it to `Sold` at 0) — all in one transaction
+3. **Insert / update / delete** their own review (only for items they received: order `Delivered`)
+4. **Update** their profile (phone, email, address) and password
+5. View their orders with payment status and shipment tracking
 
 Done when:
 - [ ] Insert, update and delete all work and the change is visible in the database
 - [ ] Wrong input shows a message, it does not crash
-- [ ] Screenshots of each action saved in `report/screenshots/`
+- [ ] The Buyer card on the home page works (Blueprint registered in `main.py`)
+- [ ] Screenshots of each page saved in `report/screenshots/`
 
-## Task 5 — Buyer interface (`app/buyer_ui.py`)
+## Task 6 — Admin interface (`app/admin_db.py`, `app/admin_gui.py`, `app/templates/admin/`)
 
-Steps — the buyer enters their `buyer_ID`, then can:
-1. Browse/search listings by category or keyword
-2. **Insert** an order (and its payment); lower the listing's quantity
-3. **Insert / update / delete** their own review
-4. **Update** their profile (phone, email, address)
-5. View their orders with status and shipment tracking
-
-Done when: same checklist as Task 4.
-
-## Task 6 — Admin interface (`app/admin_ui.py`)
+Note: sellers now ship their own orders and mark them delivered (Task 4), so the admin focuses on overseeing the platform.
 
 Steps — the platform administrator can:
 1. **Insert / update / delete** categories (deleting a category that still has listings must show an error)
-2. **Insert** a shipment for a paid order; **update** its delivery date
-3. **Update** a payment's status (pending → completed / failed)
-4. **Delete** a buyer or seller account (handle what happens to their rows)
+2. **Update** a payment's status (e.g. refund: `Completed` → `Refunded`, and cancel the order)
+3. **Update** a listing's status to `Removed` (take down an item)
+4. **Delete** a buyer or seller account that has no orders (show a message if it does)
+5. Reports: e.g. sales per category, top sellers (can reuse the test queries)
 
-Done when: same checklist as Task 4.
+Done when: same checklist as Task 5 (Admin card on the home page).
 
 ## Task 7 — README, final test, ZIP
 
 Steps:
-1. Rewrite the "How to run" part of `README.md` with **detailed** steps for someone who has never seen the project: install MySQL 8 and Python, download, `pip install -r requirements.txt`, create `app/config.py`, each command (Windows and Mac), and what they should see.
+1. Review the "How to run" part of `README.md` (already written in Task 4) and update it with the buyer and admin pages: detailed steps for someone who has never seen the project: install MySQL 8 and Python, download, `pip install -r requirements.txt`, create `app/config.py`, each command (Windows and Mac), and what they should see.
 2. On a computer that never ran the project, follow the README exactly from zero. Fix anything that fails.
-3. Build the ZIP: `database/` (schema.sql + data.sql), `data/`, `queries/`, `app/` (with `config.example.py`, **without** your `config.py`), `requirements.txt`, `README.md`.
+3. Build the ZIP: `database/` (schema.sql + data.sql), `data/`, `queries/`, `app/` (with `templates/`, `static/` and `config.example.py`, **without** your `config.py`, `practica.py` or `__pycache__/`), `requirements.txt`, `README.md`.
 
 Done when:
 - [ ] A teammate who did not write the code runs everything only by reading the README
@@ -171,7 +173,7 @@ Steps:
 
 Steps:
 1. **Test queries** (2 pts): each query, what it answers, and its sample output (from `queries/sample_output.txt`).
-2. **Interfaces** (2 pts): screenshot of each interface + what the user can do.
+2. **Interfaces** (2 pts): screenshot of each page (home, seller login, listings, item page, orders, profile, buyer…, admin…) + what the user can do on it (the table in README → "Use it" is a good start).
 3. **Participation** (2 pts, individual): table below.
 4. Format check: Arial 11, single-spaced, single column, **≤ 8 pages**. Export to PDF.
 

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  {% include "buyer/nav.html" %}
+{% endblock %}
+
+{% block content %}
+<!-- ===== Items waiting for a review ===== -->
+{% if to_review %}
+<section class="card">
+  <h1>Waiting for your review <span class="count">{{ to_review|length }}</span></h1>
+  {% for product_id, title in to_review.items() %}
+  <div class="review">
+    <div class="review-head">
+      <a class="item-link" href="{{ url_for('buyer.item_page', product_id=product_id) }}">{{ title }}</a>
+      <span class="muted small">Item #{{ product_id }} · delivered</span>
+    </div>
+    {% with action=url_for('buyer.review_add', product_id=product_id), r=None, back="reviews", button="Post review" %}
+      {% include "buyer/review_form.html" %}
+    {% endwith %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<!-- ===== Reviews already written ===== -->
+<section class="card">
+  <h2>My reviews {% if reviews %}<span class="muted">({{ reviews|length }})</span>{% endif %}</h2>
+  {% if not reviews %}
+    <p class="muted">You haven't written any reviews yet. You can review items after they are delivered.</p>
+  {% else %}
+    {% for r in reviews %}
+    <div class="review">
+      <div class="review-head">
+        <div>
+          <a class="item-link" href="{{ url_for('buyer.item_page', product_id=r.product_ID) }}">{{ r.title }}</a>
+          <div>{% with rating=r.rating %}{% include "buyer/stars.html" %}{% endwith %}</div>
+        </div>
+        <span class="muted small">{{ r.review_date.strftime("%b %d, %Y") }}</span>
+      </div>
+      <p class="comment">{{ r.comment or "(no comment)" }}</p>
+
+      <details>
+        <summary class="small" style="cursor:pointer;color:var(--blue-light);font-weight:600">Edit or delete</summary>
+        <div style="margin-top:12px">
+          {% with action=url_for('buyer.review_edit', review_id=r.review_ID), back="reviews", button="Save review" %}
+            {% include "buyer/review_form.html" %}
+          {% endwith %}
+          <form action="{{ url_for('buyer.review_delete', review_id=r.review_ID) }}" method="post"
+                onsubmit="return confirm('Delete this review?');" class="delete-zone">
+            <input type="hidden" name="back" value="reviews">
+            <button type="submit" class="btn small danger">Delete review</button>
+          </form>
+        </div>
+      </details>
+    </div>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

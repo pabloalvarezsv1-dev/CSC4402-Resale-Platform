@@ -1,0 +1,9 @@
+{# Top navigation for every buyer page. Included with {% include %}. #}
+<nav class="tabs">
+  <a href="{{ url_for('buyer.browse') }}"       class="{{ 'on' if page == 'browse' }}">Shop</a>
+  <a href="{{ url_for('buyer.orders_page') }}"  class="{{ 'on' if page == 'orders' }}">My orders</a>
+  <a href="{{ url_for('buyer.reviews_page') }}" class="{{ 'on' if page == 'reviews' }}">My reviews</a>
+  <a href="{{ url_for('buyer.profile_page') }}" class="{{ 'on' if page == 'profile' }}">Profile</a>
+</nav>
+<span class="who">{{ name }} · Buyer #{{ buyer_id }}</span>
+<a class="btn ghost" href="{{ url_for('buyer.logout') }}">Sign out</a>

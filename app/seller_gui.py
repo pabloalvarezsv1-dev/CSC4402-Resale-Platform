@@ -113,7 +113,7 @@ def do_login():
 
 @seller_bp.route("/seller/logout")
 def logout():
-    session.clear()                               # take the wristband off
+    session.pop("seller_id", None)                # only the seller, a buyer stays signed in                              # take the wristband off
     flash("You signed out.", "success")
     return redirect(url_for("home"))             # back to the home page
 

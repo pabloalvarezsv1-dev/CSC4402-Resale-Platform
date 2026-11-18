@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  {% include "buyer/nav.html" %}
+{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>On the way
+    {% if active %}<span class="count">{{ active|length }}</span>{% endif %}
+  </h1>
+
+  {% if not active %}
+    <p class="muted">No open orders. <a href="{{ url_for('buyer.browse') }}">Go shopping →</a></p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Date</th>
+        <th>Item</th>
+        <th>Seller</th>
+        <th class="num">Qty</th>
+        <th class="num">Total</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th>Tracking / action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in active %}
+      <tr>
+        <td class="muted">#{{ o.order_ID }}</td>
+        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td><a class="item-link" href="{{ url_for('buyer.item_page', product_id=o.product_ID) }}">{{ o.title }}</a></td>
+        <td>{{ o.seller_first }} {{ o.seller_last[0] }}.</td>
+        <td class="num">{{ o.quantity }}</td>
+        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td>
+          <span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span>
+          {% if o.method %}<div class="small muted">{{ o.method }}</div>{% endif %}
+        </td>
+        <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+        <td>
+          {% if o.status == "Shipped" %}
+            <div class="small">{{ o.carrier }} · {{ o.tracking_number }}</div>
+            <div class="small muted">shipped {{ o.ship_date.strftime("%b %d, %Y") }}</div>
+          {% elif o.status == "Pending" %}
+            <form class="inline" action="{{ url_for('buyer.pay', order_id=o.order_ID) }}" method="post">
+              <select name="method" required>
+                {% for m in methods %}<option value="{{ m }}" {{ "selected" if m == o.method }}>{{ m }}</option>{% endfor %}
+              </select>
+              <button type="submit" class="btn small primary">Pay now</button>
+            </form>
+          {% else %}
+            <span class="small muted">Waiting for the seller to ship</span>
+          {% endif %}
+          {% if o.status in ("Pending", "Paid") %}
+            <form class="inline" style="margin-top:6px" action="{{ url_for('buyer.cancel', order_id=o.order_ID) }}" method="post"
+                  onsubmit="return confirm('Cancel order #{{ o.order_ID }}?');">
+              <button type="submit" class="btn small danger">Cancel order</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Order history</h2>
+
+  {% if not past %}
+    <p class="muted">No finished orders yet.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Date</th>
+        <th>Item</th>
+        <th class="num">Qty</th>
+        <th class="num">Total</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th>Shipping</th>
+        <th>Review</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in past %}
+      <tr>
+        <td class="muted">#{{ o.order_ID }}</td>
+        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td><a class="item-link" href="{{ url_for('buyer.item_page', product_id=o.product_ID) }}">{{ o.title }}</a></td>
+        <td class="num">{{ o.quantity }}</td>
+        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td><span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span></td>
+        <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+        <td class="small">
+          {% if o.carrier %}
+            {{ o.carrier }} · {{ o.tracking_number }}
+            {% if o.delivery_date %}<div class="muted">delivered {{ o.delivery_date.strftime("%b %d, %Y") }}</div>{% endif %}
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+        <td class="small">
+          {% if o.status == "Delivered" %}
+            <a href="{{ url_for('buyer.item_page', product_id=o.product_ID) }}">{{ "Edit review" if o.my_review_ID else "Write a review" }}</a>
+          {% else %}<span class="muted">—</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

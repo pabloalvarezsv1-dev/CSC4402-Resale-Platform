@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  {% include "buyer/nav.html" %}
+{% endblock %}
+
+{% block content %}
+<!-- ===== Search ===== -->
+<section class="card">
+  <h1>Shop</h1>
+  <form class="grid" action="{{ url_for('buyer.browse') }}" method="get">
+    <label class="span2">Search
+      <input name="q" type="search" value="{{ keyword }}" placeholder="e.g. drill, jordan, monitor">
+    </label>
+    <label>Category
+      <select name="category">
+        <option value="">All categories</option>
+        {% for cid, cname in categories %}
+          <option value="{{ cid }}" {{ "selected" if cid == category_id }}>{{ cname }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Sort by
+      <select name="sort">
+        {% for key, text in sorts.items() %}
+          <option value="{{ key }}" {{ "selected" if key == sort }}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="wide">
+      <button type="submit" class="btn primary">Search</button>
+      {% if keyword or category_id %}
+        <a class="btn ghost" href="{{ url_for('buyer.browse') }}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<!-- ===== Results ===== -->
+<section class="card">
+  <h2>{{ items|length }} item{{ "s" if items|length != 1 }} for sale</h2>
+
+  {% if not items %}
+    <p class="muted">Nothing matches your search. Try another keyword or category.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Category</th>
+        <th>Condition</th>
+        <th>Seller</th>
+        <th>Rating</th>
+        <th class="num">In stock</th>
+        <th class="num">Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td><a class="item-link" href="{{ url_for('buyer.item_page', product_id=it.product_ID) }}">{{ it.title }}</a>
+            <div class="small muted">#{{ it.product_ID }} · posted {{ it.date_posted.strftime("%b %d, %Y") }}</div></td>
+        <td>{{ it.category }}</td>
+        <td>{{ it.condition }}</td>
+        <td>{{ it.seller_first }} {{ it.seller_last[0] }}.</td>
+        <td>
+          {% if it.review_count %}★ {{ "%.1f"|format(it.avg_rating) }} <span class="muted small">({{ it.review_count }})</span>
+          {% else %}<span class="muted small">—</span>{% endif %}
+        </td>
+        <td class="num">{{ it.quantity }}</td>
+        <td class="num"><strong>${{ "%.2f"|format(it.price) }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

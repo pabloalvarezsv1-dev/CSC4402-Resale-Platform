@@ -19,12 +19,15 @@ from flask import Flask, render_template, session
 
 from seller_gui import seller_bp
 from seller_db import get_seller_name
+from buyer_gui import buyer_bp
+from buyer_db import get_buyer_name
 
 app = Flask(__name__)
 app.secret_key = "csc4402-resale-platform"   # signs the session cookie and flash() messages
 
 # ---- Plug in each group of pages ----
 app.register_blueprint(seller_bp)
+app.register_blueprint(buyer_bp)
 
 # When a teammate finishes their part, they add two lines like these:
 #   from buyer_gui import buyer_bp
@@ -58,6 +61,9 @@ def home():
     signed_in = {}
     if session.get("seller_id") is not None:
         signed_in["seller_id"] = f"{get_seller_name(session['seller_id'])} · Seller #{session['seller_id']}"
+
+    if session.get("buyer_id") is not None:
+        signed_in["buyer_id"] = f"{get_buyer_name(session['buyer_id'])} · Buyer #{session['buyer_id']}"
 
     return render_template("home.html", roles=roles, signed_in=signed_in)
 

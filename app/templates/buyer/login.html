@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+  <h1>Find great used items</h1>
+  <p>Browse listings, place orders, track shipments and review what you bought.</p>
+</div>
+
+<section class="card login">
+  <h2>Buyer sign in</h2>
+  <form action="{{ url_for('buyer.do_login') }}" method="post">
+    <label for="buyer_id">Buyer ID</label>
+    <input id="buyer_id" name="buyer_id" type="number" min="1" required autofocus>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+
+    <button type="submit" class="btn primary">Sign in</button>
+  </form>
+</section>
+{% endblock %}

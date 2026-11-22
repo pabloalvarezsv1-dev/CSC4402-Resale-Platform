@@ -41,19 +41,23 @@ FIRST_NAMES = [
     "David", "Elizabeth", "William", "Barbara", "Richard", "Susan", "Joseph", "Jessica",
     "Thomas", "Sarah", "Carlos", "Karen", "Daniel", "Lisa", "Matthew", "Nancy",
     "Anthony", "Sofia", "Mark", "Ashley", "Luis", "Emily", "Andrew", "Maria",
-    "Joshua", "Camila", "Kevin", "Olivia", "Brian", "Valeria", "Jose", "Grace",
+    "Joshua", "Camila", "Kevin", "Olivia", "Brian", "Valeria", "Jose", "Grace","Pablo","Minh",
+    "Ava", "Diego", "Isabella", "Juan", "Mia", "Jorge", "Amelia", "Santiago", "Charlotte",
 ]
 LAST_NAMES = [
     "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis",
     "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson",
     "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson",
     "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Nguyen",
-    "Landry", "Broussard", "Hebert", "Guidry", "Thibodeaux",
+    "Landry", "Broussard", "Hebert", "Guidry", "Thibodeaux","Benitez","Alvarez","Vo","Sorto","Melga"
 ]
 STREET_NAMES = [
     "Highland Rd", "Perkins Rd", "Nicholson Dr", "Government St", "College Dr",
     "Burbank Dr", "Siegen Ln", "Jefferson Hwy", "Florida Blvd", "Essen Ln",
     "Bluebonnet Blvd", "Stanford Ave", "Lee Dr", "Acadian Thruway", "Magnolia St",
+    "Staring Ln", "Sherwood Forest Blvd", "Old Hammond Hwy", "Drusilla Ln",
+    "North Blvd", "South Acadian Thruway", "Plank Rd", "Coursey Blvd", "Airline Hwy", "Jones Creek Rd", "Harrison Ave",
+    "Cortana Pl", "Baker St", "St. Philip St", 
 ]
 # (city, state, zip codes for that city)
 CITIES = [
@@ -64,6 +68,10 @@ CITIES = [
     ("Lake Charles", "LA", ["70601", "70605", "70607"]),
     ("Houston", "TX", ["77002", "77006", "77019"]),
     ("Jackson", "MS", ["39201", "39206", "39211"]),
+    ("Atlanta", "GA", ["30303", "30305", "30309"]),
+    ("Miami", "FL", ["33101", "33125", "33133"]),
+    ("Dallas", "TX", ["75201", "75204", "75219"]),
+    
 ]
 EMAIL_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "lsu.edu", "icloud.com"]
 
@@ -90,7 +98,7 @@ CATEGORIES = {
     "Tools": (["DeWalt Drill", "Craftsman Tool Set", "Ryobi Leaf Blower",
                "Milwaukee Impact Driver", "Ladder 6ft"], 20, 250),
     "Video Games": (["Zelda: Tears of the Kingdom", "Madden NFL", "Mario Kart 8",
-                     "Call of Duty", "Elden Ring", "Minecraft"], 10, 60),
+                     "Call of Duty", "Elden Ring", "Minecraft","Smash Bros"], 10, 60),
 }
 
 CONDITIONS = ["New", "Like New", "Good", "Fair", "Poor"]
@@ -99,12 +107,18 @@ PAYMENT_METHODS = ["Credit Card", "Debit Card", "PayPal", "Apple Pay", "Gift Car
 CARRIERS = ["USPS", "UPS", "FedEx", "DHL"]
 REVIEW_COMMENTS = {
     5: ["Exactly as described, fast shipping!", "Great seller, would buy again.",
-        "Perfect condition, very happy.", "Excellent communication and packaging."],
-    4: ["Good item, minor wear but fine.", "Arrived a bit late but works great.",
-        "Pretty good deal for the price."],
-    3: ["It's okay, a little more used than expected.", "Average. Does the job."],
-    2: ["Not as described, some damage.", "Took too long to arrive."],
-    1: ["Item was broken.", "Very disappointed, would not recommend."],
+        "Perfect condition, very happy.", "Excellent communication and packaging.",
+        "Item arrived early and works great!", "Highly recommend this seller!",
+        "Fantastic product, exceeded expectations.", "Very satisfied with my purchase."],
+    4: ["Good item, minor wear but fine.", "Arrived a bit late but works great.", 
+        "Pretty good deal for the price.", "Item is as described, happy with it.",
+        "Satisfied with the purchase, would buy again.", "Works well, but shipping took longer than expected."],
+    3: ["It's okay, a little more used than expected.", "Average. Does the job.", "Not bad, but could be better.", 
+        "Item is functional but has some issues.", "Decent quality, but not as described.", "Item arrived with minor scratches."],
+    2: ["Not as described, some damage.", "Took too long to arrive.", "Poor quality, not worth the price.", 
+        "Item is missing parts.", "Disappointed with the purchase."],
+    1: ["Item was broken.", "Very disappointed, would not recommend.", "Terrible experience, do not buy.", 
+        "Item never arrived.", "Seller was unresponsive and unhelpful.", "Product is completely different from description."],
 }
 
 

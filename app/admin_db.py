@@ -1,0 +1,96 @@
+"""Database operations for the administrator dashboard."""
+from contextlib import contextmanager
+
+from db import get_connection
+
+
+@contextmanager
+def transaction():
+    with get_connection() as connection:
+        try:
+            with connection.cursor(dictionary=True) as cursor:
+                yield cursor
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+
+
+def dashboard():
+    queries = {
+        "categories": "SELECT category_ID, name FROM category ORDER BY name",
+        "payments": "SELECT pay_ID, order_ID, amount FROM payment WHERE status='Completed' ORDER BY pay_ID DESC",
+        "listings": "SELECT product_ID, title, status FROM listing WHERE status <> 'Removed' ORDER BY product_ID DESC",
+        "buyers": "SELECT buyer_ID, username FROM buyer ORDER BY username",
+        "sellers": "SELECT seller_ID, username FROM seller ORDER BY username",
+        "sales": """SELECT c.name, SUM(p.amount) AS revenue FROM category c
+                    JOIN listing l USING (category_ID) JOIN orders o USING (product_ID)
+                    JOIN payment p USING (order_ID) WHERE p.status='Completed' AND o.status <> 'Cancelled'
+                    GROUP BY c.category_ID, c.name ORDER BY revenue DESC, c.name""",
+        "leaders": """SELECT s.username, SUM(p.amount) AS revenue FROM seller s
+                      JOIN listing l USING (seller_ID) JOIN orders o USING (product_ID)
+                      JOIN payment p USING (order_ID) WHERE p.status='Completed' AND o.status <> 'Cancelled'
+                      GROUP BY s.seller_ID, s.username ORDER BY revenue DESC, s.username LIMIT 5""",
+    }
+    with transaction() as cursor:
+        result = {}
+        for key, query in queries.items():
+            cursor.execute(query)
+            result[key] = cursor.fetchall()
+        return result
+
+
+def change_category(action, category_id, name):
+    with transaction() as cursor:
+        if action in ("add", "rename") and not 1 <= len(name) <= 50:
+            raise ValueError("Enter a category name between 1 and 50 characters.")
+        if action == "add":
+            cursor.execute("INSERT INTO category (name) VALUES (%s)", (name,))
+        elif action == "rename":
+            cursor.execute("UPDATE category SET name=%s WHERE category_ID=%s", (name, category_id))
+        elif action == "delete":
+            cursor.execute("DELETE FROM category WHERE category_ID=%s", (category_id,))
+        else:
+            raise ValueError("Choose a category action.")
+        if not cursor.rowcount:
+            raise ValueError("Category not found.")
+
+
+def refund(payment_id):
+    with transaction() as cursor:
+        cursor.execute("SELECT order_ID, status FROM payment WHERE pay_ID=%s FOR UPDATE", (payment_id,))
+        payment = cursor.fetchone()
+        if not payment or payment["status"] != "Completed":
+            raise ValueError("Choose a completed payment to refund.")
+        cursor.execute("UPDATE payment SET status='Refunded' WHERE pay_ID=%s", (payment_id,))
+        cursor.execute("UPDATE orders SET status='Cancelled' WHERE order_ID=%s", (payment["order_ID"],))
+
+
+def remove_listing(product_id):
+    with transaction() as cursor:
+        cursor.execute("UPDATE listing SET status='Removed' WHERE product_ID=%s AND status <> 'Removed'", (product_id,))
+        if not cursor.rowcount:
+            raise ValueError("Listing is missing or already removed.")
+
+
+def delete_account(role, account_id):
+    if role not in ("buyer", "seller"):
+        raise ValueError("Choose a buyer or seller.")
+    with transaction() as cursor:
+        cursor.execute(f"SELECT {role}_ID FROM {role} WHERE {role}_ID=%s FOR UPDATE", (account_id,))
+        if not cursor.fetchone():
+            raise ValueError("Account not found.")
+        if role == "buyer":
+            cursor.execute("SELECT order_ID FROM orders WHERE buyer_ID=%s LIMIT 1", (account_id,))
+        else:
+            cursor.execute("""SELECT order_ID FROM orders JOIN listing USING (product_ID)
+                              WHERE seller_ID=%s LIMIT 1""", (account_id,))
+        if cursor.fetchone():
+            raise ValueError("This account has orders and cannot be deleted.")
+        if role == "buyer":
+            cursor.execute("DELETE FROM review WHERE buyer_ID=%s", (account_id,))
+        else:
+            cursor.execute("""DELETE r FROM review r JOIN listing l USING (product_ID)
+                              WHERE l.seller_ID=%s""", (account_id,))
+            cursor.execute("DELETE FROM listing WHERE seller_ID=%s", (account_id,))
+        cursor.execute(f"DELETE FROM {role} WHERE {role}_ID=%s", (account_id,))

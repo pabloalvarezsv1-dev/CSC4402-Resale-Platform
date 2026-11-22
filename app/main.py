@@ -12,20 +12,23 @@ per type of user:
     admin_gui.py   -> /admin/...    (Task 6)
 """
 import os
+import secrets
 import threading
 import webbrowser
 
 from flask import Flask, render_template, session
 
+from admin_gui import admin_bp
 from seller_gui import seller_bp
 from seller_db import get_seller_name
 from buyer_gui import buyer_bp
 from buyer_db import get_buyer_name
 
 app = Flask(__name__)
-app.secret_key = "csc4402-resale-platform"   # signs the session cookie and flash() messages
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)   # signs the session cookie and flash() messages
 
 # ---- Plug in each group of pages ----
+app.register_blueprint(admin_bp)
 app.register_blueprint(seller_bp)
 app.register_blueprint(buyer_bp)
 
@@ -58,7 +61,7 @@ def home():
 
     # If someone is still signed in (the session "wristband" from last time),
     # show who it is so it doesn't look like the site picked an account by itself.
-    signed_in = {}
+    signed_in = {"admin_id": "Administrator"} if session.get("admin_id") else {}
     if session.get("seller_id") is not None:
         signed_in["seller_id"] = f"{get_seller_name(session['seller_id'])} · Seller #{session['seller_id']}"
 

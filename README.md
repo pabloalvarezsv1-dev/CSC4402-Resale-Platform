@@ -148,7 +148,7 @@ mysql -u root -p resale_platform < database/data.sql
 ```
 
 - `schema.sql` deletes any old `resale_platform` database and creates the 8 tables with all their constraints.
-- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 160 payments, 92 shipments, 49 reviews.
+- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews.
 
 > **Windows PowerShell** does not support `<`. Use **Command Prompt (cmd)**, or in PowerShell write: `Get-Content database/schema.sql | mysql -u root -p`
 
@@ -199,8 +199,8 @@ Every user's password is `password-` followed by their ID.
 
 | Role | IDs | Password example | Good account to try |
 |---|---|---|---|
-| Seller | 1 – 30 | seller 8 → `password-8` | **11** (has orders in every status and reviews) |
-| Buyer | 1 – 50 | buyer 12 → `password-12` | (when the buyer pages are ready) |
+| Seller | 1 – 30 | seller 8 → `password-8` | **11** (has Paid, Shipped, Pending and Delivered orders, and reviews) |
+| Buyer | 1 – 50 | buyer 12 → `password-12` | **38** (has delivered orders and reviews) |
 
 ### Optional: command-line version (no browser)
 

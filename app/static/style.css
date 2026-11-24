@@ -271,3 +271,8 @@ select option { background: var(--panel); }
 .signed-in { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 .signed-in strong { color: var(--text); }
 .role-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ---------- Seller start page: Sign in / Create account ---------- */
+.roles.two { max-width: 720px; }
+.back.center { display: block; max-width: 400px; margin: 0 auto 14px; }
+.center-text { text-align: center; margin-top: 16px; }

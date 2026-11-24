@@ -12,6 +12,7 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 
 | What | Where |
 |---|---|
+| **New on the team? Set up your computer and start a branch** | [Team setup](#team-setup-start-here) (below) |
 | **How to run the project** | [How to run](#how-to-run) (below) |
 | Test accounts | [Test accounts](#test-accounts) |
 | Who does what, step by step | [TASKS.md](TASKS.md) |
@@ -19,6 +20,125 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 | E-R diagram | [docs/ER_Diagram.png](docs/ER_Diagram.png) ([PDF](docs/ER_Diagram.pdf)) |
 | Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [diagram](docs/Relational_Schema.png) |
 | Task board | the **Issues** tab of this repo |
+
+---
+
+## Team setup (start here)
+
+Simple steps for teammates. **Part A** is done **once** per computer. **Part B** is done **every time** you start a new task.
+
+Commands are for **macOS (Terminal)**. On **Windows**, use **Command Prompt** and the Windows lines where they are different.
+
+### Part A — Set up your computer (one time)
+
+**A1. Install these programs**
+
+| Program | Where | Check it worked |
+|---|---|---|
+| MySQL Server 8 | [dev.mysql.com/downloads/mysql](https://dev.mysql.com/downloads/mysql/) — **write down the root password you choose** | `mysql --version` |
+| Python 3.10 or newer | [python.org/downloads](https://www.python.org/downloads/) — on Windows, tick **"Add python.exe to PATH"** | macOS: `python3 --version` · Windows: `py --version` |
+| Git | macOS: comes with Xcode tools (`xcode-select --install`) · Windows: [git-scm.com](https://git-scm.com/download/win) | `git --version` |
+| GitHub CLI | macOS: `brew install gh` · Windows: `winget install GitHub.cli` | `gh --version` |
+| VS Code (editor) | [code.visualstudio.com](https://code.visualstudio.com/) | — |
+
+> MySQL must be **running**: macOS → System Settings → **MySQL** → *Start MySQL Server* (turn on *start automatically*). Windows → it runs as the service **MySQL80**.
+
+**A2. Sign in to GitHub and download the project**
+
+```bash
+gh auth login                                   # GitHub.com → HTTPS → Login with a web browser
+gh repo clone pabloalvarezsv1-dev/CSC4402-Resale-Platform
+cd CSC4402-Resale-Platform
+```
+
+(The repository is private, so the normal GitHub password does not work in the Terminal — `gh auth login` takes care of that.)
+
+**A3. Install the Python packages**
+
+```bash
+python3 -m pip install -r requirements.txt      # Windows: py -m pip install -r requirements.txt
+```
+
+**A4. Create your own `app/config.py`**
+
+```bash
+cp app/config.example.py app/config.py          # Windows: copy app\config.example.py app\config.py
+```
+
+Open `app/config.py` and write **your** MySQL password where it says `your_mysql_password_here`. This file stays on your computer — it is never uploaded.
+
+**A5. Create the database and check that the app runs**
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p resale_platform < database/data.sql
+python3 app/main.py                             # Windows: py app\main.py
+```
+
+The browser opens the home page. Sign in as seller **11** / `password-11`. Stop the app with **Ctrl + C**. ✅ You're ready.
+
+### Part B — Work on a task (every time)
+
+```
+main ──●──────────────●── (after your PR is merged)
+        \            /
+         ●──●──●────●   your branch: issue-<number>-<name>
+```
+
+**B1. Start from the newest `main`**
+
+```bash
+git checkout main
+git pull
+```
+
+**B2. Create your branch** (one branch per task; use the issue number)
+
+```bash
+git checkout -b issue-6-admin-interface         # example name
+git branch                                      # the * must be on your new branch
+```
+
+**B3. Make your changes and test them**
+
+```bash
+python3 app/main.py                             # check your pages; Ctrl + C to stop
+```
+
+If you changed data or want a clean start, reload the database (the two `mysql` commands in A5).
+
+**B4. Save your work (commit)** — as many times as you want
+
+```bash
+git status                                      # see what changed
+git add app/buyer_gui.py app/templates/buyer    # add the files you changed (never app/config.py)
+git commit -m "Short description of the change (#6)"
+```
+
+**B5. Upload your branch**
+
+```bash
+git push -u origin issue-6-admin-interface      # first time for this branch
+git push                                        # every time after that
+```
+
+**B6. Open a Pull Request**
+
+On GitHub, click **Compare & pull request** → base: **`main`** → in the description write **`Closes #<issue number>`** → **Create pull request**. Ask a teammate to review and merge it.
+
+> ⚠️ After the PR is merged, **don't keep adding commits to that branch** — they won't reach `main`. Start again at **B1** with a new branch.
+
+### Common problems
+
+| You see | Fix |
+|---|---|
+| `Can't connect to local MySQL server` | MySQL is off → start it (A1 note) |
+| Nothing appears when typing the MySQL password | Normal — the Terminal hides it. Type it and press Enter |
+| `Access denied for user 'root'` | Wrong password → it's the same one you put in `app/config.py` |
+| `Address already in use` / `Port 5001 is in use` | An old copy of the app is still running → macOS: `lsof -ti :5001 \| xargs kill -9` · Windows: close the other Command Prompt |
+| `has no upstream branch` when pushing | First push of a branch → use `git push -u origin <branch-name>` |
+| `Your local changes would be overwritten` | You have unsaved changes → commit them (B4) before switching branches |
+| `No module named 'config'` | Do step A4 |
 
 ---
 
@@ -148,7 +268,7 @@ mysql -u root -p resale_platform < database/data.sql
 ```
 
 - `schema.sql` deletes any old `resale_platform` database and creates the 8 tables with all their constraints.
-- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 160 payments, 92 shipments, 49 reviews.
+- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews.
 
 > **Windows PowerShell** does not support `<`. Use **Command Prompt (cmd)**, or in PowerShell write: `Get-Content database/schema.sql | mysql -u root -p`
 
@@ -191,7 +311,7 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 The app protects the data with the same rules as the database: you can only see and change **your own** items and orders, sold or removed items can't be edited, paid orders are the only ones that can be shipped, and an item that already has orders can't be deleted (foreign key) — you'll see a red message instead of an error.
 
-Buyer and Admin show **"Coming soon"** until their pages are added (Tasks 5 and 6).
+Admin shows **"Coming soon"** until its pages are added (Task 6). The Buyer pages are described in the table above.
 
 ### Test accounts
 
@@ -199,8 +319,8 @@ Every user's password is `password-` followed by their ID.
 
 | Role | IDs | Password example | Good account to try |
 |---|---|---|---|
-| Seller | 1 – 30 | seller 8 → `password-8` | **11** (has orders in every status and reviews) |
-| Buyer | 1 – 50 | buyer 12 → `password-12` | (when the buyer pages are ready) |
+| Seller | 1 – 30 | seller 8 → `password-8` | **11** (has Paid, Shipped, Pending and Delivered orders, and reviews) |
+| Buyer | 1 – 50 | buyer 12 → `password-12` | **38** (has delivered orders and reviews) |
 
 ### Optional: command-line version (no browser)
 

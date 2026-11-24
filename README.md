@@ -178,8 +178,9 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 ### 7. Use it
 
-1. On the home page, choose **Seller → Enter as seller**.
-2. Sign in with seller ID **11** and password **password-11** (any account from the table below works).
+1. On the home page, choose **Seller → Enter as seller**. The next page asks whether you **already have an account** or are **new**.
+2. **Sign in** with seller ID **11** (or its username) and password **password-11** — any account from the table below works.
+   Or choose **Create account** to register a new seller (name, date of birth (18+), SSN, username, email, password, address and bank account). The new seller is signed in right away and can start adding listings.
 3. Use the tabs at the top:
 
 | Page | What the seller can do | Database actions |
@@ -195,7 +196,7 @@ Buyer and Admin show **"Coming soon"** until their pages are added (Tasks 5 and 
 
 ### Test accounts
 
-Every user's password is `password-` followed by their ID.
+Every user's password is `password-` followed by their ID. Sellers can sign in with their **ID or their username**.
 
 | Role | IDs | Password example | Good account to try |
 |---|---|---|---|

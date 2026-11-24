@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a class="back" href="{{ url_for('seller.login') }}">← Back</a>
+
+<section class="card">
+  <h1>Create a seller account</h1>
+  <p class="muted">All fields are required except the phone number.</p>
+
+  <form action="{{ url_for('seller.do_signup') }}" method="post">
+
+    <h3>About you</h3>
+    <div class="grid">
+      <label>First name
+        <input name="first_name" maxlength="50" value="{{ v.first_name or '' }}" required autofocus>
+      </label>
+      <label>Last name
+        <input name="last_name" maxlength="50" value="{{ v.last_name or '' }}" required>
+      </label>
+      <label>Date of birth
+        <input name="date_of_birth" type="date" max="{{ today }}" value="{{ v.date_of_birth or '' }}" required>
+      </label>
+      <label>SSN
+        <input name="ssn" inputmode="numeric" maxlength="11" placeholder="123-45-6789"
+               pattern="\d{3}-?\d{2}-?\d{4}" autocomplete="off" required>
+      </label>
+    </div>
+    <p class="hint">You must be 18 or older. Sellers need an SSN and a bank account to receive payments; we only show their last 4 digits.</p>
+
+    <h3>Account</h3>
+    <div class="grid">
+      <label>Username
+        <input name="username" maxlength="30" value="{{ v.username or '' }}"
+               pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="username" required>
+      </label>
+      <label>Email
+        <input name="email" type="email" maxlength="100" value="{{ v.email or '' }}" autocomplete="email" required>
+      </label>
+      <label>Phone (optional)
+        <input name="phone_number" type="tel" maxlength="20" value="{{ v.phone_number or '' }}"
+               placeholder="(225) 555-0123" autocomplete="tel">
+      </label>
+    </div>
+    <p class="hint">Username: 3–30 letters, numbers, dots, dashes or underscores (you can sign in with it).</p>
+
+    <h3>Password</h3>
+    <div class="grid">
+      <label>Password
+        <input name="password" type="password" minlength="8" autocomplete="new-password" required>
+      </label>
+      <label>Confirm password
+        <input name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+      </label>
+    </div>
+    <p class="hint">At least 8 characters.</p>
+
+    <h3>Address</h3>
+    <div class="grid">
+      <label>Street number
+        <input name="street_no" maxlength="10" value="{{ v.street_no or '' }}" required>
+      </label>
+      <label class="span2">Street name
+        <input name="street_name" maxlength="100" value="{{ v.street_name or '' }}" required>
+      </label>
+      <label>City
+        <input name="city" maxlength="50" value="{{ v.city or '' }}" required>
+      </label>
+      <label>State
+        <input name="state" maxlength="2" value="{{ v.state or '' }}" placeholder="LA" required>
+      </label>
+      <label>ZIP code
+        <input name="zip_code" maxlength="10" value="{{ v.zip_code or '' }}" required>
+      </label>
+    </div>
+
+    <h3>Payouts</h3>
+    <div class="grid">
+      <label class="span2">Bank account number
+        <input name="bank_account_no" inputmode="numeric" maxlength="20" pattern="\d{4,20}"
+               autocomplete="off" required>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn primary">Create account</button>
+    </div>
+    <p class="hint">Already have an account? <a href="{{ url_for('seller.signin') }}">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}

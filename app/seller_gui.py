@@ -6,10 +6,14 @@ written as url_for("seller.<function name>").
 
 Test login: seller ID 8, password "password-8" (every seller is "password-<ID>").
 """
+import re
+from datetime import date
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 
 from seller_db import (
-    check_login,
+    login_seller,
+    create_seller,
     get_seller_name,
     get_categories,
     get_listings,
@@ -84,36 +88,145 @@ def read_listing_form(form):
     return values, None
 
 
+def read_account_fields(form):
+    """Read and check the account fields shared by "Create account" and "Profile".
+
+    Returns (values, None) when everything is valid, or (values, "error message").
+    The limits are the same as CREATE TABLE seller in schema.sql.
+    """
+    v = {
+        "first_name": form.get("first_name", "").strip(),
+        "last_name": form.get("last_name", "").strip(),
+        "username": form.get("username", "").strip(),
+        "email": form.get("email", "").strip(),
+        "phone_number": form.get("phone_number", "").strip() or None,   # optional
+        "street_no": form.get("street_no", "").strip(),
+        "street_name": form.get("street_name", "").strip(),
+        "city": form.get("city", "").strip(),
+        "state": form.get("state", "").strip().upper(),
+        "zip_code": form.get("zip_code", "").strip(),
+    }
+    if not v["first_name"] or not v["last_name"] or len(v["first_name"]) > 50 or len(v["last_name"]) > 50:
+        return v, "First and last name are required (up to 50 characters)."
+    if not re.fullmatch(r"[A-Za-z0-9._-]{3,30}", v["username"]) or v["username"].isdigit():
+        return v, "Username: 3 to 30 letters, numbers, dots, dashes or underscores, with at least one letter."
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", v["email"]) or len(v["email"]) > 100:
+        return v, "Enter a valid email address."
+    if v["phone_number"] is not None and len(v["phone_number"]) > 20:
+        return v, "Phone number is too long (up to 20 characters)."
+    if not v["street_no"] or not v["street_name"] or not v["city"]:
+        return v, "Street number, street name and city are required."
+    if len(v["street_no"]) > 10 or len(v["street_name"]) > 100 or len(v["city"]) > 50:
+        return v, "Part of the address is too long."
+    if not re.fullmatch(r"[A-Z]{2}", v["state"]):
+        return v, "State must be 2 letters, for example LA."
+    if not v["zip_code"] or len(v["zip_code"]) > 10:
+        return v, "Enter a valid ZIP code."
+    return v, None
+
+
 def current_seller():
     """The seller_ID saved in the session at login, or None if nobody is logged in."""
     return session.get("seller_id")
 
 
-# ---------- Page 1: log in ----------
+# ---------- Page 1: start (choose), sign in, create account ----------
 
 @seller_bp.route("/seller/login")
 def login():
+    """First page: choose "Sign in" or "Create account"."""
     if current_seller() is not None:              # already logged in
         return redirect(url_for("seller.seller_page"))
     return render_template("seller/login.html")
 
 
+@seller_bp.route("/seller/signin")
+def signin():
+    if current_seller() is not None:
+        return redirect(url_for("seller.seller_page"))
+    return render_template("seller/signin.html")
+
+
 @seller_bp.route("/seller/login", methods=["POST"])
 def do_login():
-    seller_id = to_int(request.form.get("seller_id"))
+    login_value = request.form.get("login", "")
     password = request.form.get("password", "")
 
-    if seller_id is None or not check_login(seller_id, password):
-        flash("Wrong seller ID or password.", "error")
-        return redirect(url_for("seller.login"))
+    seller_id = login_seller(login_value, password) if login_value.strip() else None
+    if seller_id is None:
+        flash("Wrong seller ID / username or password.", "error")
+        return redirect(url_for("seller.signin"))
 
     session["seller_id"] = seller_id              # the "wristband"
     return redirect(url_for("seller.seller_page"))
 
 
+@seller_bp.route("/seller/signup")
+def signup():
+    if current_seller() is not None:
+        return redirect(url_for("seller.seller_page"))
+    return render_template("seller/signup.html", v={}, today=date.today().isoformat())
+
+
+@seller_bp.route("/seller/signup", methods=["POST"])
+def do_signup():
+    f = request.form
+    v, error = read_account_fields(f)
+
+    # Extra fields that only the new account asks for
+    ssn = re.sub(r"\D", "", f.get("ssn", ""))                 # keep only the digits
+    bank = f.get("bank_account_no", "").strip()
+    password = f.get("password", "")
+    confirm = f.get("confirm_password", "")
+    try:
+        dob = date.fromisoformat(f.get("date_of_birth", ""))
+    except ValueError:
+        dob = None
+    today = date.today()
+
+    if error is None:
+        if dob is None:
+            error = "Enter your date of birth."
+        elif dob > today or dob.year < 1900:
+            error = "Enter a valid date of birth."
+        elif (today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))) < 18:
+            error = "You must be at least 18 years old to sell."
+        elif len(ssn) != 9:
+            error = "SSN must have 9 digits (123-45-6789)."
+        elif not bank.isdigit() or not 4 <= len(bank) <= 20:
+            error = "Bank account must be 4 to 20 digits."
+        elif len(password) < 8:
+            error = "The password must have at least 8 characters."
+        elif password != confirm:
+            error = "The passwords don't match."
+
+    if error is None:
+        result, new_id = create_seller(
+            v["first_name"], v["last_name"], f"{ssn[:3]}-{ssn[3:5]}-{ssn[5:]}", dob, bank,
+            v["street_no"], v["street_name"], v["city"], v["state"], v["zip_code"],
+            v["username"], password, v["phone_number"], v["email"],
+        )
+        if result == "created":
+            session["seller_id"] = new_id         # sign the new seller in right away
+            flash(f"Welcome, {v['first_name']}! Your seller ID is #{new_id}. "
+                  "You can sign in with it or with your username. Add your first listing below.",
+                  "success")
+            return redirect(url_for("seller.seller_page"))
+        error = {
+            "duplicate_username": "That username is already taken.",
+            "duplicate_email": "That email already has a seller account.",
+            "duplicate_ssn": "That SSN already has a seller account.",
+        }[result]
+
+    # Show the form again with what they typed (but never the password, SSN or bank number)
+    flash(error, "error")
+    v["date_of_birth"] = f.get("date_of_birth", "")
+    return render_template("seller/signup.html", v=v, today=today.isoformat()), 400
+
+
 @seller_bp.route("/seller/logout")
 def logout():
-    session.pop("seller_id", None)                # only the seller, a buyer stays signed in                              # take the wristband off
+    session.pop("seller_id", None)                # only the seller, a buyer stays signed in
     flash("You signed out.", "success")
     return redirect(url_for("home"))             # back to the home page
 
@@ -368,45 +481,18 @@ def save_profile():
     if seller_id is None:
         return redirect(url_for("seller.login"))
 
-    f = request.form
-    first_name = f.get("first_name", "").strip()
-    last_name = f.get("last_name", "").strip()
-    username = f.get("username", "").strip()
-    email = f.get("email", "").strip()
-    phone = f.get("phone_number", "").strip() or None      # optional in the schema
-    street_no = f.get("street_no", "").strip()
-    street_name = f.get("street_name", "").strip()
-    city = f.get("city", "").strip()
-    state = f.get("state", "").strip().upper()
-    zip_code = f.get("zip_code", "").strip()
-    bank = f.get("bank_account_no", "").strip() or None    # empty = keep current
-
-    # Same limits as the CREATE TABLE seller in schema.sql
-    if not first_name or not last_name or len(first_name) > 50 or len(last_name) > 50:
-        error = "First and last name are required (up to 50 characters)."
-    elif not username or len(username) > 30 or " " in username:
-        error = "Username is required (up to 30 characters, no spaces)."
-    elif "@" not in email or "." not in email.split("@")[-1] or len(email) > 100:
-        error = "Enter a valid email address."
-    elif phone is not None and len(phone) > 20:
-        error = "Phone number is too long."
-    elif not street_no or not street_name or not city:
-        error = "Street number, street name and city are required."
-    elif len(state) != 2 or not state.isalpha():
-        error = "State must be 2 letters, for example LA."
-    elif not zip_code or len(zip_code) > 10:
-        error = "Enter a valid ZIP code."
-    elif bank is not None and (not bank.isdigit() or not 4 <= len(bank) <= 20):
+    v, error = read_account_fields(request.form)
+    bank = request.form.get("bank_account_no", "").strip() or None    # empty = keep current
+    if error is None and bank is not None and (not bank.isdigit() or not 4 <= len(bank) <= 20):
         error = "Bank account must be 4 to 20 digits."
-    else:
-        error = None
 
     if error:
         flash(error, "error")
         return redirect(url_for("seller.profile_page"))
 
-    result = update_profile(seller_id, first_name, last_name, username, email, phone,
-                            street_no, street_name, city, state, zip_code, bank)
+    result = update_profile(seller_id, v["first_name"], v["last_name"], v["username"],
+                            v["email"], v["phone_number"], v["street_no"], v["street_name"],
+                            v["city"], v["state"], v["zip_code"], bank)
     if result == "updated":
         flash("Your information was updated.", "success")
     elif result == "duplicate_email":

@@ -3,19 +3,22 @@
 {% block content %}
 <div class="hero">
   <h1>Sell what you don't use</h1>
-  <p>Manage your listings, ship your orders and see your reviews in one place.</p>
+  <p>Post your items, ship your orders and see your reviews in one place.</p>
 </div>
 
-<section class="card login">
-  <h2>Seller sign in</h2>
-  <form action="{{ url_for('seller.do_login') }}" method="post">
-    <label for="seller_id">Seller ID</label>
-    <input id="seller_id" name="seller_id" type="number" min="1" required autofocus>
+<div class="roles two">
+  <div class="card role ready">
+    <div class="role-icon">🔑</div>
+    <h2>I have a seller account</h2>
+    <p class="muted">Sign in with your seller ID or username and your password.</p>
+    <a class="btn primary" href="{{ url_for('seller.signin') }}">Sign in</a>
+  </div>
 
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" required>
-
-    <button type="submit" class="btn primary">Sign in</button>
-  </form>
-</section>
+  <div class="card role ready">
+    <div class="role-icon">✨</div>
+    <h2>I'm new here</h2>
+    <p class="muted">Create a seller account in a minute and start posting your items.</p>
+    <a class="btn primary" href="{{ url_for('seller.signup') }}">Create account</a>
+  </div>
+</div>
 {% endblock %}

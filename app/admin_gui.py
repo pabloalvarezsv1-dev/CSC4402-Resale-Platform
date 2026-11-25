@@ -62,4 +62,13 @@ def dashboard():
             messages = {1062: "That category name already exists.", 1451: "This record is still in use and cannot be deleted."}
             flash(messages.get(error.errno, "Database change failed. Please try again."), "error")
         return redirect(url_for("admin.dashboard"))
-    return render_template("admin/dashboard.html", **admin_db.dashboard())
+    order = None
+    if "order_id" in request.args:
+        order_id = request.args.get("order_id", type=int)
+        if order_id is None or not 1 <= order_id <= 2147483647:
+            flash("Enter a valid positive order ID.", "error")
+        else:
+            order = admin_db.order_details(order_id)
+            if order is None:
+                flash(f"Order #{order_id} was not found.", "error")
+    return render_template("admin/dashboard.html", order=order, **admin_db.dashboard())

@@ -5,12 +5,28 @@
 {% macro select_record(rows, key, label) %}
 <select name="id" required aria-label="Select record">
   <option value="">Choose…</option>
-  {% for row in rows %}<option value="{{ row[key] }}">#{{ row[key] }} · {{ row[label] }}{% if key == 'pay_ID' %} · order #{{ row.order_ID }}{% endif %}</option>{% endfor %}
+  {% for row in rows %}<option value="{{ row[key] }}">#{{ row[key] }} · {{ row[label] }}{% if key == 'pay_ID' %} · order #{{ row.order_ID }}{% elif key == 'product_ID' %} · {{ row.seller }} · {{ row.category }} · {{ row.status }}{% endif %}</option>{% endfor %}
 </select>
 {% endmacro %}
 {% block content %}
 <h1>Administration</h1>
 <div class="admin-grid">
+<section class="card wide">
+  <h2>Order lookup</h2>
+  <form method="get">
+    <label>Order ID <input name="order_id" type="number" min="1" max="2147483647" required value="{{ request.args.get('order_id', '') }}"></label>
+    <button class="btn primary">Find order</button>
+  </form>
+  {% if order %}
+  <h3>Order #{{ order.order_ID }} · {{ order.status }}</h3>
+  <p>{{ order.quantity }} × {{ order.title }} ({{ order.category }})</p>
+  <p>Buyer: {{ order.buyer }} · Seller: {{ order.seller }}</p>
+  <h4>Payment history</h4>
+  <ul>{% for p in order.payments %}<li>#{{ p.pay_ID }} · ${{ p.amount }} · {{ p.status }}</li>{% else %}<li>No payments recorded.</li>{% endfor %}</ul>
+  <h4>Shipments</h4>
+  <ul>{% for s in order.shipments %}<li>{{ s.carrier }} · {{ s.tracking_number }} · {{ s.delivery_date or 'Awaiting delivery' }}</li>{% else %}<li>No shipments recorded.</li>{% endfor %}</ul>
+  {% endif %}
+</section>
 <section class="card">
   <h2>Categories</h2>
   <form method="post">{{ token() }}
@@ -20,25 +36,25 @@
   <form method="post">{{ token() }}
     {{ select_record(categories, 'category_ID', 'name') }}
     <label>New name <input name="name" maxlength="50"></label>
-    <button class="btn" name="action" value="rename">Rename</button>
-    <button class="btn" name="action" value="delete">Delete category</button>
+    <button class="btn primary" name="action" value="rename">Rename</button>
+    <button class="btn danger" name="action" value="delete">Delete category</button>
   </form>
 </section>
 <section class="card"><h2>Payments</h2>
   <form method="post">{{ token() }}{{ select_record(payments, 'pay_ID', 'amount') }}
-    <button class="btn" name="action" value="refund">Refund and cancel order</button>
+    <button class="btn primary" name="action" value="refund">Refund and cancel order</button>
   </form>
 </section>
 <section class="card"><h2>Listings</h2>
   <form method="post">{{ token() }}{{ select_record(listings, 'product_ID', 'title') }}
-    <button class="btn" name="action" value="remove">Remove listing</button>
+    <button class="btn danger" name="action" value="remove">Remove listing</button>
   </form>
 </section>
 <section class="card"><h2>Accounts</h2>
   <p>Only accounts without orders can be deleted. Deletion also removes their listings or reviews.</p>
   {% for role, rows in [('buyer', buyers), ('seller', sellers)] %}
   <form method="post">{{ token() }}{{ select_record(rows, role ~ '_ID', 'username') }}
-    <button class="btn" name="action" value="{{ role }}">Delete {{ role }}</button>
+    <button class="btn danger" name="action" value="{{ role }}">Delete {{ role }}</button>
   </form>
   {% endfor %}
 </section>

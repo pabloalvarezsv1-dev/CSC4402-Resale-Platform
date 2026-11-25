@@ -16,8 +16,8 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 | Test accounts | [Test accounts](#test-accounts) |
 | Who does what, step by step | [TASKS.md](TASKS.md) |
 | How we work with Git (branches, PRs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| E-R diagram | [docs/ER_Diagram.png](docs/ER_Diagram.png) ([PDF](docs/ER_Diagram.pdf)) |
-| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [diagram](docs/Relational_Schema.png) |
+| E-R diagram | [E-R diagram (PDF)](docs/ER_Diagram.pdf) |
+| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [Diagram (PDF)](docs/Relational_Schema.pdf) |
 | Task board | the **Issues** tab of this repo |
 
 ---

@@ -1,6 +1,6 @@
 # Relational schemas — Resale Platform
 
-Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
+Converted from the [E-R diagram](ER_Diagram.pdf) with the textbook rules:
 
 1. Each entity set becomes a table. Composite attributes are flattened (`name` → `first_name`, `last_name`; `address` → `street_no`, `street_name`, `city`, `state`, `zip_code`).
 2. A many-to-one relationship does not become a table: the primary key of the "one" side is added as a foreign key on the "many" side.
@@ -37,4 +37,4 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 
 In every table all non-key columns depend only on the primary key, so all 8 tables are in **BCNF**.
 
-![Relational schema diagram](Relational_Schema.png)
+[Relational schema diagram (PDF)](Relational_Schema.pdf)

@@ -20,7 +20,9 @@ def dashboard():
     queries = {
         "categories": "SELECT category_ID, name FROM category ORDER BY name",
         "payments": "SELECT pay_ID, order_ID, amount FROM payment WHERE status='Completed' ORDER BY pay_ID DESC",
-        "listings": "SELECT product_ID, title, status FROM listing WHERE status <> 'Removed' ORDER BY product_ID DESC",
+        "listings": """SELECT product_ID, title, l.status, s.username AS seller, c.name AS category
+                       FROM listing l JOIN seller s USING (seller_ID) JOIN category c USING (category_ID)
+                       WHERE l.status <> 'Removed' ORDER BY product_ID DESC""",
         "buyers": "SELECT buyer_ID, username FROM buyer ORDER BY username",
         "sellers": "SELECT seller_ID, username FROM seller ORDER BY username",
         "sales": """SELECT c.name, SUM(p.amount) AS revenue FROM category c
@@ -38,6 +40,23 @@ def dashboard():
             cursor.execute(query)
             result[key] = cursor.fetchall()
         return result
+
+
+def order_details(order_id):
+    with transaction() as cursor:
+        cursor.execute("""SELECT o.order_ID, o.status, o.quantity, l.title, b.username AS buyer,
+                                 s.username AS seller, c.name AS category
+                          FROM orders o JOIN listing l USING (product_ID) JOIN buyer b USING (buyer_ID)
+                          JOIN seller s USING (seller_ID) JOIN category c USING (category_ID)
+                          WHERE o.order_ID=%s""", (order_id,))
+        order = cursor.fetchone()
+        if order:
+            cursor.execute("SELECT pay_ID, amount, status FROM payment WHERE order_ID=%s ORDER BY pay_ID", (order_id,))
+            order["payments"] = cursor.fetchall()
+            cursor.execute("""SELECT carrier, tracking_number, delivery_date FROM shipment
+                              WHERE order_ID=%s ORDER BY ship_ID""", (order_id,))
+            order["shipments"] = cursor.fetchall()
+        return order
 
 
 def change_category(action, category_id, name):

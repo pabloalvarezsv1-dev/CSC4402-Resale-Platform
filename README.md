@@ -17,8 +17,8 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 | Test accounts | [Test accounts](#test-accounts) |
 | Who does what, step by step | [TASKS.md](TASKS.md) |
 | How we work with Git (branches, PRs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| E-R diagram | [E-R diagram (PDF)](docs/ER_Diagram.pdf) |
-| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [Diagram (PDF)](docs/Relational_Schema.pdf) |
+| E-R diagram | [docs/ER_Diagram.png](docs/ER_Diagram.png) ([PDF](docs/ER_Diagram.pdf)) |
+| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [diagram](docs/Relational_Schema.png) |
 | Task board | the **Issues** tab of this repo |
 
 ---
@@ -179,7 +179,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 - **Database files we submit:** `database/schema.sql` (tables) and `database/data.sql` (all the data as `INSERT`s). The grader can load both with only MySQL — no Python needed for that part.
 - **Language:** Python 3.10 or newer. Allowed packages: the standard library + **`mysql-connector-python`** + **`Flask`** (both listed in `requirements.txt`). Nothing else.
 - **Connection settings:** each person copies `app/config.example.py` to `app/config.py` and puts their own MySQL user and password there. `config.py` is in `.gitignore` — **never commit your password**.
-- **Interfaces:** web pages made with **Flask** (Python serves HTML/CSS pages that open in the browser). Everything starts from `app/main.py`. Each type of user is a Flask *Blueprint* in its own file: `seller_gui.py` (done), `buyer_gui.py`, `admin_gui.py`. A command-line version of the seller interface (`app/seller_ui.py`) is kept as a backup.
+- **Interfaces:** web pages made with **Flask** (Python serves HTML/CSS pages that open in the browser). Everything starts from `app/main.py`. Each type of user is a Flask *Blueprint* in its own file: `seller_gui.py`, `buyer_gui.py`, `admin_gui.py`. A command-line version of the seller interface (`app/seller_ui.py`) is kept as a backup.
 - **Code layers:** SQL lives only in the `*_db.py` files (`seller_db.py`, …): functions receive values and `return` results, with no `input()`/`print()`. The `*_gui.py` files only read forms, call those functions and choose which page/message to show. HTML goes in `app/templates/<role>/`, styles in `app/static/style.css`.
 - **Passwords:** stored only as a SHA-256 hash (`password_hash`). Test password of every user: `password-<their ID>` (see [Test accounts](#test-accounts)).
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
@@ -312,7 +312,7 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 The app protects the data with the same rules as the database: you can only see and change **your own** items and orders, sold or removed items can't be edited, paid orders are the only ones that can be shipped, and an item that already has orders can't be deleted (foreign key) — you'll see a red message instead of an error.
 
-For administrator access, add `ADMIN_PASSWORD = "your-own-admin-password"` to your local `app/config.py`, restart the app, then choose **Enter as admin** and sign in with that password. The dashboard manages categories, refunds, listing removals and account deletions, and shows sales by category and top sellers. The Buyer card also opens the buyer interface.
+**Admin:** on the home page choose **Admin → Enter as admin** and sign in with the password **admin-4402** (it comes from `ADMIN_PASSWORD` in `app/config.example.py`; if you made your `config.py` before this line existed, add `ADMIN_PASSWORD = "admin-4402"` to it and restart the app). The dashboard manages categories, refunds paid orders that haven't shipped yet (the items go back in stock), removes listings, deletes accounts, and shows sales by category and top sellers.
 
 ### Test accounts
 
@@ -322,6 +322,7 @@ Every user's password is `password-` followed by their ID. Sellers can sign in w
 |---|---|---|---|
 | Seller | 1 – 30 | seller 8 → `password-8` | **11** (has Paid, Shipped, Pending and Delivered orders, and reviews) |
 | Buyer | 1 – 50 | buyer 12 → `password-12` | **38** (has delivered orders and reviews) |
+| Admin | — | `admin-4402` | one shared admin login (from `ADMIN_PASSWORD` in `app/config.py`) |
 
 ### Optional: command-line version (no browser)
 

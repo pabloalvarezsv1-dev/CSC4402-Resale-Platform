@@ -30,8 +30,8 @@ Task 9: Report part B (after Tasks 3–6)
 | 2. Data generation ✅ | Pablo | Mon Nov 17 | 1 |
 | 3. Test queries ✅ | Pablo | Wed Nov 19 | 2 |
 | 4. Seller interface + main menu ✅ (PR #16) | Pablo | Fri Nov 21 | 1 |
-| 5. Buyer interface | _ | Fri Nov 21 | 1, 4 (helper) |
-| 6. Admin interface | _ | Fri Nov 21 | 1, 4 (helper) |
+| 5. Buyer interface ✅ (PR #18, sign-up added later) | Minh | Fri Nov 21 | 1, 4 (helper) |
+| 6. Admin interface ✅ (PR #23, multi-page admin added later) | Truong | Fri Nov 21 | 1, 4 (helper) |
 | 7. README + final test + ZIP | _ | Wed Nov 26 | 1–6 |
 | 8. Report part A | _ | Mon Nov 24 | — |
 | 9. Report part B + final PDF | _ | Sat Nov 29 | 3–8 |
@@ -133,10 +133,12 @@ Steps — the buyer signs in with `buyer_ID` + password (`password-<ID>`), then 
 5. View their orders with payment status and shipment tracking
 
 Done when:
-- [ ] Insert, update and delete all work and the change is visible in the database
-- [ ] Wrong input shows a message, it does not crash
-- [ ] The Buyer card on the home page works (Blueprint registered in `main.py`)
+- [x] Insert, update and delete all work and the change is visible in the database
+- [x] Wrong input shows a message, it does not crash
+- [x] The Buyer card on the home page works (Blueprint registered in `main.py`)
 - [ ] Screenshots of each page saved in `report/screenshots/`
+
+Added later: buyers can create an account and sign in with their ID or username.
 
 ## Task 6 — Admin interface (`app/admin_db.py`, `app/admin_gui.py`, `app/templates/admin/`)
 
@@ -149,7 +151,9 @@ Steps — the platform administrator can:
 4. **Delete** a buyer or seller account that has no orders (show a message if it does)
 5. Reports: e.g. sales per category, top sellers (can reuse the test queries)
 
-Done when: same checklist as Task 5 (Admin card on the home page).
+Done when: same checklist as Task 5 (Admin card on the home page). Insert/update/delete and messages work; screenshots still to save in `report/screenshots/`.
+
+Added later: one page per job (Dashboard, Orders + order page with cancel/refund, Listings + listing page with remove/restore, Categories, Accounts + account page).
 
 ## Task 7 — README, final test, ZIP
 

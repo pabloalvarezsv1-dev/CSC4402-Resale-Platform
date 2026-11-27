@@ -1,33 +1,36 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 
 {% block content %}
-<div class="hero">
-  <h1>Buy and sell what you don't use</h1>
-  <p>Choose how you want to enter the platform.</p>
-</div>
+<section class="intro">
+  <h1>Buy and sell the things <span class="dim">you don't use.</span></h1>
+  <p>A marketplace for used items: sellers post what they have, buyers order and pay, and every sale ends with a review.</p>
+</section>
 
-<div class="roles">
+{% set icons = {"Buyer": "cart", "Seller": "tag", "Admin": "chart"} %}
+<div class="doors">
   {% for role in roles %}
-  <div class="card role {{ 'ready' if role.ready else 'disabled' }}">
-    <div class="role-icon">{{ role.icon }}</div>
-    <h2>{{ role.title }}</h2>
-    <p class="muted">{{ role.text }}</p>
+  <section class="door">
+    <div class="door-top">{{ icon(icons[role.title]) }} {{ role.heading }}</div>
+    <p>{{ role.text }}</p>
 
     {% if not role.ready %}
-      <span class="badge pending">Coming soon</span>
+      <p class="signed">Not available yet</p>
 
     {% elif signed_in.get(role.session_key) %}
       {# Still signed in from before: say who, and offer to switch #}
-      <div class="signed-in">Signed in as <strong>{{ signed_in[role.session_key] }}</strong></div>
-      <div class="role-actions">
+      <p class="signed">Signed in as <strong>{{ signed_in[role.session_key] }}</strong></p>
+      <div class="actions">
         <a class="btn primary" href="{{ url_for(role.endpoint) }}">Continue</a>
-        <a class="btn ghost" href="{{ url_for(role.logout) }}">Sign out</a>
+        <a class="btn" href="{{ url_for(role.logout) }}">Sign out</a>
       </div>
 
     {% else %}
-      <a class="btn primary" href="{{ url_for(role.endpoint) }}">Enter as {{ role.title|lower }}</a>
+      <div class="actions">
+        <a class="btn primary" href="{{ url_for(role.endpoint) }}">Continue as {{ role.title|lower }}</a>
+      </div>
     {% endif %}
-  </div>
+  </section>
   {% endfor %}
 </div>
 {% endblock %}

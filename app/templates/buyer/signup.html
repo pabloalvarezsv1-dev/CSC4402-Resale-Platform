@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Create a buyer account · Resale Platform{% endblock %}
+
+{% block content %}
+<div class="form-page" style="margin:0 auto">
+  <div class="intro" style="padding-bottom:28px">
+    <a class="back" href="{{ url_for('buyer.login') }}">{{ icon("back") }} Back</a>
+    <h1>Create a buyer <span class="dim">account</span></h1>
+    <p>Every field is required except the phone number. You must be 18 or older.</p>
+  </div>
+
+  <section class="panel">
+    <form action="{{ url_for('buyer.do_signup') }}" method="post">
+
+      <fieldset>
+        <legend>About you</legend>
+        <div class="grid">
+          <label>First name
+            <input name="first_name" maxlength="50" value="{{ v.first_name or '' }}" autocomplete="given-name" required autofocus>
+          </label>
+          <label>Last name
+            <input name="last_name" maxlength="50" value="{{ v.last_name or '' }}" autocomplete="family-name" required>
+          </label>
+          <label>Date of birth
+            <input name="date_of_birth" type="date" max="{{ today }}" value="{{ v.date_of_birth or '' }}" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sign-in details</legend>
+        <div class="grid">
+          <label>Username
+            <input name="username" maxlength="30" value="{{ v.username or '' }}"
+                   pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="username" required>
+          </label>
+          <label>Email
+            <input name="email" type="email" maxlength="100" value="{{ v.email or '' }}" autocomplete="email" required>
+          </label>
+          <label><span>Phone <span class="optional">(optional)</span></span>
+            <input name="phone_number" type="tel" maxlength="20" value="{{ v.phone_number or '' }}"
+                   placeholder="(225) 555-0123" autocomplete="tel">
+          </label>
+          <label>Password
+            <input name="password" type="password" minlength="8" autocomplete="new-password" required>
+          </label>
+          <label>Repeat password
+            <input name="confirm_password" type="password" minlength="8" autocomplete="new-password" required>
+          </label>
+        </div>
+        <p class="hint">Username: 3 to 30 letters, numbers, dots, dashes or underscores. Password: at least 8 characters.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Shipping address</legend>
+        <div class="grid">
+          <label>Street number
+            <input name="street_no" maxlength="10" value="{{ v.street_no or '' }}" required>
+          </label>
+          <label class="span2">Street name
+            <input name="street_name" maxlength="100" value="{{ v.street_name or '' }}" required>
+          </label>
+          <label>City
+            <input name="city" maxlength="50" value="{{ v.city or '' }}" required>
+          </label>
+          <label>State
+            <input name="state" maxlength="2" value="{{ v.state or '' }}" placeholder="LA" required>
+          </label>
+          <label>ZIP code
+            <input name="zip_code" maxlength="10" value="{{ v.zip_code or '' }}" autocomplete="postal-code" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Create account</button>
+        <span class="muted small">Already have an account? <a href="{{ url_for('buyer.signin') }}">Sign in</a></span>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

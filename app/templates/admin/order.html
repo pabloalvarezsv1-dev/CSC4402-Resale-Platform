@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import token, usd, date with context %}
+{% block title %}Order #{{ o.order_ID }} · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("inbox") }} <a href="{{ url_for('admin.orders') }}">Orders</a> <span class="sep">/</span> <strong>#{{ o.order_ID }}</strong>{% endblock %}
+
+{% block content %}
+{% set b = o.buyer_info %}{% set s = o.seller_info %}{% set l = o.listing %}
+<div class="title">
+  <div>
+    <h1>Order #{{ o.order_ID }} <span class="dim">{{ o.status|lower }}</span></h1>
+    <p>Placed {{ date(o.order_date) }}, {{ o.days_old }} day{{ "s" if o.days_old != 1 }} ago.</p>
+  </div>
+</div>
+
+<ol class="timeline" aria-label="Order progress">
+  {% set steps = ["Pending", "Paid", "Shipped", "Delivered"] %}
+  {% set reached = steps.index(o.status) if o.status in steps else -1 %}
+  {% for st in steps %}
+  <li class="{{ 'done' if loop.index0 <= reached }}{{ ' now' if loop.index0 == reached }}">
+    <span class="tl-dot"></span><span>{{ "Ordered" if st == "Pending" else st }}</span>
+  </li>
+  {% endfor %}
+  {% if o.status == "Cancelled" %}<li class="cancelled"><span class="tl-dot"></span><span>Cancelled</span></li>{% endif %}
+</ol>
+
+<div class="item">
+  <div class="item-main">
+    <section class="panel">
+      <div class="panel-head"><h2>Item</h2><a class="small muted" href="{{ url_for('admin.listing', product_id=l.product_ID) }}">Open listing #{{ l.product_ID }}</a></div>
+      <div class="kv">
+        <span>Title</span>     <span>{{ l.title }}</span>
+        <span>Category</span>  <span>{{ l.category }}</span>
+        <span>Condition</span> <span>{{ l.condition }}</span>
+        <span>Quantity</span>  <span>{{ o.quantity }}, current price {{ usd(l.price) }} each</span>
+        <span>Listing</span>   <span><span class="badge {{ l.status|lower }}">{{ l.status }}</span>, {{ l.quantity }} left in stock</span>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="panel">
+        <div class="panel-head"><h2>Buyer</h2><a class="small muted" href="{{ url_for('admin.account', role='buyer', account_id=b.buyer_ID) }}">Profile</a></div>
+        <div class="person">
+          <span class="avatar-sm">{{ b.first_name[0] }}</span>
+          <span><strong>{{ b.first_name }} {{ b.last_name }}</strong><small>@{{ b.username }}, buyer #{{ b.buyer_ID }}</small></span>
+        </div>
+        <div class="kv">
+          <span>Email</span>   <span>{{ b.email }}</span>
+          <span>Phone</span>   <span>{{ b.phone_number or "Not given" }}</span>
+          <span>Ship to</span> <span>{{ b.street_no }} {{ b.street_name }}, {{ b.city }}, {{ b.state }} {{ b.zip_code }}</span>
+          <span>Orders</span>  <span>{{ b.orders }} since {{ b.join_date.strftime("%b %Y") }}</span>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Seller</h2><a class="small muted" href="{{ url_for('admin.account', role='seller', account_id=s.seller_ID) }}">Profile</a></div>
+        <div class="person">
+          <span class="avatar-sm">{{ s.first_name[0] }}</span>
+          <span><strong>{{ s.first_name }} {{ s.last_name }}</strong><small>@{{ s.username }}, seller #{{ s.seller_ID }}</small></span>
+        </div>
+        <div class="kv">
+          <span>Email</span>    <span>{{ s.email }}</span>
+          <span>Phone</span>    <span>{{ s.phone_number or "Not given" }}</span>
+          <span>Location</span> <span>{{ s.city }}, {{ s.state }}</span>
+          <span>Rating</span>   <span>{% if s.rating %}<span class="rating"><b>★</b> {{ "%.1f"|format(s.rating) }}</span>{% else %}No reviews{% endif %}, {{ s.listings }} listings</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel flush">
+      <div class="panel-head"><h2>Payments</h2></div>
+      {% if not o.payments %}<p class="empty">No payment was ever made for this order.</p>
+      {% else %}
+      <table>
+        <thead><tr><th>Payment</th><th>Date</th><th>Method</th><th class="num">Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for p in o.payments %}
+          <tr><td class="id">#{{ p.pay_ID }}</td><td>{{ date(p.pay_date) }}</td><td>{{ p.method }}</td>
+              <td class="num">{{ usd(p.amount) }}</td><td><span class="badge pay-{{ p.status|lower }}">{{ p.status }}</span></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Shipping</h2>
+      {% if not o.shipments %}<p class="empty">Not shipped yet.</p>
+      {% else %}{% for sh in o.shipments %}
+      <div class="kv">
+        <span>Carrier</span>   <span>{{ sh.carrier }}, tracking <code>{{ sh.tracking_number }}</code></span>
+        <span>Shipped</span>   <span>{{ date(sh.ship_date) }}</span>
+        <span>Delivered</span> <span>{{ date(sh.delivery_date) if sh.delivery_date else "Not yet" }}</span>
+      </div>
+      {% endfor %}{% endif %}
+    </section>
+
+    {% if o.review %}
+    <section class="panel">
+      <h2>Buyer's review of the item</h2>
+      {% with rating=o.review.rating %}{% include "buyer/stars.html" %}{% endwith %}
+      <p class="comment">{{ o.review.comment or "No comment." }}</p>
+      <div class="by">{{ date(o.review.review_date) }}</div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="buy-box">
+    <section class="panel">
+      <h2>Decision</h2>
+      {% set paid = o.payments|selectattr("status", "equalto", "Completed")|map(attribute="amount")|sum %}
+      {% if o.status in ("Pending", "Paid") %}
+        <p class="muted" style="margin-top:12px">This order hasn't shipped, so you can still cancel it.</p>
+        <div class="kv" style="margin:14px 0 18px">
+          <span>Refund</span>   <span><strong>{{ usd(paid) }}</strong> {{ "to the buyer" if paid else "(nothing was paid)" }}</span>
+          <span>Stock</span>    <span>{{ o.quantity }} back to listing #{{ l.product_ID }}</span>
+          <span>Order</span>    <span>becomes Cancelled</span>
+        </div>
+        <form method="post" action="{{ url_for('admin.cancel_order', order_id=o.order_ID) }}"
+              onsubmit="return confirm('Cancel order #{{ o.order_ID }}{{ ' and refund ' ~ usd(paid) if paid }}? This can\'t be undone.');">
+          {{ token() }}
+          <button class="btn danger block">{{ "Cancel and refund " ~ usd(paid) if paid else "Cancel order" }}</button>
+        </form>
+        <a class="btn block" style="margin-top:10px" href="{{ url_for('admin.orders', status=o.status) }}">Keep it, back to the list</a>
+      {% elif o.status == "Cancelled" %}
+        <p class="empty" style="margin-top:12px">Already cancelled. {{ "Payments were refunded." if o.payments|selectattr("status", "equalto", "Refunded")|list else "" }}</p>
+      {% else %}
+        <p class="empty" style="margin-top:12px">This order is {{ o.status|lower }}. Orders that already shipped can't be cancelled from here.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

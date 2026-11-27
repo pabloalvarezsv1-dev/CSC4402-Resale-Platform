@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import token, usd, date, order_row, order_head with context %}
+{% block title %}{{ l.title }} · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("tag") }} <a href="{{ url_for('admin.listings') }}">Listings</a> <span class="sep">/</span> <strong>#{{ l.product_ID }}</strong>{% endblock %}
+
+{% block content %}
+<div class="item">
+  <div class="item-main">
+    <section class="panel">
+      <div class="item-path">{{ l.category }}, item #{{ l.product_ID }}</div>
+      <h1 class="item-title">{{ l.title }}</h1>
+
+      <dl class="specs">
+        <dt>Status</dt>    <dd><span class="badge {{ l.status|lower }}">{{ l.status }}</span></dd>
+        <dt>Condition</dt> <dd>{{ l.condition }}</dd>
+        <dt>In stock</dt>  <dd>{{ l.quantity }}</dd>
+        <dt>Seller</dt>    <dd><a href="{{ url_for('admin.account', role='seller', account_id=l.seller_ID) }}">{{ l.seller }}</a></dd>
+        <dt>Posted</dt>    <dd>{{ date(l.date_posted) }}</dd>
+        <dt>Rating</dt>
+        <dd>{% if l.rating %}<span class="rating"><b>★</b> {{ "%.1f"|format(l.rating) }} from {{ l.reviews }} review{{ "s" if l.reviews != 1 }}</span>{% else %}<span class="muted">No reviews yet</span>{% endif %}</dd>
+      </dl>
+
+      <h2 style="margin-bottom:10px">Description</h2>
+      <p class="description">{{ l.description or "The seller didn't add a description." }}</p>
+    </section>
+
+    <section class="panel flush">
+      <div class="panel-head"><h2>Orders of this item</h2><span class="mono muted">{{ l.order_rows|length }}</span></div>
+      {% if not l.order_rows %}<p class="empty">Nobody has ordered it yet.</p>
+      {% else %}
+      <table>{{ order_head(show_seller=False) }}<tbody>{% for o in l.order_rows %}{{ order_row(o, show_seller=False) }}{% endfor %}</tbody></table>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Reviews</h2>
+      {% if not l.reviews %}<p class="empty">No reviews yet.</p>
+      {% else %}{% for r in l.reviews %}
+      <div class="review">
+        <div class="review-head">
+          {% with rating=r.rating %}{% include "buyer/stars.html" %}{% endwith %}
+          <span class="muted small">{{ date(r.review_date) }}</span>
+        </div>
+        <p class="comment">{{ r.comment or "No comment." }}</p>
+        <div class="by"><a href="{{ url_for('admin.account', role='buyer', account_id=r.buyer_ID) }}">{{ r.buyer }}</a></div>
+      </div>
+      {% endfor %}{% endif %}
+    </section>
+  </div>
+
+  <aside class="buy-box">
+    <section class="panel">
+      <div class="item-price">{{ usd(l.price) }}</div>
+      <span class="muted small">What buyers see in the shop</span>
+      {% set open = l.order_rows|selectattr("status", "in", ["Pending", "Paid"])|list %}
+      <h2 style="margin-top:22px">Decision</h2>
+      {% if l.status == "Removed" %}
+        <p class="muted" style="margin-top:10px">Hidden from the shop. Putting it back makes it {{ "Active" if l.quantity > 0 else "Sold (nothing left in stock)" }}.</p>
+        <form method="post" action="{{ url_for('admin.restore_listing', product_id=l.product_ID) }}">
+          {{ token() }}
+          <button class="btn primary block">Put back in the shop</button>
+        </form>
+      {% else %}
+        <p class="muted" style="margin-top:10px">Removing hides it from the shop so nobody else can buy it. Its orders and reviews stay.</p>
+        {% if open %}<p class="hint warn-text" style="margin:0 0 12px">{{ open|length }} open order{{ "s" if open|length != 1 }} still need{{ "s" if open|length == 1 }} to be shipped or cancelled.</p>{% endif %}
+        <form method="post" action="{{ url_for('admin.remove_listing', product_id=l.product_ID) }}"
+              onsubmit="return confirm('Remove listing #{{ l.product_ID }} from the shop?');">
+          {{ token() }}
+          <button class="btn danger block">Remove from the shop</button>
+        </form>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

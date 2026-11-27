@@ -1,67 +1,91 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Orders · Resale Platform{% endblock %}
 
-{% block nav %}
-  {% include "seller/nav.html" %}
-{% endblock %}
+{% block nav %}{% include "seller/nav.html" %}{% endblock %}
+
+{% block crumb %}{{ icon("inbox") }} <strong>Orders</strong>{% endblock %}
 
 {% block content %}
-<section class="card">
-  <h1>Orders that need attention
-    {% if to_ship %}<span class="count">{{ to_ship }} to ship</span>{% endif %}
-  </h1>
+{% set earned = namespace(total=0, n=0) %}
+{% for o in closed_orders if o.status == "Delivered" and o.amount %}{% set earned.total = earned.total + o.amount %}{% set earned.n = earned.n + 1 %}{% endfor %}
+<div class="title">
+  <div>
+    <h1>Orders <span class="dim">{{ open_orders|length + closed_orders|length }}</span></h1>
+    <p>Ship paid orders with a carrier and tracking number, then mark them delivered.</p>
+  </div>
+</div>
 
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Ready to ship</div>
+    <div class="stat-value">{{ to_ship }}</div>
+    <div class="stat-note">{% if to_ship %}<span class="warn">paid, waiting on you</span>{% else %}nothing waiting{% endif %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">On the way</div>
+    <div class="stat-value">{{ open_orders|selectattr("status", "equalto", "Shipped")|list|length }}</div>
+    <div class="stat-note">{{ open_orders|selectattr("status", "equalto", "Pending")|list|length }} waiting for payment</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Earned from delivered orders</div>
+    <div class="stat-value">${{ "{:,.2f}".format(earned.total) }}</div>
+    <div class="stat-note"><span class="up">{{ earned.n }}</span> order{{ "s" if earned.n != 1 }} delivered</div>
+  </div>
+</div>
+
+<section class="panel flush">
+  <div class="panel-head"><h2>Open orders</h2></div>
   {% if not open_orders %}
-    <p class="muted">Nothing to do right now.</p>
+    <p class="empty">No open orders. New orders show up here as soon as a buyer pays.</p>
   {% else %}
   <table>
     <thead>
       <tr>
         <th>Order</th>
-        <th>Date</th>
-        <th>Product</th>
+        <th>Item</th>
         <th>Buyer</th>
         <th class="num">Qty</th>
         <th class="num">Total</th>
         <th>Payment</th>
-        <th>Order status</th>
-        <th>Action</th>
+        <th>Status</th>
+        <th>Next step</th>
       </tr>
     </thead>
     <tbody>
       {% for o in open_orders %}
       <tr>
-        <td class="muted">#{{ o.order_ID }}</td>
-        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td><span class="id">#{{ o.order_ID }}</span><span class="sub nowrap">{{ o.order_date.strftime("%b %d, %Y") }}</span></td>
         <td>{{ o.title }}</td>
         <td>{{ o.buyer_first }} {{ o.buyer_last }}</td>
         <td class="num">{{ o.quantity }}</td>
-        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td class="num nowrap">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
         <td>
           <span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span>
-          {% if o.method %}<div class="small muted">{{ o.method }}</div>{% endif %}
+          {% if o.method %}<span class="sub">{{ o.method }}</span>{% endif %}
         </td>
         <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
         <td>
           {% if o.status == "Paid" %}
             {# Paid: the seller can ship it #}
             <form class="inline" action="{{ url_for('seller.ship', order_id=o.order_ID) }}" method="post">
-              <select name="carrier" required>
+              <select name="carrier" aria-label="Carrier" required>
                 {% for c in carriers %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
               </select>
               <input name="tracking_number" type="text" maxlength="40"
-                     placeholder="Tracking #" required>
+                     placeholder="Tracking number" aria-label="Tracking number" required>
               <button type="submit" class="btn small primary">Ship</button>
             </form>
           {% elif o.status == "Shipped" %}
             {# Shipped: show tracking and let the seller confirm delivery #}
-            <div class="small">{{ o.carrier }} · {{ o.tracking_number }}</div>
-            <div class="small muted">shipped {{ o.ship_date.strftime("%b %d, %Y") }}</div>
-            <form class="inline" action="{{ url_for('seller.delivered', order_id=o.order_ID) }}" method="post">
+            <span class="small">{{ o.carrier }} {{ o.tracking_number }}</span>
+            <span class="sub">Shipped {{ o.ship_date.strftime("%b %d, %Y") }}</span>
+            <form class="inline" style="margin-top:6px" action="{{ url_for('seller.delivered', order_id=o.order_ID) }}" method="post">
               <button type="submit" class="btn small">Mark delivered</button>
             </form>
           {% else %}
             {# Pending: payment hasn't gone through yet #}
-            <span class="muted small">Waiting for payment</span>
+            <span class="muted small">Waiting for the buyer to pay</span>
           {% endif %}
         </td>
       </tr>
@@ -71,43 +95,40 @@
   {% endif %}
 </section>
 
-<section class="card">
-  <h2>Order history</h2>
-
+<section class="panel flush">
+  <div class="panel-head"><h2>Past orders</h2></div>
   {% if not closed_orders %}
-    <p class="muted">No finished orders yet.</p>
+    <p class="empty">Delivered and cancelled orders will be listed here.</p>
   {% else %}
   <table>
     <thead>
       <tr>
         <th>Order</th>
-        <th>Date</th>
-        <th>Product</th>
+        <th>Item</th>
         <th>Buyer</th>
         <th class="num">Qty</th>
         <th class="num">Total</th>
         <th>Payment</th>
-        <th>Order status</th>
+        <th>Status</th>
         <th>Shipping</th>
       </tr>
     </thead>
     <tbody>
       {% for o in closed_orders %}
       <tr>
-        <td class="muted">#{{ o.order_ID }}</td>
-        <td>{{ o.order_date.strftime("%b %d, %Y") }}</td>
+        <td><span class="id">#{{ o.order_ID }}</span><span class="sub nowrap">{{ o.order_date.strftime("%b %d, %Y") }}</span></td>
         <td>{{ o.title }}</td>
         <td>{{ o.buyer_first }} {{ o.buyer_last }}</td>
         <td class="num">{{ o.quantity }}</td>
-        <td class="num">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
+        <td class="num nowrap">{% if o.amount %}${{ "%.2f"|format(o.amount) }}{% endif %}</td>
         <td><span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "None" }}</span></td>
         <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
         <td class="small">
           {% if o.carrier %}
-            {{ o.carrier }} · {{ o.tracking_number }}
-            {% if o.delivery_date %}<div class="muted">delivered {{ o.delivery_date.strftime("%b %d, %Y") }}</div>{% endif %}
+            {{ o.carrier }} {{ o.tracking_number }}
+            {% if o.delivery_date %}<span class="sub">Delivered {{ o.delivery_date.strftime("%b %d, %Y") }}</span>{% endif %}
           {% else %}
-            <span class="muted">—</span>
+            <span class="muted">Not shipped</span>
           {% endif %}
         </td>
       </tr>

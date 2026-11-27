@@ -1,53 +1,78 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}My listings · Resale Platform{% endblock %}
 
-{% block nav %}
-  {% include "seller/nav.html" %}
-{% endblock %}
+{% block nav %}{% include "seller/nav.html" %}{% endblock %}
+
+{% block crumb %}{{ icon("tag") }} <strong>Listings</strong>{% endblock %}
 
 {% block content %}
-<section class="card">
-  <h1>My Listings</h1>
+{% set active = rows|selectattr(4, "equalto", "Active")|list %}
+<div class="title">
+  <div>
+    <h1>My listings <span class="dim">{{ rows|length }}</span></h1>
+    <p>Click a title to see its details, reviews and sales.</p>
+  </div>
+  <a class="btn primary" href="#new-listing">{{ icon("plus") }} New listing</a>
+</div>
 
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Active listings</div>
+    <div class="stat-value">{{ active|length }}</div>
+    <div class="stat-note">{{ active|sum(attribute=3) }} units for sale</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Value of active stock</div>
+    {% set stock = namespace(value=0) %}{% for r in active %}{% set stock.value = stock.value + r[2] * r[3] %}{% endfor %}
+    <div class="stat-value">${{ "{:,.2f}".format(stock.value) }}</div>
+    <div class="stat-note">price × quantity</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Sold out</div>
+    <div class="stat-value">{{ rows|selectattr(4, "equalto", "Sold")|list|length }}</div>
+    <div class="stat-note">{{ rows|selectattr(4, "equalto", "Removed")|list|length }} removed</div>
+  </div>
+</div>
+
+<section class="panel flush">
   {% if not rows %}
-    <p class="muted">You have no listings.</p>
+    <p class="empty">You haven't listed anything yet. Use the form below to post your first item.</p>
   {% else %}
   <table>
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Title</th>
+        <th>Item</th>
+        <th>Status</th>
         <th class="num">Price</th>
         <th class="num">Qty</th>
-        <th>Status</th>
-        <th>New price</th>
-        <th></th>
+        <th>Change price</th>
+        <th><span class="sr-only">Delete</span></th>
       </tr>
     </thead>
     <tbody>
       {% for product_id, title, price, quantity, status in rows %}
       <tr>
-        <td class="muted">#{{ product_id }}</td>
-        <td><a class="item-link" href="{{ url_for('seller.listing_page', product_id=product_id) }}">{{ title }}</a></td>
-        <td class="num">${{ "%.2f"|format(price) }}</td>
-        <td class="num">{{ quantity }}</td>
+        <td>
+          <a class="title-link" href="{{ url_for('seller.listing_page', product_id=product_id) }}">{{ title }}</a>
+          <span class="sub">Item #{{ product_id }}</span>
+        </td>
         <td><span class="badge {{ status|lower }}">{{ status }}</span></td>
+        <td class="num nowrap">${{ "%.2f"|format(price) }}</td>
+        <td class="num">{{ quantity }}</td>
         <td>
           {% if status == "Active" %}
-          <form class="inline"
-                action="{{ url_for('seller.update_price', product_id=product_id) }}"
-                method="post">
+          <form class="inline" action="{{ url_for('seller.update_price', product_id=product_id) }}" method="post">
             <input name="new_price" type="number" step="0.01" min="0.01"
-                   placeholder="{{ '%.2f'|format(price) }}" required>
+                   placeholder="{{ '%.2f'|format(price) }}" aria-label="New price for {{ title }}" required>
             <button type="submit" class="btn small">Save</button>
           </form>
           {% else %}
-          <span class="muted">—</span>
+          <span class="muted small">Only active items</span>
           {% endif %}
         </td>
-        <td>
-          <form class="inline"
-                action="{{ url_for('seller.delete', product_id=product_id) }}"
-                method="post"
+        <td class="num">
+          <form class="inline" action="{{ url_for('seller.delete', product_id=product_id) }}" method="post"
                 onsubmit="return confirm('Delete listing #{{ product_id }}?');">
             <button type="submit" class="btn small danger">Delete</button>
           </form>
@@ -59,15 +84,19 @@
   {% endif %}
 </section>
 
-<section class="card">
-  <h2>Add a listing</h2>
+<section class="panel" id="new-listing">
+  <h2>New listing</h2>
   <form class="grid" action="{{ url_for('seller.add') }}" method="post">
-    <label>Title
-      <input name="title" type="text" maxlength="100" required>
+    <label class="span2">Title
+      <input name="title" type="text" maxlength="100" placeholder="What are you selling?" required>
     </label>
 
-    <label>Price
+    <label>Price (USD)
       <input name="price" type="number" step="0.01" min="0.01" required>
+    </label>
+
+    <label>Quantity
+      <input name="quantity" type="number" min="1" value="1" required>
     </label>
 
     <label>Condition
@@ -78,10 +107,6 @@
       </select>
     </label>
 
-    <label>Quantity
-      <input name="quantity" type="number" min="1" value="1" required>
-    </label>
-
     <label>Category
       <select name="category_id" required>
         {% for category_id, category_name in categories %}
@@ -90,12 +115,12 @@
       </select>
     </label>
 
-    <label class="wide">Description
-      <textarea name="description" rows="3"></textarea>
+    <label class="wide"><span>Description <span class="optional">(optional)</span></span>
+      <textarea name="description" rows="3" placeholder="Size, model, what's included, any flaws"></textarea>
     </label>
 
-    <div class="wide">
-      <button type="submit" class="btn primary">Create listing</button>
+    <div class="wide actions">
+      <button type="submit" class="btn primary">Post listing</button>
     </div>
   </form>
 </section>

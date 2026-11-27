@@ -263,7 +263,7 @@ def add():
         new_id = create_listing(seller_id, values["title"], values["price"],
                                 values["condition"], values["quantity"],
                                 values["description"], values["category_id"])
-        flash(f"Listing created with ID #{new_id}.", "success")
+        flash(f"Listing #{new_id} posted.", "success")
 
     return redirect(url_for("seller.seller_page"))
 
@@ -284,14 +284,14 @@ def update_price(product_id):
     current_price, status = info
 
     if status != "Active":
-        flash(f"#{product_id} is {status}. Only active listings can change price.", "error")
+        flash(f"Listing #{product_id} is {status.lower()}. Only active listings can change price.", "error")
     elif new_price is None or new_price <= 0:
         flash("Price must be a number greater than 0.", "error")
     elif new_price == current_price:
-        flash(f"#{product_id} already costs ${current_price:.2f}.", "warning")
+        flash(f"Listing #{product_id} already costs ${current_price:.2f}.", "warning")
     else:
         change_price(seller_id, product_id, new_price)
-        flash(f"Price of #{product_id} updated to ${new_price:.2f}.", "success")
+        flash(f"Listing #{product_id} now costs ${new_price:.2f}.", "success")
 
     return redirect(url_for("seller.seller_page"))
 
@@ -309,7 +309,7 @@ def delete(product_id):
     elif result == "not_found":
         flash("Product not found or it's not yours.", "error")
     else:
-        flash(f"#{product_id} has orders or reviews, so it can't be deleted.", "error")
+        flash(f"Listing #{product_id} has orders or reviews, so it can't be deleted.", "error")
 
     return redirect(url_for("seller.seller_page"))
 
@@ -521,3 +521,23 @@ def save_password():
     else:
         flash("Password changed.", "success")
     return redirect(url_for("seller.profile_page"))
+
+
+# ---------- Sidebar numbers ----------
+
+@seller_bp.context_processor
+def sidebar_counts():
+    """Numbers shown next to the links in the left menu of every seller page."""
+    seller_id = current_seller()
+    if seller_id is None or request.endpoint in ("seller.login", "seller.signin", "seller.signup"):
+        return {}
+    listings = get_listings(seller_id)              # (id, title, price, qty, status)
+    orders = get_orders(seller_id)
+    by_status = {}
+    for listing in listings:
+        by_status[listing[4]] = by_status.get(listing[4], 0) + 1
+    return {"side": {
+        "listings": len(listings),
+        "to_ship": sum(1 for o in orders if o["status"] == "Paid"),
+        "status": by_status,                         # {"Active": 12, "Sold": 3, ...}
+    }}

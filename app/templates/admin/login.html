@@ -1,12 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Administrator login{% endblock %}
+{% from "icons.html" import icon %}
+{% block title %}Admin sign in · Resale Platform{% endblock %}
+
 {% block content %}
-<section class="card">
-  <h1>Administrator login</h1>
-  <form class="admin-login-form" method="post">
-    <input type="hidden" name="token" value="{{ session.admin_token }}">
-    <label>Admin password <input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="btn primary">Sign in</button>
-  </form>
-</section>
+<div class="auth">
+  <a class="back" href="{{ url_for('home') }}">{{ icon("back") }} Back</a>
+  <h1>Admin sign in</h1>
+  <p>The password is <code>ADMIN_PASSWORD</code> in your <code>app/config.py</code>.</p>
+
+  <div class="panel">
+    <form class="admin-login-form" method="post">
+      <input type="hidden" name="token" value="{{ session.admin_token }}">
+      <label for="password">Admin password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <button class="btn primary block">Sign in</button>
+    </form>
+  </div>
+</div>
 {% endblock %}

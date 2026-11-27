@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import usd, date with context %}
+{% block title %}Accounts · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("user") }} <a href="{{ url_for('admin.accounts') }}">Accounts</a> <span class="sep">/</span> <strong>{{ role|capitalize }}s</strong>{% endblock %}
+
+{% block content %}
+<div class="title">
+  <div>
+    <h1>{{ role|capitalize }}s <span class="dim">{{ people|length }}</span></h1>
+    <p>Open an account to see everything it has done on the platform.</p>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <nav class="chips" aria-label="Account type">
+    <a class="chip {{ 'on' if role == 'buyer' }}" href="{{ url_for('admin.accounts', role='buyer') }}">Buyers</a>
+    <a class="chip {{ 'on' if role == 'seller' }}" href="{{ url_for('admin.accounts', role='seller') }}">Sellers</a>
+  </nav>
+  <form class="search-inline" method="get" role="search">
+    <input type="hidden" name="role" value="{{ role }}">
+    {{ icon("search") }}
+    <input name="q" type="search" value="{{ search }}" placeholder="ID, name, username or email" aria-label="Search accounts">
+  </form>
+</div>
+
+<section class="panel flush">
+  {% if not people %}<p class="empty" style="padding-top:22px">No accounts match.</p>
+  {% else %}
+  <table>
+    <thead><tr>
+      <th>Name</th><th>Email</th><th>Location</th><th>Joined</th>
+      {% if role == "seller" %}<th class="num">Listings</th><th class="num">Orders</th><th class="num">Rating</th><th class="num">Sales</th>
+      {% else %}<th class="num">Orders</th><th class="num">Spent</th>{% endif %}
+    </tr></thead>
+    <tbody>
+      {% for p in people %}
+      <tr class="row-link" onclick="location.href='{{ url_for('admin.account', role=role, account_id=p.id) }}'">
+        <td><a class="title-link" href="{{ url_for('admin.account', role=role, account_id=p.id) }}">{{ p.first_name }} {{ p.last_name }}</a><span class="sub">@{{ p.username }}, #{{ p.id }}</span></td>
+        <td>{{ p.email }}</td>
+        <td class="nowrap">{{ p.city }}, {{ p.state }}</td>
+        <td class="nowrap">{{ p.join_date.strftime("%b %Y") }}</td>
+        {% if role == "seller" %}
+        <td class="num">{{ p.listings }}</td><td class="num">{{ p.orders }}</td>
+        <td class="num">{% if p.rating %}<span class="rating"><b>★</b> {{ "%.1f"|format(p.rating) }}</span>{% else %}<span class="muted">None</span>{% endif %}</td>
+        <td class="num">{{ usd(p.money) }}</td>
+        {% else %}
+        <td class="num">{{ p.orders }}</td><td class="num">{{ usd(p.money) }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

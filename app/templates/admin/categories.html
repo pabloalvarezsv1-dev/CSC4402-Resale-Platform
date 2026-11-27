@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import token, usd with context %}
+{% block title %}Categories · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("layers") }} <strong>Categories</strong>{% endblock %}
+
+{% block content %}
+<div class="title">
+  <div>
+    <h1>Categories <span class="dim">{{ categories|length }}</span></h1>
+    <p>Sellers pick one of these for every listing. A category can only be deleted when no listing uses it.</p>
+  </div>
+</div>
+
+<div class="item">
+  <section class="panel flush">
+    <table>
+      <thead><tr><th>Category</th><th class="num">Listings</th><th class="num">Active</th><th class="num">Revenue</th><th>Rename</th><th><span class="sr-only">Delete</span></th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td><a class="title-link" href="{{ url_for('admin.listings', category=c.category_ID) }}">{{ c.name }}</a></td>
+          <td class="num">{{ c.listings }}</td>
+          <td class="num">{{ c.active }}</td>
+          <td class="num">{{ usd(c.revenue) }}</td>
+          <td>
+            <form class="inline" method="post" action="{{ url_for('admin.change_category') }}">
+              {{ token() }}<input type="hidden" name="id" value="{{ c.category_ID }}">
+              <input name="name" maxlength="50" placeholder="New name" aria-label="New name for {{ c.name }}" required style="width:140px">
+              <button class="btn small" name="action" value="rename">Save</button>
+            </form>
+          </td>
+          <td class="num">
+            {% if c.listings == 0 %}
+            <form class="inline" method="post" action="{{ url_for('admin.change_category') }}"
+                  onsubmit="return confirm('Delete the category {{ c.name }}?');">
+              {{ token() }}<input type="hidden" name="id" value="{{ c.category_ID }}">
+              <button class="btn small danger" name="action" value="delete">Delete</button>
+            </form>
+            {% else %}<span class="muted small">In use</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <aside class="buy-box">
+    <section class="panel">
+      <h2>New category</h2>
+      <form class="stack" method="post" action="{{ url_for('admin.change_category') }}" style="margin-top:14px">
+        {{ token() }}
+        <label>Name <input name="name" maxlength="50" required></label>
+        <button class="btn primary block" name="action" value="add">{{ icon("plus") }} Add category</button>
+      </form>
+    </section>
+  </aside>
+</div>
+{% endblock %}

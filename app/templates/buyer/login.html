@@ -1,21 +1,22 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Shop on Resale Platform{% endblock %}
 
 {% block content %}
-<div class="hero">
-  <h1>Find great used items</h1>
-  <p>Browse listings, place orders, track shipments and review what you bought.</p>
+<div class="auth">
+  <a class="back" href="{{ url_for('home') }}">{{ icon("back") }} Back</a>
+  <h1>Shop on Resale</h1>
+  <p>Sign in to buy items and track your orders, or open a new buyer account.</p>
+
+  <div class="choice">
+    <a href="{{ url_for('buyer.signin') }}">
+      <strong>Sign in</strong>
+      <span>Use your buyer ID or username and your password.</span>
+    </a>
+    <a href="{{ url_for('buyer.signup') }}">
+      <strong>Create a buyer account</strong>
+      <span>Your name, a shipping address and a password. You must be 18 or older.</span>
+    </a>
+  </div>
 </div>
-
-<section class="card login">
-  <h2>Buyer sign in</h2>
-  <form action="{{ url_for('buyer.do_login') }}" method="post">
-    <label for="buyer_id">Buyer ID</label>
-    <input id="buyer_id" name="buyer_id" type="number" min="1" required autofocus>
-
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" required>
-
-    <button type="submit" class="btn primary">Sign in</button>
-  </form>
-</section>
 {% endblock %}

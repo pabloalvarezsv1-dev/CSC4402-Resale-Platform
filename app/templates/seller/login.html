@@ -1,24 +1,22 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Seller sign in · Resale Platform{% endblock %}
 
 {% block content %}
-<div class="hero">
-  <h1>Sell what you don't use</h1>
-  <p>Post your items, ship your orders and see your reviews in one place.</p>
-</div>
+<div class="auth">
+  <h1>Sell on Resale Platform</h1>
+  <p>Sign in to manage your listings and orders, or open a new seller account.</p>
 
-<div class="roles two">
-  <div class="card role ready">
-    <div class="role-icon">🔑</div>
-    <h2>I have a seller account</h2>
-    <p class="muted">Sign in with your seller ID or username and your password.</p>
-    <a class="btn primary" href="{{ url_for('seller.signin') }}">Sign in</a>
+  <div class="choice">
+    <a href="{{ url_for('seller.signin') }}">
+      <strong>Sign in</strong>
+      <span>Use your seller ID or username and your password.</span>
+    </a>
+    <a href="{{ url_for('seller.signup') }}">
+      <strong>Create a seller account</strong>
+      <span>You'll need an SSN and a bank account to receive payouts.</span>
+    </a>
   </div>
-
-  <div class="card role ready">
-    <div class="role-icon">✨</div>
-    <h2>I'm new here</h2>
-    <p class="muted">Create a seller account in a minute and start posting your items.</p>
-    <a class="btn primary" href="{{ url_for('seller.signup') }}">Create account</a>
-  </div>
+  <p class="below"><a href="{{ url_for('home') }}">Back to the home page</a></p>
 </div>
 {% endblock %}

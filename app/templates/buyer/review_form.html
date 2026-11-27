@@ -1,18 +1,18 @@
 {# The rating + comment fields, shared by "write a review" and "edit review".
    Needs: action (URL), r (the review or None), back ("item" or "reviews"), button (text) #}
-<form class="grid" style="margin-top:12px" action="{{ action }}" method="post">
+<form class="stack" style="margin-top:12px" action="{{ action }}" method="post">
   <input type="hidden" name="back" value="{{ back }}">
-  <label>Rating
+  <label style="max-width:220px">Rating
     <select name="rating" required>
       {% for n in range(5, 0, -1) %}
-        <option value="{{ n }}" {{ "selected" if r and r.rating == n }}>{{ "★" * n }}{{ "☆" * (5 - n) }}  ({{ n }})</option>
+        <option value="{{ n }}" {{ "selected" if r and r.rating == n }}>{{ n }} star{{ "s" if n != 1 }}</option>
       {% endfor %}
     </select>
   </label>
-  <label class="wide">Comment
-    <textarea name="comment" rows="3" maxlength="2000" placeholder="Optional: what did you like or dislike?">{{ r.comment if r and r.comment else "" }}</textarea>
+  <label><span>Comment <span class="optional">(optional)</span></span>
+    <textarea name="comment" rows="3" maxlength="2000">{{ r.comment if r and r.comment else "" }}</textarea>
   </label>
-  <div class="wide">
+  <div class="actions">
     <button type="submit" class="btn primary">{{ button }}</button>
   </div>
 </form>

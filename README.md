@@ -207,7 +207,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 │   ├── seller_gui.py      ← seller web pages (Flask Blueprint)
 │   ├── seller_ui.py       ← seller command-line version (backup)
 │   ├── templates/         ← HTML: base.html, home.html, seller/…
-│   └── static/style.css   ← design (dark theme)
+│   └── static/            ← style.css (design) and fonts/ (Geist, works offline)
 └── report/                ← report drafts, screenshots, final PDF
 ```
 
@@ -312,11 +312,21 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 The app protects the data with the same rules as the database: you can only see and change **your own** items and orders, sold or removed items can't be edited, paid orders are the only ones that can be shipped, and an item that already has orders can't be deleted (foreign key) — you'll see a red message instead of an error.
 
-**Admin:** on the home page choose **Admin → Enter as admin** and sign in with the password **admin-4402** (it comes from `ADMIN_PASSWORD` in `app/config.example.py`; if you made your `config.py` before this line existed, add `ADMIN_PASSWORD = "admin-4402"` to it and restart the app). The dashboard manages categories, refunds paid orders that haven't shipped yet (the items go back in stock), removes listings, deletes accounts, and shows sales by category and top sellers.
+**Buyer:** on the home page choose **Shop → Continue as buyer**, then **Sign in** (buyer ID or username, e.g. **38** / **password-38**) or **Create a buyer account** (name, date of birth (18+), username, email, password and shipping address). The side menu has the shop with search and categories, orders (pay, cancel, track), reviews and the profile.
+
+**Admin:** choose **Admin → Continue as admin** and sign in with the password **admin-4402** (it comes from `ADMIN_PASSWORD` in `app/config.example.py`; if you made your `config.py` before this line existed, add `ADMIN_PASSWORD = "admin-4402"` to it and restart the app). The side menu has one page per job:
+
+| Admin page | What it shows and does |
+|---|---|
+| **Dashboard** | Revenue (last 30 days and all time), open orders, people, a *Needs attention* list (paid orders not shipped after 3 days, unpaid orders, shipments not delivered after 14 days, removed listings), orders by status, sales by category, latest orders and top sellers |
+| **Orders** | Every order, filtered by status or searched by order #, item, buyer or seller. Each order has its own page with the item, the buyer, the seller, every payment, the shipment and the review, and a **Cancel and refund** button for orders that haven't shipped |
+| **Listings** | Every listing as buyers see it, filtered by status or category. Each listing page shows its orders and reviews, with **Remove from the shop** or **Put back in the shop** |
+| **Categories** | Listings, active listings and revenue per category; add, rename, and delete categories nobody uses |
+| **Accounts** | Buyers and sellers with their orders and money; each account page shows their orders, listings and reviews, and lets you delete accounts without orders |
 
 ### Test accounts
 
-Every user's password is `password-` followed by their ID. Sellers can sign in with their **ID or their username**.
+Every user's password is `password-` followed by their ID. Buyers and sellers can sign in with their **ID or their username**.
 
 | Role | IDs | Password example | Good account to try |
 |---|---|---|---|

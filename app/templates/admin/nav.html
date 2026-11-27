@@ -1,0 +1,27 @@
+{# Left menu for every admin page. Included with {% include %}. #}
+{% from "icons.html" import icon %}
+<nav class="side-section" aria-label="Admin">
+  <div class="side-label">Admin</div>
+  <a href="{{ url_for('admin.dashboard') }}" class="side-link {{ 'on' if page == 'dashboard' }}">
+    {{ icon("grid") }}<span>Dashboard</span></a>
+  <a href="{{ url_for('admin.orders') }}" class="side-link {{ 'on' if page == 'orders' }}">
+    {{ icon("inbox") }}<span>Orders</span>{% if side %}<span class="side-num hot" title="Pending or paid, not shipped">{{ side.open_orders }}</span>{% endif %}</a>
+  <a href="{{ url_for('admin.listings') }}" class="side-link {{ 'on' if page == 'listings' }}">
+    {{ icon("tag") }}<span>Listings</span>{% if side %}<span class="side-num">{{ side.active_listings }}</span>{% endif %}</a>
+  <a href="{{ url_for('admin.categories') }}" class="side-link {{ 'on' if page == 'categories' }}">
+    {{ icon("layers") }}<span>Categories</span>{% if side %}<span class="side-num">{{ side.categories }}</span>{% endif %}</a>
+  <a href="{{ url_for('admin.accounts') }}" class="side-link {{ 'on' if page == 'accounts' }}">
+    {{ icon("user") }}<span>Accounts</span>{% if side %}<span class="side-num">{{ side.accounts }}</span>{% endif %}</a>
+</nav>
+
+<div class="side-section">
+  <div class="side-label">Order status</div>
+  {% for st, cls in [("Pending", "c0"), ("Paid", "c2"), ("Shipped", "c4"), ("Delivered", "c1"), ("Cancelled", "c6")] %}
+  <a class="side-row {{ 'on' if page == 'orders' and status == st }}" href="{{ url_for('admin.orders', status=st) }}"><i class="dot {{ cls }}"></i><span>{{ st }}</span></a>
+  {% endfor %}
+</div>
+
+<div class="side-foot">
+  <div class="side-user"><span class="avatar-sm">A</span><span><strong>Administrator</strong><small>admin</small></span></div>
+  <a class="side-link" href="{{ url_for('admin.logout') }}">{{ icon("out") }}<span>Sign out</span></a>
+</div>

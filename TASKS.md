@@ -5,7 +5,7 @@ Each task below is also an **Issue** in this repo. Assign yourself to the issue,
 ## Already done
 
 - [x] Choose the enterprise: online resale platform
-- [x] E-R diagram → [docs/ER_Diagram.png](docs/ER_Diagram.png)
+- [x] E-R diagram → [docs/ER_Diagram.pdf](docs/ER_Diagram.pdf)
 - [x] Relational schemas → [docs/relational_schemas.md](docs/relational_schemas.md)
 
 ## Order of work
@@ -166,7 +166,7 @@ Done when:
 
 Steps:
 1. **Enterprise description** (2 pts): background of the resale platform, how it operates (sellers post, buyers order, payments, shipping, reviews), and why it needs a database (many users, thousands of items, keeping orders/payments consistent).
-2. **E-R diagram** (2.5 pts): insert `docs/ER_Diagram.png` (split into sub-diagrams if it is too small to read on the page) + one paragraph on the main relationships.
+2. **E-R diagram** (2.5 pts): insert `docs/ER_Diagram.pdf` (split into sub-diagrams if it is too small to read on the page) + one paragraph on the main relationships.
 3. **Relational schemas** (2 pts): the 8 schemas with a one-sentence explanation each (from `docs/relational_schemas.md`).
 
 ## Task 9 — Report part B + final PDF

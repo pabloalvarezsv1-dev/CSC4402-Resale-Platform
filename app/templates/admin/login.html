@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Administrator login{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Administrator login</h1>
+  <form class="admin-login-form" method="post">
+    <input type="hidden" name="token" value="{{ session.admin_token }}">
+    <label>Admin password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary">Sign in</button>
+  </form>
+</section>
+{% endblock %}

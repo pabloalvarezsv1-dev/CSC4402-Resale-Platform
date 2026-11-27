@@ -17,8 +17,8 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 | Test accounts | [Test accounts](#test-accounts) |
 | Who does what, step by step | [TASKS.md](TASKS.md) |
 | How we work with Git (branches, PRs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| E-R diagram | [docs/ER_Diagram.png](docs/ER_Diagram.png) ([PDF](docs/ER_Diagram.pdf)) |
-| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [diagram](docs/Relational_Schema.png) |
+| E-R diagram | [E-R diagram (PDF)](docs/ER_Diagram.pdf) |
+| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [Diagram (PDF)](docs/Relational_Schema.pdf) |
 | Task board | the **Issues** tab of this repo |
 
 ---
@@ -166,7 +166,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 | 1 | Database relations **with constraints** (PK, FK, NOT NULL, CHECK) | 3 | ✅ `database/schema.sql` |
 | 2 | Data in the database (synthetic is fine) **+ the script that generated it** | 3 | ✅ `data/generate_data.py` → `database/data.sql` |
 | 3 | 5 test queries in an **executable file** | 2 | ✅ `queries/test_queries.sql` + `sample_output.txt` |
-| 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | 🟡 Seller ✅ (web + CLI) · Buyer ⬜ · Admin ⬜ |
+| 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | ✅ Seller (web + CLI), Buyer and Admin |
 | 5 | README with **detailed instructions** to run everything | 2 | 🟡 run steps written below; final check in Task 7 |
 
 > ⚠️ "If we are unable to run your code, you will only be partially graded." Everything must run on a clean computer with **only MySQL and Python installed**, following the README.
@@ -312,7 +312,7 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 The app protects the data with the same rules as the database: you can only see and change **your own** items and orders, sold or removed items can't be edited, paid orders are the only ones that can be shipped, and an item that already has orders can't be deleted (foreign key) — you'll see a red message instead of an error.
 
-Admin shows **"Coming soon"** until its pages are added (Task 6). The Buyer pages are described in the table above.
+For administrator access, add `ADMIN_PASSWORD = "your-own-admin-password"` to your local `app/config.py`, restart the app, then choose **Enter as admin** and sign in with that password. The dashboard manages categories, refunds, listing removals and account deletions, and shows sales by category and top sellers. The Buyer card also opens the buyer interface.
 
 ### Test accounts
 

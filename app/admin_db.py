@@ -19,7 +19,8 @@ def transaction():
 def dashboard():
     queries = {
         "categories": "SELECT category_ID, name FROM category ORDER BY name",
-        "payments": "SELECT pay_ID, order_ID, amount FROM payment WHERE status='Completed' ORDER BY pay_ID DESC",
+        "payments": """SELECT p.pay_ID, p.order_ID, p.amount FROM payment p JOIN orders o USING (order_ID)
+                       WHERE p.status='Completed' AND o.status='Paid' ORDER BY p.pay_ID DESC""",
         "listings": """SELECT product_ID, title, l.status, s.username AS seller, c.name AS category
                        FROM listing l JOIN seller s USING (seller_ID) JOIN category c USING (category_ID)
                        WHERE l.status <> 'Removed' ORDER BY product_ID DESC""",
@@ -76,13 +77,34 @@ def change_category(action, category_id, name):
 
 
 def refund(payment_id):
+    """Refund a completed payment of an order that hasn't shipped yet.
+
+    Same result as when a buyer cancels: the payment becomes Refunded, the order
+    Cancelled, and the items go back to the listing's stock (a Sold listing is
+    reopened; a Removed one stays removed). Returns the order_ID.
+    """
     with transaction() as cursor:
-        cursor.execute("SELECT order_ID, status FROM payment WHERE pay_ID=%s FOR UPDATE", (payment_id,))
+        cursor.execute(
+            """SELECT p.order_ID, p.status, o.status AS order_status, o.quantity, o.product_ID
+               FROM payment p JOIN orders o USING (order_ID)
+               WHERE p.pay_ID=%s FOR UPDATE""",
+            (payment_id,),
+        )
         payment = cursor.fetchone()
         if not payment or payment["status"] != "Completed":
             raise ValueError("Choose a completed payment to refund.")
+        if payment["order_status"] != "Paid":
+            raise ValueError(f"Order #{payment['order_ID']} is {payment['order_status']}: "
+                             "only paid orders that haven't shipped can be refunded.")
         cursor.execute("UPDATE payment SET status='Refunded' WHERE pay_ID=%s", (payment_id,))
         cursor.execute("UPDATE orders SET status='Cancelled' WHERE order_ID=%s", (payment["order_ID"],))
+        cursor.execute(
+            """UPDATE listing SET quantity = quantity + %s,
+                      status = IF(status = 'Sold', 'Active', status)
+               WHERE product_ID=%s""",
+            (payment["quantity"], payment["product_ID"]),
+        )
+        return payment["order_ID"]
 
 
 def remove_listing(product_id):

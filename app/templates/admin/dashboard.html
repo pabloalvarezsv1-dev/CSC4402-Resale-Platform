@@ -41,6 +41,7 @@
   </form>
 </section>
 <section class="card"><h2>Payments</h2>
+  <p class="muted">Refunds are for paid orders that haven't shipped yet. The items go back in stock.</p>
   <form method="post">{{ token() }}{{ select_record(payments, 'pay_ID', 'amount') }}
     <button class="btn primary" name="action" value="refund">Refund and cancel order</button>
   </form>

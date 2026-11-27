@@ -45,17 +45,26 @@ def dashboard():
         action = request.form.get("action")
         record = request.form.get("id", type=int)
         try:
+            name = request.form.get("name", "").strip()
             if action in ("add", "rename", "delete"):
-                admin_db.change_category(action, record, request.form.get("name", "").strip())
+                admin_db.change_category(action, record, name)
+                message = {
+                    "add": f"Category \"{name}\" added.",
+                    "rename": f"Category #{record} renamed to \"{name}\".",
+                    "delete": f"Category #{record} deleted.",
+                }[action]
             elif action == "refund":
-                admin_db.refund(record)
+                order_id = admin_db.refund(record)
+                message = f"Payment #{record} refunded and order #{order_id} cancelled; the items are back in stock."
             elif action == "remove":
                 admin_db.remove_listing(record)
+                message = f"Listing #{record} removed from the shop."
             elif action in ("buyer", "seller"):
                 admin_db.delete_account(action, record)
+                message = f"{action.capitalize()} account #{record} deleted."
             else:
                 raise ValueError("Choose an available action.")
-            flash("Change saved.", "success")
+            flash(message, "success")
         except ValueError as error:
             flash(str(error), "error")
         except Error as error:

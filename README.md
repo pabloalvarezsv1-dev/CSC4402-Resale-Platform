@@ -224,7 +224,15 @@ These steps start from a computer that has never run the project. Commands are s
 | MySQL Server | 8.0.16 or newer | `mysql --version` |
 | Python | 3.10 or newer | macOS: `python3 --version` · Windows: `py --version` |
 
-> If `mysql` is "not found", add MySQL's `bin` folder to your PATH (macOS: `/usr/local/mysql/bin`; Windows: `C:\Program Files\MySQL\MySQL Server 8.x\bin`).
+Don't have them yet?
+
+- **MySQL:** download **MySQL Community Server** from https://dev.mysql.com/downloads/mysql/ and install it. During the installation it asks you to choose a **root password**: write it down, you need it in steps 3 and 4.
+- **Python:** download it from https://www.python.org/downloads/. On Windows, check **"Add python.exe to PATH"** on the first screen of the installer.
+
+**The MySQL server must be running** before steps 4–7:
+macOS: **System Settings → MySQL → Start MySQL Server**. Windows: it starts by itself after installing (if not: **Services → MySQL80 → Start**).
+
+> If `mysql` is "not found", add MySQL's `bin` folder to your PATH (macOS: `/usr/local/mysql/bin`; Windows: `C:\Program Files\MySQL\MySQL Server 8.x\bin`). On macOS you can do it for the current Terminal with `export PATH="/usr/local/mysql/bin:$PATH"`.
 
 ### 1. Get the code
 
@@ -233,6 +241,10 @@ Unzip the submitted ZIP (or `git clone` the repository) and open a terminal **in
 ```bash
 cd path/to/CSC4402-Resale-Platform
 ```
+
+Easy way to get there: **macOS** — type `cd ` (with a space) in Terminal, drag the project folder onto the Terminal window and press Enter. **Windows** — open the folder in File Explorer, click the address bar, type `cmd` and press Enter.
+
+To check you're in the right place, `ls` (macOS) or `dir` (Windows) should list `README.md`, `app`, `database`, `data` and `queries`.
 
 ### 2. Install the Python packages (one time)
 
@@ -256,7 +268,17 @@ cp app/config.example.py app/config.py
 copy app\config.example.py app\config.py
 ```
 
-Open `app/config.py` and replace `your_mysql_password_here` with **your** MySQL `root` password (change `USER` too if you don't use `root`). This file is ignored by Git, so the password is never uploaded.
+Open the new file to edit it:
+
+```bash
+# macOS (opens it in TextEdit)
+open -e app/config.py
+
+# Windows (opens it in Notepad)
+notepad app\config.py
+```
+
+Replace `your_mysql_password_here` with **your** MySQL `root` password (keep the quotes), change `USER` too if you don't use `root`, and **save**. Leave `ADMIN_PASSWORD = "admin-4402"` as it is. This file is ignored by Git, so the password is never uploaded.
 
 ### 4. Create the database and load the data
 
@@ -351,13 +373,15 @@ Enter a seller ID, then use the menu: 1) Add listing 2) View my listings 3) Upda
 | Message | Cause | Fix |
 |---|---|---|
 | `ModuleNotFoundError: No module named 'flask'` (or `'mysql'`) | Packages not installed for this Python | Repeat step 2 with the same `python3`/`py` you use to run the app |
+| `error: externally-managed-environment` in step 2 (macOS with Homebrew Python) | That Python blocks global installs | Run `python3 -m pip install --user -r requirements.txt`; if it still refuses, add `--break-system-packages` to that command |
 | `No module named 'config'` | `app/config.py` doesn't exist | Do step 3 |
 | `Access denied for user 'root'` | Wrong password in `app/config.py` | Fix the password in `app/config.py` |
-| `Can't connect to MySQL server on 'localhost:3306'` | MySQL server is not running | Start it (macOS: System Settings → MySQL; Windows: Services → MySQL80) |
+| `Can't connect to MySQL server on 'localhost:3306'`, or `ERROR 2002 ... '/tmp/mysql.sock'` | MySQL server is not running | Start it (macOS: System Settings → MySQL; Windows: Services → MySQL80) |
 | `Unknown database 'resale_platform'` | Step 4 was skipped | Run step 4 |
 | `Address already in use` / port 5001 | The app is already running in another Terminal | Stop it there with Ctrl + C, or close that Terminal |
 | Browser says "This site can't be reached" | The server isn't running | Start it again (step 6) and keep the Terminal open |
-| "Wrong seller ID or password" | Typo, or the password was changed during testing | Use `password-<ID>`, or reset the data (step 4) |
+| "Wrong seller ID / username or password" (or buyer) | Typo, or the password was changed during testing | Use `password-<ID>`, or reset the data (step 4) |
+| "Set ADMIN_PASSWORD in app/config.py first." | Your `config.py` is older than the admin page | Add the line `ADMIN_PASSWORD = "admin-4402"` to `app/config.py` and restart the app |
 | Old colors/design after an update | The browser cached the old CSS | Reload with Cmd + Shift + R (macOS) or Ctrl + F5 (Windows) |
 
 ### Regenerating the data (only if `data/generate_data.py` changes)

@@ -7,7 +7,11 @@ from datetime import date
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 
 from seller_gui import read_account_fields      # same name/contact/address checks as sellers
+from seller_db import get_rating_summary        # a seller's average rating and number of reviews
 from buyer_db import (
+    get_seller_public,
+    get_seller_items,
+    get_seller_reviews,
     login_buyer,
     create_buyer,
     get_buyer_name,
@@ -34,8 +38,9 @@ from buyer_db import (
 
 buyer_bp = Blueprint("buyer", __name__)
 
+PER_PAGE = 15
+
 PAYMENT_METHODS = ["Credit Card", "Debit Card", "PayPal", "Apple Pay", "Gift Card"]
-SORTS = {"newest": "Newest", "price_low": "Price: low to high", "price_high": "Price: high to low"}
 
 
 def to_int(text):
@@ -44,6 +49,31 @@ def to_int(text):
         return int(text)
     except (ValueError, TypeError):
         return None
+
+
+def to_price(text):
+    """A price typed in a form, rounded to 2 decimals.
+    Returns None when it's empty, not a number, or negative."""
+    try:
+        value = round(float(text), 2)
+    except (ValueError, TypeError):
+        return None
+    return value if value >= 0 else None
+
+
+def page_numbers(current, total_pages):
+    """Which page links to show, e.g. [1, None, 4, 5, 6, None, 15].
+
+    Always the first and last page, plus 2 pages on each side of the
+    current one. None means a gap, shown as "…".
+    """
+    numbers = []
+    for n in range(1, total_pages + 1):
+        if n == 1 or n == total_pages or abs(n - current) <= 2:
+            numbers.append(n)
+        elif numbers[-1] is not None:
+            numbers.append(None)
+    return numbers
 
 
 def current_buyer():
@@ -173,19 +203,34 @@ def browse():
 
     keyword = request.args.get("q", "").strip()
     category_id = to_int(request.args.get("category"))
-    sort = request.args.get("sort", "newest")
-    if sort not in SORTS:
-        sort = "newest"
 
-    items = search_listings(keyword or None, category_id, sort)
+    min_price = to_price(request.args.get("min_price"))
+    max_price = to_price(request.args.get("max_price"))
+    if min_price is not None and max_price is not None and min_price > max_price:
+        min_price, max_price = max_price, min_price         # typed backwards: swap them
+
+    items = search_listings(keyword or None, category_id, "newest", min_price, max_price)
+
+    total = len(items)
+    total_pages = max(1, (total + PER_PAGE - 1) // PER_PAGE)
+    page = to_int(request.args.get("page")) or 1
+    page = min(max(page, 1), total_pages)
+    start = (page - 1) * PER_PAGE
+
     return render_template(
         "buyer/browse.html",
-        items=items,
+        items=items[start:start + PER_PAGE],
+        total=total,
+        first=start + 1,
+        last=min(start + PER_PAGE, total),
+        current_page=page,
+        total_pages=total_pages,
+        page_numbers=page_numbers(page, total_pages),
         categories=get_categories(),
         keyword=keyword,
         category_id=category_id,
-        sort=sort,
-        sorts=SORTS,
+        min_price=min_price,
+        max_price=max_price,
         **page_args(buyer_id, "browse"),
     )
 
@@ -251,6 +296,33 @@ def buy(product_id):
     else:
         flash("There aren't that many in stock. Choose a smaller quantity.", "error")
     return redirect(url_for("buyer.item_page", product_id=product_id))
+
+
+# ---------- A seller's public page ----------
+
+@buyer_bp.route("/buyer/seller/<int:seller_id>")
+def seller_page(seller_id):
+    buyer_id = current_buyer()
+    if buyer_id is None:
+        flash("Please sign in first.", "error")
+        return redirect(url_for("buyer.login"))
+
+    seller = get_seller_public(seller_id)
+    if seller is None:
+        flash("That seller doesn't exist.", "error")
+        return redirect(url_for("buyer.browse"))
+
+    average, count = get_rating_summary(seller_id)
+    return render_template(
+        "buyer/seller.html",
+        seller=seller,
+        average=average,
+        count=count,
+        items=get_seller_items(seller_id),
+        reviews=get_seller_reviews(seller_id),
+        categories=get_categories(),
+        **page_args(buyer_id, "browse"),
+    )
 
 
 # ---------- Page 3: my orders (status + shipment tracking) ----------

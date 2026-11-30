@@ -35,12 +35,18 @@
 {% if not listings %}
   <div class="panel"><p class="empty">No listings match.</p></div>
 {% else %}
-<div class="products">
+<div class="products shop">
   {% for it in listings %}
+  {# Titles end with the condition, e.g. "Kayak Paddle (Poor)": show the name alone and the condition as a tag #}
+  {% set suffix = " (" ~ it.condition ~ ")" %}
+  {% set name = it.title[:-(suffix|length)] if it.title.endswith(suffix) else it.title %}
   <a class="product {{ 'is-removed' if it.status == 'Removed' }}" href="{{ url_for('admin.listing', product_id=it.product_ID) }}">
-    <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i>{{ it.category }}<span class="badge {{ it.status|lower }}" style="margin-left:auto">{{ it.status }}</span></span>
-    <span class="product-price">{{ usd(it.price) }}</span>
-    <span class="product-title">{{ it.title }}</span>
+    <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i><span class="cat-name">{{ it.category }}</span><span class="badge {{ it.status|lower }}" style="margin-left:auto">{{ it.status }}</span></span>
+    <span class="product-title" title="{{ it.title }}">{{ name }}</span>
+    <span class="product-price-row">
+      <span class="product-price">{{ usd(it.price) }}</span>
+      <span class="condition">{{ it.condition }}</span>
+    </span>
     <span class="product-meta">
       <span>{{ it.seller }}</span>
       <span>{{ it.orders }} order{{ "s" if it.orders != 1 }}{% if it.rating %}, <span class="rating"><b>★</b> {{ "%.1f"|format(it.rating) }}</span>{% endif %}</span>

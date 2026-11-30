@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import usd, date with context %}
+{% block title %}Listings · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("tag") }} <a href="{{ url_for('admin.listings') }}">Listings</a>{% if status %} <span class="sep">/</span> <strong>{{ status }}</strong>{% endif %}{% endblock %}
+
+{% block content %}
+{% set color = {} %}{% for c in categories %}{% set _ = color.update({c.name: loop.index0 % 6}) %}{% endfor %}
+<div class="title">
+  <div>
+    <h1>Listings <span class="dim">{{ listings|length }}</span></h1>
+    <p>Open a listing to see it the way buyers do, with its orders and reviews, and remove it or put it back.</p>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <nav class="chips" aria-label="Filter by status">
+    <a class="chip {{ 'on' if not status }}" href="{{ url_for('admin.listings', category=category_id, q=search or None) }}">All</a>
+    {% for st in statuses %}
+    <a class="chip {{ 'on' if status == st }}" href="{{ url_for('admin.listings', status=st, category=category_id, q=search or None) }}">{{ st }}</a>
+    {% endfor %}
+  </nav>
+  <form class="search-inline" method="get" role="search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <select name="category" aria-label="Category" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.category_ID }}" {{ "selected" if c.category_ID == category_id }}>{{ c.name }}</option>{% endfor %}
+    </select>
+    {{ icon("search") }}
+    <input name="q" type="search" value="{{ search }}" placeholder="Item #, title or seller" aria-label="Search listings">
+  </form>
+</div>
+
+{% if not listings %}
+  <div class="panel"><p class="empty">No listings match.</p></div>
+{% else %}
+<div class="products">
+  {% for it in listings %}
+  <a class="product {{ 'is-removed' if it.status == 'Removed' }}" href="{{ url_for('admin.listing', product_id=it.product_ID) }}">
+    <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i>{{ it.category }}<span class="badge {{ it.status|lower }}" style="margin-left:auto">{{ it.status }}</span></span>
+    <span class="product-price">{{ usd(it.price) }}</span>
+    <span class="product-title">{{ it.title }}</span>
+    <span class="product-meta">
+      <span>{{ it.seller }}</span>
+      <span>{{ it.orders }} order{{ "s" if it.orders != 1 }}{% if it.rating %}, <span class="rating"><b>★</b> {{ "%.1f"|format(it.rating) }}</span>{% endif %}</span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

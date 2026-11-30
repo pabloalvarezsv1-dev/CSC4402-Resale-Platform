@@ -1,9 +1,36 @@
-{# Top navigation for every buyer page. Included with {% include %}. #}
-<nav class="tabs">
-  <a href="{{ url_for('buyer.browse') }}"       class="{{ 'on' if page == 'browse' }}">Shop</a>
-  <a href="{{ url_for('buyer.orders_page') }}"  class="{{ 'on' if page == 'orders' }}">My orders</a>
-  <a href="{{ url_for('buyer.reviews_page') }}" class="{{ 'on' if page == 'reviews' }}">My reviews</a>
-  <a href="{{ url_for('buyer.profile_page') }}" class="{{ 'on' if page == 'profile' }}">Profile</a>
+{# Left menu for every buyer page. Included with {% include %}. #}
+{% from "icons.html" import icon %}
+<form class="side-search" action="{{ url_for('buyer.browse') }}" method="get" role="search">
+  {{ icon("search") }}
+  <input name="q" type="search" placeholder="Search items" value="{{ side.keyword if side }}" aria-label="Search items">
+</form>
+
+<nav class="side-section" aria-label="Buyer">
+  <div class="side-label">Buyer</div>
+  <a href="{{ url_for('buyer.browse') }}" class="side-link {{ 'on' if page == 'browse' }}">
+    {{ icon("grid") }}<span>Shop</span></a>
+  <a href="{{ url_for('buyer.orders_page') }}" class="side-link {{ 'on' if page == 'orders' }}">
+    {{ icon("box") }}<span>Orders</span>{% if side and side.open_orders %}<span class="side-num">{{ side.open_orders }}</span>{% endif %}</a>
+  <a href="{{ url_for('buyer.reviews_page') }}" class="side-link {{ 'on' if page == 'reviews' }}">
+    {{ icon("star") }}<span>Reviews</span></a>
+  <a href="{{ url_for('buyer.profile_page') }}" class="side-link {{ 'on' if page == 'profile' }}">
+    {{ icon("user") }}<span>Profile</span></a>
 </nav>
-<span class="who">{{ name }} · Buyer #{{ buyer_id }}</span>
-<a class="btn ghost" href="{{ url_for('buyer.logout') }}">Sign out</a>
+
+{% if side %}
+<div class="side-section">
+  <div class="side-label">Categories</div>
+  {% for cid, cname, count in side.categories %}
+  <a class="side-row {{ 'on' if cid == side.category_id }}" href="{{ url_for('buyer.browse', category=cid) }}">
+    <i class="dot c{{ loop.index0 % 6 }}"></i><span>{{ cname }}</span><span class="side-num">{{ count }}</span></a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="side-foot">
+  <div class="side-user">
+    <span class="avatar-sm">{{ name[0] }}</span>
+    <span><strong>{{ name }}</strong><small>Buyer #{{ buyer_id }}</small></span>
+  </div>
+  <a class="side-link" href="{{ url_for('buyer.logout') }}">{{ icon("out") }}<span>Sign out</span></a>
+</div>

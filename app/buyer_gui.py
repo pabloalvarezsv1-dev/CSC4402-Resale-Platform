@@ -1,11 +1,15 @@
 """
-Test login: buyer ID 38, password "password-38" (every buyer is "password-<ID>").
+Test login: buyer ID 38 (or its username), password "password-38" (every buyer is "password-<ID>").
 Buyer 38 has delivered orders, so you can also try writing reviews.
 """
+from datetime import date
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 
+from seller_gui import read_account_fields      # same name/contact/address checks as sellers
 from buyer_db import (
-    check_login,
+    login_buyer,
+    create_buyer,
     get_buyer_name,
     get_categories,
     search_listings,
@@ -70,22 +74,85 @@ def page_args(buyer_id, page):
 
 @buyer_bp.route("/buyer/login")
 def login():
+    """First page: choose "Sign in" or "Create account"."""
     if current_buyer() is not None:               # already logged in
         return redirect(url_for("buyer.browse"))
     return render_template("buyer/login.html")
 
 
+@buyer_bp.route("/buyer/signin")
+def signin():
+    if current_buyer() is not None:
+        return redirect(url_for("buyer.browse"))
+    return render_template("buyer/signin.html")
+
+
 @buyer_bp.route("/buyer/login", methods=["POST"])
 def do_login():
-    buyer_id = to_int(request.form.get("buyer_id"))
+    login_value = request.form.get("login", "")
     password = request.form.get("password", "")
 
-    if buyer_id is None or not check_login(buyer_id, password):
-        flash("Wrong buyer ID or password.", "error")
-        return redirect(url_for("buyer.login"))
+    buyer_id = login_buyer(login_value, password) if login_value.strip() else None
+    if buyer_id is None:
+        flash("Wrong buyer ID / username or password.", "error")
+        return redirect(url_for("buyer.signin"))
 
     session["buyer_id"] = buyer_id
     return redirect(url_for("buyer.browse"))
+
+
+@buyer_bp.route("/buyer/signup")
+def signup():
+    if current_buyer() is not None:
+        return redirect(url_for("buyer.browse"))
+    return render_template("buyer/signup.html", v={}, today=date.today().isoformat())
+
+
+@buyer_bp.route("/buyer/signup", methods=["POST"])
+def do_signup():
+    f = request.form
+    v, error = read_account_fields(f)
+
+    password = f.get("password", "")
+    confirm = f.get("confirm_password", "")
+    try:
+        dob = date.fromisoformat(f.get("date_of_birth", ""))
+    except ValueError:
+        dob = None
+    today = date.today()
+
+    if error is None:
+        if dob is None:
+            error = "Enter your date of birth."
+        elif dob > today or dob.year < 1900:
+            error = "Enter a valid date of birth."
+        elif (today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))) < 18:
+            error = "You must be at least 18 years old to buy."
+        elif len(password) < 8:
+            error = "The password must have at least 8 characters."
+        elif password != confirm:
+            error = "The passwords don't match."
+
+    if error is None:
+        result, new_id = create_buyer(
+            v["first_name"], v["last_name"], dob, v["street_no"], v["street_name"],
+            v["city"], v["state"], v["zip_code"], v["username"], password,
+            v["phone_number"], v["email"],
+        )
+        if result == "created":
+            session["buyer_id"] = new_id          # sign the new buyer in right away
+            flash(f"Welcome, {v['first_name']}! Your buyer ID is #{new_id}. "
+                  "You can sign in with it or with your username.", "success")
+            return redirect(url_for("buyer.browse"))
+        error = {
+            "duplicate_username": "That username is already taken.",
+            "duplicate_email": "That email already has a buyer account.",
+        }[result]
+
+    # Show the form again with what they typed (never the password)
+    flash(error, "error")
+    v["date_of_birth"] = f.get("date_of_birth", "")
+    return render_template("buyer/signup.html", v=v, today=today.isoformat()), 400
 
 
 @buyer_bp.route("/buyer/logout")
@@ -180,7 +247,7 @@ def buy(product_id):
         flash("That item doesn't exist.", "error")
         return redirect(url_for("buyer.browse"))
     if result == "not_available":
-        flash("Sorry, this item is no longer available.", "error")
+        flash("This item is no longer available.", "error")
     else:
         flash("There aren't that many in stock. Choose a smaller quantity.", "error")
     return redirect(url_for("buyer.item_page", product_id=product_id))
@@ -289,7 +356,7 @@ def review_add(product_id):
 
     result = add_review(buyer_id, product_id, rating, comment)
     if result == "added":
-        flash("Thanks! Your review was posted.", "success")
+        flash("Review posted.", "success")
     elif result == "not_delivered":
         flash("You can review an item only after your order of it is delivered.", "error")
     else:
@@ -419,3 +486,24 @@ def save_password():
     else:
         flash("Password changed.", "success")
     return redirect(url_for("buyer.profile_page"))
+
+# ---------- Sidebar numbers ----------
+
+@buyer_bp.context_processor
+def sidebar_counts():
+    """Numbers shown in the left menu of every buyer page: open orders and
+    how many items are for sale in each category."""
+    buyer_id = current_buyer()
+    if buyer_id is None or request.endpoint in ("buyer.login", "buyer.signin", "buyer.signup"):
+        return {}
+    in_category = {}
+    for item in search_listings():
+        in_category[item["category"]] = in_category.get(item["category"], 0) + 1
+    open_orders = [o for o in get_my_orders(buyer_id)
+                   if o["status"] in ("Pending", "Paid", "Shipped")]
+    return {"side": {
+        "open_orders": len(open_orders),
+        "categories": [(cid, cname, in_category.get(cname, 0)) for cid, cname in get_categories()],
+        "category_id": to_int(request.args.get("category")) if request.endpoint == "buyer.browse" else None,
+        "keyword": request.args.get("q", "") if request.endpoint == "buyer.browse" else "",
+    }}

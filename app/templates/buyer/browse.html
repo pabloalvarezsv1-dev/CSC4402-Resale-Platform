@@ -1,78 +1,59 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Shop · Resale Platform{% endblock %}
 
-{% block nav %}
-  {% include "buyer/nav.html" %}
-{% endblock %}
+{% block nav %}{% include "buyer/nav.html" %}{% endblock %}
+
+{% block crumb %}{{ icon("grid") }} <strong>Shop</strong>{% endblock %}
 
 {% block content %}
-<!-- ===== Search ===== -->
-<section class="card">
-  <h1>Shop</h1>
-  <form class="grid" action="{{ url_for('buyer.browse') }}" method="get">
-    <label class="span2">Search
-      <input name="q" type="search" value="{{ keyword }}" placeholder="e.g. drill, jordan, monitor">
-    </label>
-    <label>Category
-      <select name="category">
-        <option value="">All categories</option>
-        {% for cid, cname in categories %}
-          <option value="{{ cid }}" {{ "selected" if cid == category_id }}>{{ cname }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Sort by
-      <select name="sort">
-        {% for key, text in sorts.items() %}
-          <option value="{{ key }}" {{ "selected" if key == sort }}>{{ text }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <div class="wide">
-      <button type="submit" class="btn primary">Search</button>
-      {% if keyword or category_id %}
-        <a class="btn ghost" href="{{ url_for('buyer.browse') }}">Clear</a>
-      {% endif %}
-    </div>
-  </form>
-</section>
+<div class="title">
+  <div>
+    <h1>{% if keyword %}"{{ keyword }}" <span class="dim">{{ items|length }} found</span>
+        {% else %}Shop <span class="dim">{{ items|length }} items</span>{% endif %}</h1>
+    <p>Used items from sellers on the platform. Click one to see details and buy it.</p>
+  </div>
+</div>
 
-<!-- ===== Results ===== -->
-<section class="card">
-  <h2>{{ items|length }} item{{ "s" if items|length != 1 }} for sale</h2>
-
-  {% if not items %}
-    <p class="muted">Nothing matches your search. Try another keyword or category.</p>
-  {% else %}
-  <table>
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Category</th>
-        <th>Condition</th>
-        <th>Seller</th>
-        <th>Rating</th>
-        <th class="num">In stock</th>
-        <th class="num">Price</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for it in items %}
-      <tr>
-        <td><a class="item-link" href="{{ url_for('buyer.item_page', product_id=it.product_ID) }}">{{ it.title }}</a>
-            <div class="small muted">#{{ it.product_ID }} · posted {{ it.date_posted.strftime("%b %d, %Y") }}</div></td>
-        <td>{{ it.category }}</td>
-        <td>{{ it.condition }}</td>
-        <td>{{ it.seller_first }} {{ it.seller_last[0] }}.</td>
-        <td>
-          {% if it.review_count %}★ {{ "%.1f"|format(it.avg_rating) }} <span class="muted small">({{ it.review_count }})</span>
-          {% else %}<span class="muted small">—</span>{% endif %}
-        </td>
-        <td class="num">{{ it.quantity }}</td>
-        <td class="num"><strong>${{ "%.2f"|format(it.price) }}</strong></td>
-      </tr>
+<form class="toolbar" action="{{ url_for('buyer.browse') }}" method="get">
+  <label class="grow">Search
+    <input name="q" type="search" value="{{ keyword }}" placeholder="Drill, sneakers, monitor">
+  </label>
+  <label>Category
+    <select name="category">
+      <option value="">All categories</option>
+      {% for cid, cname in categories %}
+        <option value="{{ cid }}" {{ "selected" if cid == category_id }}>{{ cname }}</option>
       {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
-</section>
+    </select>
+  </label>
+  <label>Sort by
+    <select name="sort">
+      {% for key, text in sorts.items() %}
+        <option value="{{ key }}" {{ "selected" if key == sort }}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="btn primary">Apply</button>
+  {% if keyword or category_id %}<a class="btn" href="{{ url_for('buyer.browse') }}">Clear</a>{% endif %}
+</form>
+
+{% if not items %}
+  <div class="panel"><p class="empty">No items match your search. Try a shorter keyword or pick All categories.</p></div>
+{% else %}
+{% set color = {} %}{% for cid, cname in categories %}{% set _ = color.update({cname: loop.index0 % 6}) %}{% endfor %}
+<div class="products">
+  {% for it in items %}
+  <a class="product" href="{{ url_for('buyer.item_page', product_id=it.product_ID) }}">
+    <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i>{{ it.category }}</span>
+    <span class="product-price">${{ "{:,.2f}".format(it.price) }}</span>
+    <span class="product-title">{{ it.title }}</span>
+    <span class="product-meta">
+      <span>{{ it.seller_first }} {{ it.seller_last[0] }}.{% if it.review_count %} <span class="rating"><b>★</b> {{ "%.1f"|format(it.avg_rating) }}</span>{% endif %}</span>
+      <span>{{ it.quantity }} left</span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

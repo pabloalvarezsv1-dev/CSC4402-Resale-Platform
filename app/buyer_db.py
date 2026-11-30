@@ -34,6 +34,58 @@ def check_login(buyer_id, password):
     return typed_hash == row[0]
 
 
+def login_buyer(login, password):
+    """Check a sign-in where `login` is the buyer ID or the username.
+
+    Returns the buyer_ID when the password is right, otherwise None.
+    """
+    login = login.strip()
+    if login.isdigit():
+        sql = "SELECT buyer_ID, password_hash FROM buyer WHERE buyer_ID = %s"
+    else:
+        sql = "SELECT buyer_ID, password_hash FROM buyer WHERE username = %s"
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(sql, (login,))
+    row = cursor.fetchone()
+    conn.close()
+    if row is None:
+        return None
+    typed_hash = hashlib.sha256(password.encode()).hexdigest()
+    return row[0] if typed_hash == row[1] else None
+
+
+def create_buyer(first_name, last_name, date_of_birth, street_no, street_name,
+                 city, state, zip_code, username, password, phone_number, email):
+    """Insert a new buyer account (join_date = today, from the DEFAULT).
+
+    bank_account_no stays NULL: buyers don't need one. The password is saved
+    only as its SHA-256 hash.
+    Returns (result, buyer_ID). result is "created", "duplicate_username" or
+    "duplicate_email"; buyer_ID is None unless result is "created".
+    """
+    password_hash = hashlib.sha256(password.encode()).hexdigest()
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO buyer (first_name, last_name, date_of_birth, street_no, "
+            "       street_name, city, state, zip_code, username, password_hash, "
+            "       phone_number, email) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (first_name, last_name, date_of_birth, street_no, street_name,
+             city, state, zip_code, username, password_hash, phone_number, email),
+        )
+        conn.commit()
+        result, new_id = "created", cursor.lastrowid
+    except mysql.connector.IntegrityError as error:
+        # UNIQUE columns: MySQL names the one that repeated, e.g. "... for key 'buyer.email'"
+        result = "duplicate_email" if "email" in str(error) else "duplicate_username"
+        new_id = None
+    conn.close()
+    return result, new_id
+
+
 def get_buyer_name(buyer_id):
     """Return "First Last" for the buyer, or None if the ID doesn't exist."""
     conn = get_connection()

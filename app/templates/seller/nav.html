@@ -1,8 +1,28 @@
-{# Top navigation for every seller page. Included with {% include %}. #}
-<nav class="tabs">
-  <a href="{{ url_for('seller.seller_page') }}"  class="{{ 'on' if page == 'listings' }}">Listings</a>
-  <a href="{{ url_for('seller.orders_page') }}"  class="{{ 'on' if page == 'orders' }}">Orders</a>
-  <a href="{{ url_for('seller.profile_page') }}" class="{{ 'on' if page == 'profile' }}">Profile</a>
+{# Left menu for every seller page. Included with {% include %}. #}
+{% from "icons.html" import icon %}
+<nav class="side-section" aria-label="Seller">
+  <div class="side-label">Seller</div>
+  <a href="{{ url_for('seller.seller_page') }}" class="side-link {{ 'on' if page == 'listings' }}">
+    {{ icon("tag") }}<span>Listings</span>{% if side %}<span class="side-num">{{ side.listings }}</span>{% endif %}</a>
+  <a href="{{ url_for('seller.orders_page') }}" class="side-link {{ 'on' if page == 'orders' }}">
+    {{ icon("inbox") }}<span>Orders</span>{% if side and side.to_ship %}<span class="side-num hot">{{ side.to_ship }}</span>{% endif %}</a>
+  <a href="{{ url_for('seller.profile_page') }}" class="side-link {{ 'on' if page == 'profile' }}">
+    {{ icon("user") }}<span>Profile</span></a>
 </nav>
-<span class="who">{{ name }} · Seller #{{ seller_id }}</span>
-<a class="btn ghost" href="{{ url_for('seller.logout') }}">Sign out</a>
+
+{% if side %}
+<div class="side-section">
+  <div class="side-label">Listing status</div>
+  {% for status in ["Active", "Sold", "Removed"] %}
+  <div class="side-row"><i class="dot {{ status|lower }}"></i><span>{{ status }}</span><span class="side-num">{{ side.status.get(status, 0) }}</span></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="side-foot">
+  <div class="side-user">
+    <span class="avatar-sm">{{ name[0] }}</span>
+    <span><strong>{{ name }}</strong><small>Seller #{{ seller_id }}</small></span>
+  </div>
+  <a class="side-link" href="{{ url_for('seller.logout') }}">{{ icon("out") }}<span>Sign out</span></a>
+</div>

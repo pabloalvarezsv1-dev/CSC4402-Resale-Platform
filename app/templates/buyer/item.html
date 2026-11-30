@@ -1,113 +1,105 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ item.title }} · Resale Platform{% endblock %}
 
-{% block nav %}
-  {% include "buyer/nav.html" %}
-{% endblock %}
+{% block nav %}{% include "buyer/nav.html" %}{% endblock %}
+
+{% block crumb %}{{ icon("grid") }} <a href="{{ url_for('buyer.browse') }}">Shop</a> <span class="sep">/</span> <strong>{{ item.category }}</strong>{% endblock %}
 
 {% block content %}
-<a class="back" href="{{ url_for('buyer.browse') }}">← Back to shop</a>
 
-<!-- ===== Product ===== -->
-<section class="card">
-  <div class="item-head">
-    <div>
-      <div class="muted small">Item #{{ item.product_ID }} · {{ item.category }}</div>
-      <h1>{{ item.title }}</h1>
-    </div>
-    <span class="badge {{ item.status|lower }} big">{{ item.status }}</span>
+<div class="item">
+  <div class="item-main">
+    <section class="panel">
+      <div class="item-path">{{ item.category }}, item #{{ item.product_ID }}</div>
+      <h1 class="item-title">{{ item.title }}</h1>
+
+      <dl class="specs">
+        <dt>Condition</dt> <dd>{{ item.condition }}</dd>
+        <dt>Seller</dt>    <dd>{{ item.seller_first }} {{ item.seller_last[0] }}., {{ item.seller_city }}, {{ item.seller_state }}</dd>
+        <dt>Rating</dt>
+        <dd>
+          {% if average %}<span class="rating"><b>★</b> {{ "%.1f"|format(average) }} from {{ reviews|length }} review{{ "s" if reviews|length != 1 }}</span>
+          {% else %}<span class="muted">No reviews yet</span>{% endif %}
+        </dd>
+      </dl>
+
+      <h2 style="margin-bottom:10px">Description</h2>
+      <p class="description">{{ item.description or "The seller didn't add a description." }}</p>
+    </section>
+
+    <section class="panel">
+      <h2>Reviews</h2>
+      {% if not reviews %}
+        <p class="empty">Nobody has reviewed this item yet.</p>
+      {% else %}
+        {% for r in reviews %}
+        <div class="review">
+          <div class="review-head">
+            {% with rating=r.rating %}{% include "buyer/stars.html" %}{% endwith %}
+            <span class="muted small">{{ r.review_date.strftime("%b %d, %Y") }}</span>
+          </div>
+          <p class="comment">{{ r.comment or "No comment." }}</p>
+          <div class="by">{{ r.buyer_first }} {{ r.buyer_last[0] }}.{% if r.buyer_ID == buyer_id %} (you){% endif %}</div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Your review</h2>
+      {% if my_review %}
+        <div class="review-head">
+          {% with rating=my_review.rating %}{% include "buyer/stars.html" %}{% endwith %}
+          <span class="muted small">{{ my_review.review_date.strftime("%b %d, %Y") }}</span>
+        </div>
+        <p class="comment">{{ my_review.comment or "No comment." }}</p>
+        <details>
+          <summary>Edit or delete</summary>
+          {% with action=url_for('buyer.review_edit', review_id=my_review.review_ID), r=my_review, back="item", button="Save review" %}
+            {% include "buyer/review_form.html" %}
+          {% endwith %}
+          <form action="{{ url_for('buyer.review_delete', review_id=my_review.review_ID) }}" method="post"
+                onsubmit="return confirm('Delete your review?');" class="danger-zone">
+            <input type="hidden" name="back" value="item">
+            <button type="submit" class="btn small danger">Delete review</button>
+          </form>
+        </details>
+      {% elif can_review %}
+        {% with action=url_for('buyer.review_add', product_id=item.product_ID), r=None, back="item", button="Post review" %}
+          {% include "buyer/review_form.html" %}
+        {% endwith %}
+      {% else %}
+        <p class="empty">You can review this item after your order of it is delivered.</p>
+      {% endif %}
+    </section>
   </div>
 
-  <div class="facts">
-    <div><span class="label">Price</span><span class="value price">${{ "%.2f"|format(item.price) }}</span></div>
-    <div><span class="label">Condition</span><span class="value">{{ item.condition }}</span></div>
-    <div><span class="label">In stock</span><span class="value">{{ item.quantity }}</span></div>
-    <div><span class="label">Seller</span>
-      <span class="value">{{ item.seller_first }} {{ item.seller_last[0] }}.</span>
-      <span class="muted small">{{ item.seller_city }}, {{ item.seller_state }}</span></div>
-    <div><span class="label">Rating</span>
-      <span class="value">
-        {% if average %}★ {{ "%.1f"|format(average) }} <span class="muted small">({{ reviews|length }})</span>
-        {% else %}<span class="muted">No reviews</span>{% endif %}
-      </span>
-    </div>
-  </div>
-
-  <h2>Description</h2>
-  <p class="description">{{ item.description or "No description." }}</p>
-</section>
-
-<!-- ===== Buy ===== -->
-<section class="card">
-  <h2>Buy this item</h2>
-  {% if item.status != "Active" or item.quantity <= 0 %}
-    <p class="muted">This item is {{ item.status|lower }} and can't be bought right now.</p>
-  {% else %}
-  <form class="grid" action="{{ url_for('buyer.buy', product_id=item.product_ID) }}" method="post"
-        onsubmit="return confirm('Place this order? You will be charged now.');">
-    <label>Quantity
-      <input name="quantity" type="number" min="1" max="{{ item.quantity }}" value="1" required
-             oninput="document.getElementById('total').textContent = '$' + (this.value * {{ '%.2f'|format(item.price) }}).toFixed(2)">
-    </label>
-    <label>Payment method
-      <select name="method" required>
-        {% for m in methods %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
-      </select>
-    </label>
-    <div>
-      <span class="label">Total</span>
-      <div class="value price" id="total">${{ "%.2f"|format(item.price) }}</div>
-    </div>
-    <div class="wide">
-      <button type="submit" class="btn primary">Place order</button>
-      <p class="hint">Payment is simulated: the order is marked Paid right away and the seller ships it.</p>
-    </div>
-  </form>
-  {% endif %}
-</section>
-
-<!-- ===== My review of this item ===== -->
-<section class="card">
-  <h2>Your review</h2>
-  {% if my_review %}
-    <div class="review-head">
-      {% with rating=my_review.rating %}{% include "buyer/stars.html" %}{% endwith %}
-      <span class="muted small">{{ my_review.review_date.strftime("%b %d, %Y") }}</span>
-    </div>
-    <p class="comment">{{ my_review.comment or "(no comment)" }}</p>
-    <h3>Edit your review</h3>
-    {% with action=url_for('buyer.review_edit', review_id=my_review.review_ID), r=my_review, back="item", button="Save review" %}
-      {% include "buyer/review_form.html" %}
-    {% endwith %}
-    <form action="{{ url_for('buyer.review_delete', review_id=my_review.review_ID) }}" method="post"
-          onsubmit="return confirm('Delete your review?');" class="delete-zone">
-      <input type="hidden" name="back" value="item">
-      <button type="submit" class="btn small danger">Delete my review</button>
-    </form>
-  {% elif can_review %}
-    {% with action=url_for('buyer.review_add', product_id=item.product_ID), r=None, back="item", button="Post review" %}
-      {% include "buyer/review_form.html" %}
-    {% endwith %}
-  {% else %}
-    <p class="muted">You can review this item after your order of it is delivered.</p>
-  {% endif %}
-</section>
-
-<!-- ===== All reviews ===== -->
-<section class="card">
-  <h2>Reviews {% if reviews %}<span class="muted">({{ reviews|length }})</span>{% endif %}</h2>
-  {% if not reviews %}
-    <p class="muted">No reviews yet.</p>
-  {% else %}
-    {% for r in reviews %}
-    <div class="review">
-      <div class="review-head">
-        {% with rating=r.rating %}{% include "buyer/stars.html" %}{% endwith %}
-        <span class="muted small">{{ r.review_date.strftime("%b %d, %Y") }}</span>
-      </div>
-      <p class="comment">{{ r.comment or "(no comment)" }}</p>
-      <div class="small muted">{{ r.buyer_first }} {{ r.buyer_last[0] }}.{% if r.buyer_ID == buyer_id %} (you){% endif %}</div>
-    </div>
-    {% endfor %}
-  {% endif %}
-</section>
+  <aside class="buy-box">
+    <section class="panel">
+      <div class="item-price">${{ "%.2f"|format(item.price) }}</div>
+      {% if item.status != "Active" or item.quantity <= 0 %}
+        <p><span class="badge {{ item.status|lower }}">{{ item.status }}</span></p>
+        <p class="empty">This item can't be bought right now.</p>
+      {% else %}
+        <span class="muted small">{{ item.quantity }} available</span>
+        <form action="{{ url_for('buyer.buy', product_id=item.product_ID) }}" method="post"
+              onsubmit="return confirm('Place this order? Your payment method will be charged now.');">
+          <label>Quantity
+            <input name="quantity" type="number" min="1" max="{{ item.quantity }}" value="1" required
+                   oninput="document.getElementById('total').textContent = '$' + (this.value * {{ '%.2f'|format(item.price) }}).toFixed(2)">
+          </label>
+          <label>Pay with
+            <select name="method" required>
+              {% for m in methods %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+            </select>
+          </label>
+          <div class="total"><span>Total</span><strong id="total">${{ "%.2f"|format(item.price) }}</strong></div>
+          <button type="submit" class="btn primary block">Buy now</button>
+          <p class="hint" style="margin:0">Payment is simulated for this project. The order is marked Paid and goes to the seller to ship.</p>
+        </form>
+      {% endif %}
+    </section>
+  </aside>
+</div>
 {% endblock %}

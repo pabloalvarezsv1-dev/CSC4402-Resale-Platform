@@ -17,8 +17,8 @@ A relational database for an online **resale platform** (similar to Facebook Mar
 | Test accounts | [Test accounts](#test-accounts) |
 | Who does what, step by step | [TASKS.md](TASKS.md) |
 | How we work with Git (branches, PRs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| E-R diagram | [E-R diagram (PDF)](docs/ER_Diagram.pdf) |
-| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [Diagram (PDF)](docs/Relational_Schema.pdf) |
+| E-R diagram | [docs/ER_Diagram.png](docs/ER_Diagram.png) ([PDF](docs/ER_Diagram.pdf)) |
+| Relational schemas | [docs/relational_schemas.md](docs/relational_schemas.md) · [diagram](docs/Relational_Schema.png) |
 | Task board | the **Issues** tab of this repo |
 
 ---
@@ -179,7 +179,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 - **Database files we submit:** `database/schema.sql` (tables) and `database/data.sql` (all the data as `INSERT`s). The grader can load both with only MySQL — no Python needed for that part.
 - **Language:** Python 3.10 or newer. Allowed packages: the standard library + **`mysql-connector-python`** + **`Flask`** (both listed in `requirements.txt`). Nothing else.
 - **Connection settings:** each person copies `app/config.example.py` to `app/config.py` and puts their own MySQL user and password there. `config.py` is in `.gitignore` — **never commit your password**.
-- **Interfaces:** web pages made with **Flask** (Python serves HTML/CSS pages that open in the browser). Everything starts from `app/main.py`. Each type of user is a Flask *Blueprint* in its own file: `seller_gui.py` (done), `buyer_gui.py`, `admin_gui.py`. A command-line version of the seller interface (`app/seller_ui.py`) is kept as a backup.
+- **Interfaces:** web pages made with **Flask** (Python serves HTML/CSS pages that open in the browser). Everything starts from `app/main.py`. Each type of user is a Flask *Blueprint* in its own file: `seller_gui.py`, `buyer_gui.py`, `admin_gui.py`. A command-line version of the seller interface (`app/seller_ui.py`) is kept as a backup.
 - **Code layers:** SQL lives only in the `*_db.py` files (`seller_db.py`, …): functions receive values and `return` results, with no `input()`/`print()`. The `*_gui.py` files only read forms, call those functions and choose which page/message to show. HTML goes in `app/templates/<role>/`, styles in `app/static/style.css`.
 - **Passwords:** stored only as a SHA-256 hash (`password_hash`). Test password of every user: `password-<their ID>` (see [Test accounts](#test-accounts)).
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
@@ -207,7 +207,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 │   ├── seller_gui.py      ← seller web pages (Flask Blueprint)
 │   ├── seller_ui.py       ← seller command-line version (backup)
 │   ├── templates/         ← HTML: base.html, home.html, seller/…
-│   └── static/style.css   ← design (dark theme)
+│   └── static/            ← style.css (design) and fonts/ (Geist, works offline)
 └── report/                ← report drafts, screenshots, final PDF
 ```
 
@@ -224,7 +224,15 @@ These steps start from a computer that has never run the project. Commands are s
 | MySQL Server | 8.0.16 or newer | `mysql --version` |
 | Python | 3.10 or newer | macOS: `python3 --version` · Windows: `py --version` |
 
-> If `mysql` is "not found", add MySQL's `bin` folder to your PATH (macOS: `/usr/local/mysql/bin`; Windows: `C:\Program Files\MySQL\MySQL Server 8.x\bin`).
+Don't have them yet?
+
+- **MySQL:** download **MySQL Community Server** from https://dev.mysql.com/downloads/mysql/ and install it. During the installation it asks you to choose a **root password**: write it down, you need it in steps 3 and 4.
+- **Python:** download it from https://www.python.org/downloads/. On Windows, check **"Add python.exe to PATH"** on the first screen of the installer.
+
+**The MySQL server must be running** before steps 4–7:
+macOS: **System Settings → MySQL → Start MySQL Server**. Windows: it starts by itself after installing (if not: **Services → MySQL80 → Start**).
+
+> If `mysql` is "not found", add MySQL's `bin` folder to your PATH (macOS: `/usr/local/mysql/bin`; Windows: `C:\Program Files\MySQL\MySQL Server 8.x\bin`). On macOS you can do it for the current Terminal with `export PATH="/usr/local/mysql/bin:$PATH"`.
 
 ### 1. Get the code
 
@@ -233,6 +241,10 @@ Unzip the submitted ZIP (or `git clone` the repository) and open a terminal **in
 ```bash
 cd path/to/CSC4402-Resale-Platform
 ```
+
+Easy way to get there: **macOS** — type `cd ` (with a space) in Terminal, drag the project folder onto the Terminal window and press Enter. **Windows** — open the folder in File Explorer, click the address bar, type `cmd` and press Enter.
+
+To check you're in the right place, `ls` (macOS) or `dir` (Windows) should list `README.md`, `app`, `database`, `data` and `queries`.
 
 ### 2. Install the Python packages (one time)
 
@@ -256,7 +268,17 @@ cp app/config.example.py app/config.py
 copy app\config.example.py app\config.py
 ```
 
-Open `app/config.py` and replace `your_mysql_password_here` with **your** MySQL `root` password (change `USER` too if you don't use `root`). This file is ignored by Git, so the password is never uploaded.
+Open the new file to edit it:
+
+```bash
+# macOS (opens it in TextEdit)
+open -e app/config.py
+
+# Windows (opens it in Notepad)
+notepad app\config.py
+```
+
+Replace `your_mysql_password_here` with **your** MySQL `root` password (keep the quotes), change `USER` too if you don't use `root`, and **save**. Leave `ADMIN_PASSWORD = "admin-4402"` as it is. This file is ignored by Git, so the password is never uploaded.
 
 ### 4. Create the database and load the data
 
@@ -298,10 +320,10 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 ### 7. Use it
 
-1. On the home page, choose **Seller → Enter as seller**. The next page asks whether you **already have an account** or are **new**.
+1. On the home page, choose **Sell → Continue as seller**. The next page asks whether you **already have an account** or are **new**.
 2. **Sign in** with seller ID **11** (or its username) and password **password-11** — any account from the table below works.
    Or choose **Create account** to register a new seller (name, date of birth (18+), SSN, username, email, password, address and bank account). The new seller is signed in right away and can start adding listings.
-3. Use the tabs at the top:
+3. Use the side menu on the left:
 
 | Page | What the seller can do | Database actions |
 |---|---|---|
@@ -312,16 +334,27 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 The app protects the data with the same rules as the database: you can only see and change **your own** items and orders, sold or removed items can't be edited, paid orders are the only ones that can be shipped, and an item that already has orders can't be deleted (foreign key) — you'll see a red message instead of an error.
 
-For administrator access, add `ADMIN_PASSWORD = "your-own-admin-password"` to your local `app/config.py`, restart the app, then choose **Enter as admin** and sign in with that password. The dashboard manages categories, refunds, listing removals and account deletions, and shows sales by category and top sellers. The Buyer card also opens the buyer interface.
+**Buyer:** on the home page choose **Shop → Continue as buyer**, then **Sign in** (buyer ID or username, e.g. **38** / **password-38**) or **Create a buyer account** (name, date of birth (18+), username, email, password and shipping address). The side menu has the shop with search and categories, orders (pay, cancel, track), reviews and the profile.
+
+**Admin:** choose **Admin → Continue as admin** and sign in with the password **admin-4402** (it comes from `ADMIN_PASSWORD` in `app/config.example.py`; if you made your `config.py` before this line existed, add `ADMIN_PASSWORD = "admin-4402"` to it and restart the app). The side menu has one page per job:
+
+| Admin page | What it shows and does |
+|---|---|
+| **Dashboard** | Revenue (last 30 days and all time), open orders, people, a *Needs attention* list (paid orders not shipped after 3 days, unpaid orders, shipments not delivered after 14 days, removed listings), orders by status, sales by category, latest orders and top sellers |
+| **Orders** | Every order, filtered by status or searched by order #, item, buyer or seller. Each order has its own page with the item, the buyer, the seller, every payment, the shipment and the review, and a **Cancel and refund** button for orders that haven't shipped |
+| **Listings** | Every listing as buyers see it, filtered by status or category. Each listing page shows its orders and reviews, with **Remove from the shop** or **Put back in the shop** |
+| **Categories** | Listings, active listings and revenue per category; add, rename, and delete categories nobody uses |
+| **Accounts** | Buyers and sellers with their orders and money; each account page shows their orders, listings and reviews, and lets you delete accounts without orders |
 
 ### Test accounts
 
-Every user's password is `password-` followed by their ID. Sellers can sign in with their **ID or their username**.
+Every user's password is `password-` followed by their ID. Buyers and sellers can sign in with their **ID or their username**.
 
 | Role | IDs | Password example | Good account to try |
 |---|---|---|---|
 | Seller | 1 – 30 | seller 8 → `password-8` | **11** (has Paid, Shipped, Pending and Delivered orders, and reviews) |
 | Buyer | 1 – 50 | buyer 12 → `password-12` | **38** (has delivered orders and reviews) |
+| Admin | — | `admin-4402` | one shared admin login (from `ADMIN_PASSWORD` in `app/config.py`) |
 
 ### Optional: command-line version (no browser)
 
@@ -340,13 +373,15 @@ Enter a seller ID, then use the menu: 1) Add listing 2) View my listings 3) Upda
 | Message | Cause | Fix |
 |---|---|---|
 | `ModuleNotFoundError: No module named 'flask'` (or `'mysql'`) | Packages not installed for this Python | Repeat step 2 with the same `python3`/`py` you use to run the app |
+| `error: externally-managed-environment` in step 2 (macOS with Homebrew Python) | That Python blocks global installs | Run `python3 -m pip install --user -r requirements.txt`; if it still refuses, add `--break-system-packages` to that command |
 | `No module named 'config'` | `app/config.py` doesn't exist | Do step 3 |
 | `Access denied for user 'root'` | Wrong password in `app/config.py` | Fix the password in `app/config.py` |
-| `Can't connect to MySQL server on 'localhost:3306'` | MySQL server is not running | Start it (macOS: System Settings → MySQL; Windows: Services → MySQL80) |
+| `Can't connect to MySQL server on 'localhost:3306'`, or `ERROR 2002 ... '/tmp/mysql.sock'` | MySQL server is not running | Start it (macOS: System Settings → MySQL; Windows: Services → MySQL80) |
 | `Unknown database 'resale_platform'` | Step 4 was skipped | Run step 4 |
 | `Address already in use` / port 5001 | The app is already running in another Terminal | Stop it there with Ctrl + C, or close that Terminal |
 | Browser says "This site can't be reached" | The server isn't running | Start it again (step 6) and keep the Terminal open |
-| "Wrong seller ID or password" | Typo, or the password was changed during testing | Use `password-<ID>`, or reset the data (step 4) |
+| "Wrong seller ID / username or password" (or buyer) | Typo, or the password was changed during testing | Use `password-<ID>`, or reset the data (step 4) |
+| "Set ADMIN_PASSWORD in app/config.py first." | Your `config.py` is older than the admin page | Add the line `ADMIN_PASSWORD = "admin-4402"` to `app/config.py` and restart the app |
 | Old colors/design after an update | The browser cached the old CSS | Reload with Cmd + Shift + R (macOS) or Ctrl + F5 (Windows) |
 
 ### Regenerating the data (only if `data/generate_data.py` changes)

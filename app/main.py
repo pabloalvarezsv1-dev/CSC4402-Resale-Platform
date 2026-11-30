@@ -39,15 +39,21 @@ app.register_blueprint(buyer_bp)
 
 # The cards on the home page. "endpoint" is the login page of each group.
 ROLES = [
-    {"title": "Seller", "icon": "🏷️", "endpoint": "seller.login",
-     "session_key": "seller_id", "logout": "seller.logout",
-     "text": "Post items, ship your orders and manage your account."},
-    {"title": "Buyer", "icon": "🛒", "endpoint": "buyer.login",
+    {"title": "Buyer", "endpoint": "buyer.login",
      "session_key": "buyer_id", "logout": "buyer.logout",
-     "text": "Browse items, place orders and leave reviews."},
-    {"title": "Admin", "icon": "🛠️", "endpoint": "admin.login",
+     "heading": "Shop",
+     "text": "Browse used items from sellers, order, pay and track the shipment. "
+             "Review what you bought once it arrives."},
+    {"title": "Seller", "endpoint": "seller.login",
+     "session_key": "seller_id", "logout": "seller.logout",
+     "heading": "Sell",
+     "text": "List things you no longer use, set the price, ship paid orders "
+             "and read what buyers say about them."},
+    {"title": "Admin", "endpoint": "admin.login",
      "session_key": "admin_id", "logout": "admin.logout",
-     "text": "Oversee users, payments and platform reports."},
+     "heading": "Admin",
+     "text": "Manage categories, refunds, listings and accounts, and see "
+             "sales by category."},
 ]
 
 
@@ -63,10 +69,10 @@ def home():
     # show who it is so it doesn't look like the site picked an account by itself.
     signed_in = {"admin_id": "Administrator"} if session.get("admin_id") else {}
     if session.get("seller_id") is not None:
-        signed_in["seller_id"] = f"{get_seller_name(session['seller_id'])} · Seller #{session['seller_id']}"
+        signed_in["seller_id"] = f"{get_seller_name(session['seller_id'])} (seller #{session['seller_id']})"
 
     if session.get("buyer_id") is not None:
-        signed_in["buyer_id"] = f"{get_buyer_name(session['buyer_id'])} · Buyer #{session['buyer_id']}"
+        signed_in["buyer_id"] = f"{get_buyer_name(session['buyer_id'])} (buyer #{session['buyer_id']})"
 
     return render_template("home.html", roles=roles, signed_in=signed_in)
 

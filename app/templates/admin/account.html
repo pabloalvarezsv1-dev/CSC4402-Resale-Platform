@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import token, usd, date, order_row, order_head with context %}
+{% block title %}{{ p.first_name }} {{ p.last_name }} · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("user") }} <a href="{{ url_for('admin.accounts', role=role) }}">{{ role|capitalize }}s</a> <span class="sep">/</span> <strong>#{{ p.id }}</strong>{% endblock %}
+
+{% block content %}
+<div class="title">
+  <div>
+    <h1>{{ p.first_name }} <span class="dim">{{ p.last_name }}</span></h1>
+    <p>@{{ p.username }}, {{ role }} #{{ p.id }}, joined {{ date(p.join_date) }}</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Orders</div>
+    <div class="stat-value">{{ p.order_rows|length }}</div>
+    <div class="stat-note">{{ p.order_rows|selectattr("status", "in", ["Pending", "Paid", "Shipped"])|list|length }} still open</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">{{ "Sales" if role == "seller" else "Spent" }}</div>
+    <div class="stat-value">{{ usd(p.paid_total) }}</div>
+    <div class="stat-note">completed payments</div>
+  </div>
+  {% if role == "seller" %}
+  <div class="stat">
+    <div class="stat-label">Listings</div>
+    <div class="stat-value">{{ p.listing_rows|length }}</div>
+    <div class="stat-note">{{ p.listing_rows|selectattr("status", "equalto", "Active")|list|length }} active</div>
+  </div>
+  {% endif %}
+  <div class="stat">
+    <div class="stat-label">Reviews</div>
+    <div class="stat-value">{{ p.reviews|length }}</div>
+    <div class="stat-note">{% if p.reviews %}average {{ "%.1f"|format(p.reviews|map(attribute="rating")|sum / p.reviews|length) }} stars{% else %}none yet{% endif %}</div>
+  </div>
+</div>
+
+<div class="item">
+  <div class="item-main">
+    <section class="panel flush">
+      <div class="panel-head"><h2>{{ "Orders of their items" if role == "seller" else "Orders" }}</h2></div>
+      {% if not p.order_rows %}<p class="empty">No orders.</p>
+      {% else %}
+      <table>{{ order_head(show_buyer=(role == "seller"), show_seller=(role == "buyer")) }}
+        <tbody>{% for o in p.order_rows %}{{ order_row(o, show_buyer=(role == "seller"), show_seller=(role == "buyer")) }}{% endfor %}</tbody></table>
+      {% endif %}
+    </section>
+
+    {% if role == "seller" %}
+    <section class="panel flush">
+      <div class="panel-head"><h2>Listings</h2></div>
+      {% if not p.listing_rows %}<p class="empty">No listings.</p>
+      {% else %}
+      <table>
+        <thead><tr><th>Item</th><th>Status</th><th class="num">Price</th><th class="num">Stock</th><th class="num">Orders</th></tr></thead>
+        <tbody>
+          {% for it in p.listing_rows %}
+          <tr class="row-link" onclick="location.href='{{ url_for('admin.listing', product_id=it.product_ID) }}'">
+            <td><a class="title-link" href="{{ url_for('admin.listing', product_id=it.product_ID) }}">{{ it.title }}</a><span class="sub">#{{ it.product_ID }}, {{ it.category }}</span></td>
+            <td><span class="badge {{ it.status|lower }}">{{ it.status }}</span></td>
+            <td class="num">{{ usd(it.price) }}</td><td class="num">{{ it.quantity }}</td><td class="num">{{ it.orders }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>{{ "Reviews of their items" if role == "seller" else "Reviews they wrote" }}</h2>
+      {% if not p.reviews %}<p class="empty">No reviews.</p>
+      {% else %}{% for r in p.reviews %}
+      <div class="review">
+        <div class="review-head">
+          <a class="title-link" href="{{ url_for('admin.listing', product_id=r.product_ID) }}">{{ r.title }}</a>
+          <span class="muted small">{{ date(r.review_date) }}</span>
+        </div>
+        {% with rating=r.rating %}{% include "buyer/stars.html" %}{% endwith %}
+        <p class="comment">{{ r.comment or "No comment." }}</p>
+      </div>
+      {% endfor %}{% endif %}
+    </section>
+  </div>
+
+  <aside class="buy-box">
+    <section class="panel">
+      <h2>Contact</h2>
+      <div class="kv" style="margin-top:14px">
+        <span>Email</span>   <span>{{ p.email }}</span>
+        <span>Phone</span>   <span>{{ p.phone_number or "Not given" }}</span>
+        <span>Address</span> <span>{{ p.street_no }} {{ p.street_name }}, {{ p.city }}, {{ p.state }} {{ p.zip_code }}</span>
+        <span>Born</span>    <span>{{ date(p.date_of_birth) }}</span>
+        {% if role == "seller" %}
+        <span>SSN</span>     <span>***-**-{{ p.ssn_last4 }}</span>
+        <span>Bank</span>    <span>ending in {{ p.bank_last4 }}</span>
+        {% endif %}
+      </div>
+
+      <h2 style="margin-top:24px">Delete account</h2>
+      {% if p.order_rows %}
+        <p class="empty" style="margin-top:10px">This account has orders, so it has to stay to keep the order history.</p>
+      {% else %}
+        <p class="muted" style="margin-top:10px">No orders yet. Deleting also removes their {{ "listings and the reviews on them" if role == "seller" else "reviews" }}.</p>
+        <form method="post" action="{{ url_for('admin.delete_account', role=role, account_id=p.id) }}"
+              onsubmit="return confirm('Delete {{ role }} #{{ p.id }} for good?');">
+          {{ token() }}
+          <button class="btn danger block">Delete {{ role }} account</button>
+        </form>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

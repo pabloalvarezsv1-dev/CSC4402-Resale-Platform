@@ -1,99 +1,112 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Profile · Resale Platform{% endblock %}
 
-{% block nav %}
-  {% include "buyer/nav.html" %}
-{% endblock %}
+{% block nav %}{% include "buyer/nav.html" %}{% endblock %}
+
+{% block crumb %}{{ icon("user") }} <strong>Profile</strong>{% endblock %}
 
 {% block content %}
-<!-- ===== Account summary (read only) ===== -->
-<section class="card summary">
-  <div class="avatar">{{ p.first_name[0] }}{{ p.last_name[0] }}</div>
-  <div>
-    <h1>{{ p.first_name }} {{ p.last_name }}</h1>
-    <div class="muted">
-      @{{ p.username }} · Buyer #{{ p.buyer_ID }} · Member since {{ p.join_date.strftime("%b %Y") }}
-    </div>
-    <div class="rating-line">
-      <strong>{{ order_count }}</strong> <span class="muted">order{{ "s" if order_count != 1 }}</span>
-      <span class="muted">·</span>
-      <strong>${{ "%.2f"|format(total_spent) }}</strong> <span class="muted">spent</span>
+<div class="form-page">
+  <div class="title">
+    <div>
+      <h1>{{ p.first_name }} <span class="dim">{{ p.last_name }}</span></h1>
+      <p>@{{ p.username }}, buyer #{{ p.buyer_ID }}, member since {{ p.join_date.strftime("%B %Y") }}</p>
     </div>
   </div>
-</section>
 
-<!-- ===== Editable information ===== -->
-<section class="card">
-  <h2>My information</h2>
-  <form action="{{ url_for('buyer.save_profile') }}" method="post">
-
-    <h3>Personal</h3>
-    <div class="grid">
-      <label>First name
-        <input name="first_name" maxlength="50" value="{{ p.first_name }}" required>
-      </label>
-      <label>Last name
-        <input name="last_name" maxlength="50" value="{{ p.last_name }}" required>
-      </label>
-      <label>Date of birth
-        <input value="{{ p.date_of_birth.strftime('%m/%d/%Y') }}" disabled>
-      </label>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Orders</div>
+      <div class="stat-value">{{ order_count }}</div>
+      <div class="stat-note">since {{ p.join_date.strftime("%b %Y") }}</div>
     </div>
-    <p class="hint">Date of birth can't be changed online.</p>
-
-    <h3>Account &amp; contact</h3>
-    <div class="grid">
-      <label>Username
-        <input name="username" maxlength="30" value="{{ p.username }}" required>
-      </label>
-      <label>Email
-        <input name="email" type="email" maxlength="100" value="{{ p.email }}" required>
-      </label>
-      <label>Phone
-        <input name="phone_number" type="tel" maxlength="20" value="{{ p.phone_number or '' }}">
-      </label>
+    <div class="stat">
+      <div class="stat-label">Total spent</div>
+      <div class="stat-value">${{ "{:,.2f}".format(total_spent) }}</div>
+      <div class="stat-note">completed payments</div>
     </div>
+  </div>
 
-    <h3>Shipping address</h3>
-    <div class="grid">
-      <label>Street number
-        <input name="street_no" maxlength="10" value="{{ p.street_no }}" required>
-      </label>
-      <label class="span2">Street name
-        <input name="street_name" maxlength="100" value="{{ p.street_name }}" required>
-      </label>
-      <label>City
-        <input name="city" maxlength="50" value="{{ p.city }}" required>
-      </label>
-      <label>State
-        <input name="state" maxlength="2" value="{{ p.state }}" required>
-      </label>
-      <label>ZIP code
-        <input name="zip_code" maxlength="10" value="{{ p.zip_code }}" required>
-      </label>
-    </div>
+  <section class="panel">
+    <h2>Account details</h2>
+    <form action="{{ url_for('buyer.save_profile') }}" method="post">
 
-    <div class="actions">
-      <button type="submit" class="btn primary">Save my information</button>
-    </div>
-  </form>
-</section>
+      <fieldset>
+        <legend>Personal</legend>
+        <div class="grid">
+          <label>First name
+            <input name="first_name" maxlength="50" value="{{ p.first_name }}" required>
+          </label>
+          <label>Last name
+            <input name="last_name" maxlength="50" value="{{ p.last_name }}" required>
+          </label>
+          <label>Date of birth
+            <input value="{{ p.date_of_birth.strftime('%m/%d/%Y') }}" disabled>
+          </label>
+        </div>
+        <p class="hint">Date of birth can't be changed here.</p>
+      </fieldset>
 
-<!-- ===== Password ===== -->
-<section class="card">
-  <h2>Change password</h2>
-  <form class="grid" action="{{ url_for('buyer.save_password') }}" method="post">
-    <label>Current password
-      <input name="current_password" type="password" required autocomplete="current-password">
-    </label>
-    <label>New password
-      <input name="new_password" type="password" minlength="8" required autocomplete="new-password">
-    </label>
-    <label>Confirm new password
-      <input name="confirm_password" type="password" minlength="8" required autocomplete="new-password">
-    </label>
-    <div class="wide actions">
-      <button type="submit" class="btn primary">Change password</button>
-    </div>
-  </form>
-</section>
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="grid">
+          <label>Username
+            <input name="username" maxlength="30" value="{{ p.username }}" required>
+          </label>
+          <label>Email
+            <input name="email" type="email" maxlength="100" value="{{ p.email }}" required>
+          </label>
+          <label><span>Phone <span class="optional">(optional)</span></span>
+            <input name="phone_number" type="tel" maxlength="20" value="{{ p.phone_number or '' }}">
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Shipping address</legend>
+        <div class="grid">
+          <label>Street number
+            <input name="street_no" maxlength="10" value="{{ p.street_no }}" required>
+          </label>
+          <label class="span2">Street name
+            <input name="street_name" maxlength="100" value="{{ p.street_name }}" required>
+          </label>
+          <label>City
+            <input name="city" maxlength="50" value="{{ p.city }}" required>
+          </label>
+          <label>State
+            <input name="state" maxlength="2" value="{{ p.state }}" required>
+          </label>
+          <label>ZIP code
+            <input name="zip_code" maxlength="10" value="{{ p.zip_code }}" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Save changes</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Password</h2>
+    <form class="grid" action="{{ url_for('buyer.save_password') }}" method="post">
+      <label>Current password
+        <input name="current_password" type="password" required autocomplete="current-password">
+      </label>
+      <label>New password
+        <input name="new_password" type="password" minlength="8" required autocomplete="new-password">
+      </label>
+      <label>Repeat new password
+        <input name="confirm_password" type="password" minlength="8" required autocomplete="new-password">
+      </label>
+      <div class="wide actions">
+        <button type="submit" class="btn">Change password</button>
+        <span class="hint" style="margin:0">At least 8 characters.</span>
+      </div>
+    </form>
+  </section>
+</div>
 {% endblock %}

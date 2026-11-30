@@ -1,19 +1,24 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Seller sign in · Resale Platform{% endblock %}
 
 {% block content %}
-<a class="back center" href="{{ url_for('seller.login') }}">← Back</a>
+<div class="auth">
+  <a class="back" href="{{ url_for('seller.login') }}">{{ icon("back") }} Back</a>
+  <h1>Seller sign in</h1>
+  <p>Test accounts use the password <code>password-</code> followed by the seller ID.</p>
 
-<section class="card login">
-  <h2>Seller sign in</h2>
-  <form action="{{ url_for('seller.do_login') }}" method="post">
-    <label for="login">Seller ID or username</label>
-    <input id="login" name="login" type="text" autocomplete="username" required autofocus>
+  <div class="panel">
+    <form action="{{ url_for('seller.do_login') }}" method="post">
+      <label for="login">Seller ID or username</label>
+      <input id="login" name="login" type="text" autocomplete="username" required autofocus>
 
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
 
-    <button type="submit" class="btn primary">Sign in</button>
-  </form>
-  <p class="hint center-text">New here? <a href="{{ url_for('seller.signup') }}">Create a seller account</a></p>
-</section>
+      <button type="submit" class="btn primary block">Sign in</button>
+    </form>
+  </div>
+  <p class="below">New seller? <a href="{{ url_for('seller.signup') }}">Create an account</a></p>
+</div>
 {% endblock %}

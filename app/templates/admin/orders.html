@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import order_row, order_head with context %}
+{% block title %}Orders · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("inbox") }} <a href="{{ url_for('admin.orders') }}">Orders</a>{% if status %} <span class="sep">/</span> <strong>{{ status }}</strong>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="title">
+  <div>
+    <h1>Orders <span class="dim">{{ orders|length }}</span></h1>
+    <p>Click an order to see the buyer, the seller, every payment and the shipment, and to cancel it if needed.</p>
+  </div>
+</div>
+
+<div class="filters-bar">
+  <nav class="chips" aria-label="Filter by status">
+    <a class="chip {{ 'on' if not status }}" href="{{ url_for('admin.orders', q=search or None) }}">All</a>
+    {% for st in statuses %}
+    <a class="chip {{ 'on' if status == st }}" href="{{ url_for('admin.orders', status=st, q=search or None) }}">{{ st }}</a>
+    {% endfor %}
+  </nav>
+  <form class="search-inline" method="get" role="search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    {{ icon("search") }}
+    <input name="q" type="search" value="{{ search }}" placeholder="Order #, item, buyer or seller" aria-label="Search orders">
+  </form>
+</div>
+
+<section class="panel flush">
+  {% if not orders %}
+    <p class="empty" style="padding-top:22px">No orders match.</p>
+  {% else %}
+  <table>
+    {{ order_head() }}
+    <tbody>{% for o in orders %}{{ order_row(o) }}{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{# Shared pieces for the admin pages. #}
+{% macro token() %}<input type="hidden" name="token" value="{{ session.admin_token }}">{% endmacro %}
+
+{% macro usd(x) %}${{ "{:,.2f}".format(x or 0) }}{% endmacro %}
+
+{% macro date(d) %}{{ d.strftime("%b %d, %Y") if d else "" }}{% endmacro %}
+
+{# One row of the orders table, used on several pages #}
+{% macro order_row(o, show_buyer=True, show_seller=True) %}
+<tr class="row-link" onclick="location.href='{{ url_for('admin.order', order_id=o.order_ID) }}'">
+  <td><a class="title-link" href="{{ url_for('admin.order', order_id=o.order_ID) }}">#{{ o.order_ID }}</a><span class="sub nowrap">{{ date(o.order_date) }}</span></td>
+  <td>{{ o.title }}<span class="sub">{{ o.quantity }} × {{ usd(o.price) }}</span></td>
+  {% if show_buyer %}<td>{{ o.buyer }}</td>{% endif %}
+  {% if show_seller %}<td>{{ o.seller }}</td>{% endif %}
+  <td class="num nowrap">{{ usd(o.amount) if o.amount }}</td>
+  <td><span class="badge pay-{{ (o.payment_status or 'none')|lower }}">{{ o.payment_status or "No payment" }}</span>{% if o.method %}<span class="sub">{{ o.method }}</span>{% endif %}</td>
+  <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+</tr>
+{% endmacro %}
+
+{% macro order_head(show_buyer=True, show_seller=True) %}
+<thead><tr><th>Order</th><th>Item</th>{% if show_buyer %}<th>Buyer</th>{% endif %}{% if show_seller %}<th>Seller</th>{% endif %}<th class="num">Amount</th><th>Payment</th><th>Status</th></tr></thead>
+{% endmacro %}

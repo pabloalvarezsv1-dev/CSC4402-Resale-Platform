@@ -1,68 +1,160 @@
 {% extends "base.html" %}
-{% block title %}Administration · Resale Platform{% endblock %}
-{% block nav %}<a href="{{ url_for('admin.logout') }}">Sign out</a>{% endblock %}
-{% macro token() %}<input type="hidden" name="token" value="{{ session.admin_token }}">{% endmacro %}
-{% macro select_record(rows, key, label) %}
-<select name="id" required aria-label="Select record">
-  <option value="">Choose…</option>
-  {% for row in rows %}<option value="{{ row[key] }}">#{{ row[key] }} · {{ row[label] }}{% if key == 'pay_ID' %} · order #{{ row.order_ID }}{% elif key == 'product_ID' %} · {{ row.seller }} · {{ row.category }} · {{ row.status }}{% endif %}</option>{% endfor %}
-</select>
-{% endmacro %}
+{% from "icons.html" import icon %}
+{% from "admin/macros.html" import usd, date, order_row, order_head with context %}
+{% block title %}Dashboard · Admin · Resale Platform{% endblock %}
+{% block nav %}{% include "admin/nav.html" %}{% endblock %}
+{% block crumb %}{{ icon("grid") }} <strong>Dashboard</strong>{% endblock %}
+
 {% block content %}
-<h1>Administration</h1>
-<div class="admin-grid">
-<section class="card wide">
-  <h2>Order lookup</h2>
-  <form method="get">
-    <label>Order ID <input name="order_id" type="number" min="1" max="2147483647" required value="{{ request.args.get('order_id', '') }}"></label>
-    <button class="btn primary">Find order</button>
-  </form>
-  {% if order %}
-  <h3>Order #{{ order.order_ID }} · {{ order.status }}</h3>
-  <p>{{ order.quantity }} × {{ order.title }} ({{ order.category }})</p>
-  <p>Buyer: {{ order.buyer }} · Seller: {{ order.seller }}</p>
-  <h4>Payment history</h4>
-  <ul>{% for p in order.payments %}<li>#{{ p.pay_ID }} · ${{ p.amount }} · {{ p.status }}</li>{% else %}<li>No payments recorded.</li>{% endfor %}</ul>
-  <h4>Shipments</h4>
-  <ul>{% for s in order.shipments %}<li>{{ s.carrier }} · {{ s.tracking_number }} · {{ s.delivery_date or 'Awaiting delivery' }}</li>{% else %}<li>No shipments recorded.</li>{% endfor %}</ul>
-  {% endif %}
+{% set total_orders = by_status.values()|sum %}
+{% set open_orders = by_status.get("Pending", 0) + by_status.get("Paid", 0) %}
+<div class="title">
+  <div>
+    <h1>Dashboard <span class="dim">{{ now.strftime("%B %Y") }}</span></h1>
+    <p>How the marketplace is doing and what needs attention.</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Revenue, last 30 days</div>
+    <div class="stat-value">{{ usd(money.last_30) }}</div>
+    <div class="stat-note">
+      {% if money.prev_30 %}
+        {% set change = (money.last_30 - money.prev_30) / money.prev_30 * 100 %}
+        <span class="{{ 'up' if change >= 0 else 'down' }}">{{ "%+.0f"|format(change) }}%</span> vs the 30 days before
+      {% else %}no sales the 30 days before{% endif %}
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Revenue, all time</div>
+    <div class="stat-value">{{ usd(money.revenue) }}</div>
+    <div class="stat-note">{{ money.payments }} payments, {{ usd(refunded.total) }} refunded</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Open orders</div>
+    <div class="stat-value">{{ open_orders }}</div>
+    <div class="stat-note"><span class="warn">{{ by_status.get("Paid", 0) }} to ship</span>, {{ by_status.get("Pending", 0) }} unpaid</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">People</div>
+    <div class="stat-value">{{ people.buyers + people.sellers }}</div>
+    <div class="stat-note">{{ people.buyers }} buyers, {{ people.sellers }} sellers</div>
+  </div>
+</div>
+
+<div class="cols">
+  <section class="panel">
+    <div class="panel-head"><h2>Needs attention</h2></div>
+    <ul class="todo">
+      <li>
+        <i class="dot c0"></i>
+        <div><strong>{{ late_count }} paid order{{ "s" if late_count != 1 }} not shipped after 3+ days</strong>
+          <span>The seller hasn't shipped. Contact them or cancel and refund.</span></div>
+        <a class="btn small" href="{{ url_for('admin.orders', status='Paid') }}">Review</a>
+      </li>
+      <li>
+        <i class="dot c3"></i>
+        <div><strong>{{ by_status.get("Pending", 0) }} order{{ "s" if by_status.get("Pending", 0) != 1 }} waiting for payment</strong>
+          <span>The buyer hasn't paid yet. Old ones can be cancelled to free the stock.</span></div>
+        <a class="btn small" href="{{ url_for('admin.orders', status='Pending') }}">Review</a>
+      </li>
+      <li>
+        <i class="dot c4"></i>
+        <div><strong>{{ stuck }} shipment{{ "s" if stuck != 1 }} not delivered after 14+ days</strong>
+          <span>Shipped but never marked delivered.</span></div>
+        <a class="btn small" href="{{ url_for('admin.orders', status='Shipped') }}">Review</a>
+      </li>
+      <li>
+        <i class="dot c2"></i>
+        <div><strong>{{ listing_status.get("Removed", 0) }} removed listing{{ "s" if listing_status.get("Removed", 0) != 1 }}</strong>
+          <span>Hidden from the shop. You can put any of them back.</span></div>
+        <a class="btn small" href="{{ url_for('admin.listings', status='Removed') }}">Review</a>
+      </li>
+      {% if empty_categories %}
+      <li>
+        <i class="dot c5"></i>
+        <div><strong>{{ empty_categories|length }} categor{{ "ies" if empty_categories|length != 1 else "y" }} with nothing for sale</strong>
+          <span>{{ empty_categories|map(attribute="name")|join(", ") }}</span></div>
+        <a class="btn small" href="{{ url_for('admin.categories') }}">Review</a>
+      </li>
+      {% endif %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Orders by status</h2><span class="mono muted">{{ total_orders }} total</span></div>
+    {% set colors = {"Pending": "var(--yellow)", "Paid": "var(--blue)", "Shipped": "var(--violet)", "Delivered": "var(--green)", "Cancelled": "var(--text-3)"} %}
+    <div class="stack-bar">
+      {% for st in ["Delivered", "Shipped", "Paid", "Pending", "Cancelled"] %}
+        {% set n = by_status.get(st, 0) %}
+        {% if n %}<span style="width: {{ (n / total_orders * 100)|round(2) }}%; background: {{ colors[st] }}" title="{{ st }}: {{ n }}"></span>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="legend">
+      {% for st in ["Delivered", "Shipped", "Paid", "Pending", "Cancelled"] %}
+      <a href="{{ url_for('admin.orders', status=st) }}"><i style="background: {{ colors[st] }}"></i>{{ st }}<b>{{ by_status.get(st, 0) }}</b></a>
+      {% endfor %}
+    </div>
+
+    <div class="panel-head" style="margin-top:26px"><h2>Listings</h2><span class="mono muted">{{ listing_status.values()|sum }} total</span></div>
+    <div class="legend">
+      <a href="{{ url_for('admin.listings', status='Active') }}"><i style="background: var(--green)"></i>Active<b>{{ listing_status.get("Active", 0) }}</b></a>
+      <a href="{{ url_for('admin.listings', status='Sold') }}"><i style="background: var(--blue)"></i>Sold<b>{{ listing_status.get("Sold", 0) }}</b></a>
+      <a href="{{ url_for('admin.listings', status='Removed') }}"><i style="background: var(--pink)"></i>Removed<b>{{ listing_status.get("Removed", 0) }}</b></a>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Sales by category</h2><a class="small muted" href="{{ url_for('admin.categories') }}">All categories</a></div>
+  {% set top = (sales|map(attribute="revenue")|max) if sales else 1 %}
+  {% set bar_colors = ["var(--yellow)", "var(--green)", "var(--blue)", "var(--pink)", "var(--violet)", "#7fd1c7"] %}
+  <div class="bars">
+    {% for row in sales %}
+    <div class="bar-row">
+      <span><i class="dot c{{ loop.index0 % 6 }}"></i>{{ row.name }}</span>
+      <span class="bar-track"><span class="bar-fill" style="width: {{ (row.revenue / top * 100)|round(1) }}%; --c: {{ bar_colors[loop.index0 % 6] }}"></span></span>
+      <span class="num">{{ usd(row.revenue) }}</span>
+    </div>
+    {% else %}
+    <p class="empty">No sales yet.</p>
+    {% endfor %}
+  </div>
 </section>
-<section class="card">
-  <h2>Categories</h2>
-  <form method="post">{{ token() }}
-    <label>New category <input name="name" maxlength="50" required></label>
-    <button class="btn primary" name="action" value="add">Add</button>
-  </form>
-  <form method="post">{{ token() }}
-    {{ select_record(categories, 'category_ID', 'name') }}
-    <label>New name <input name="name" maxlength="50"></label>
-    <button class="btn primary" name="action" value="rename">Rename</button>
-    <button class="btn danger" name="action" value="delete">Delete category</button>
-  </form>
-</section>
-<section class="card"><h2>Payments</h2>
-  <form method="post">{{ token() }}{{ select_record(payments, 'pay_ID', 'amount') }}
-    <button class="btn primary" name="action" value="refund">Refund and cancel order</button>
-  </form>
-</section>
-<section class="card"><h2>Listings</h2>
-  <form method="post">{{ token() }}{{ select_record(listings, 'product_ID', 'title') }}
-    <button class="btn danger" name="action" value="remove">Remove listing</button>
-  </form>
-</section>
-<section class="card"><h2>Accounts</h2>
-  <p>Only accounts without orders can be deleted. Deletion also removes their listings or reviews.</p>
-  {% for role, rows in [('buyer', buyers), ('seller', sellers)] %}
-  <form method="post">{{ token() }}{{ select_record(rows, role ~ '_ID', 'username') }}
-    <button class="btn danger" name="action" value="{{ role }}">Delete {{ role }}</button>
-  </form>
-  {% endfor %}
-</section>
-{% for heading, rows, key, label in [('Sales per category', sales, 'name', 'Category'), ('Top sellers', leaders, 'username', 'Seller')] %}
-<section class="card"><h2>{{ heading }}</h2>
-<table><thead><tr><th>{{ label }}</th><th>Revenue</th></tr></thead>
-<tbody>{% for row in rows %}<tr><td>{{ row[key] }}</td><td>${{ row.revenue }}</td></tr>{% else %}<tr><td colspan="2">No sales yet.</td></tr>{% endfor %}</tbody></table>
-</section>
-{% endfor %}
+
+<div class="cols">
+  <section class="panel flush">
+    <div class="panel-head"><h2>Latest orders</h2><a class="small muted" href="{{ url_for('admin.orders') }}">All orders</a></div>
+    <table>
+      <thead><tr><th>Order</th><th>Item</th><th class="num">Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in recent %}
+        <tr class="row-link" onclick="location.href='{{ url_for('admin.order', order_id=o.order_ID) }}'">
+          <td><a class="title-link" href="{{ url_for('admin.order', order_id=o.order_ID) }}">#{{ o.order_ID }}</a><span class="sub nowrap">{{ date(o.order_date) }}</span></td>
+          <td>{{ o.title }}<span class="sub">{{ o.buyer }}</span></td>
+          <td class="num nowrap">{{ usd(o.amount) if o.amount }}</td>
+          <td><span class="badge {{ o.status|lower }}">{{ o.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel flush">
+    <div class="panel-head"><h2>Top sellers</h2><a class="small muted" href="{{ url_for('admin.accounts', role='seller') }}">All sellers</a></div>
+    <table>
+      <thead><tr><th>Seller</th><th class="num">Orders</th><th class="num">Revenue</th></tr></thead>
+      <tbody>
+        {% for row in leaders %}
+        <tr class="row-link" onclick="location.href='{{ url_for('admin.account', role='seller', account_id=row.seller_ID) }}'">
+          <td><a class="title-link" href="{{ url_for('admin.account', role='seller', account_id=row.seller_ID) }}">{{ row.name }}</a><span class="sub">@{{ row.username }}</span></td>
+          <td class="num">{{ row.orders }}</td>
+          <td class="num">{{ usd(row.revenue) }}</td>
+        </tr>
+        {% else %}<tr><td colspan="3" class="muted">No sales yet.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
 </div>
 {% endblock %}

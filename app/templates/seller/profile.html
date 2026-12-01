@@ -79,7 +79,12 @@
             <input name="city" maxlength="50" value="{{ p.city }}" required>
           </label>
           <label>State
-            <input name="state" maxlength="2" value="{{ p.state }}" required>
+            <select name="state" required>
+              <option value="">Choose a state</option>
+              {% for code, state_name in us_states.items() %}
+                <option value="{{ code }}" {{ "selected" if code == p.state }}>{{ code }} - {{ state_name }}</option>
+              {% endfor %}
+            </select>
           </label>
           <label>ZIP code
             <input name="zip_code" maxlength="10" value="{{ p.zip_code }}" required>

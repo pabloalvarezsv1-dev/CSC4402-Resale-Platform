@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ seller.first_name }} {{ seller.last_name[0] }}. · Resale Platform{% endblock %}
+
+{% block nav %}{% include "buyer/nav.html" %}{% endblock %}
+
+{% block crumb %}{{ icon("grid") }} <a href="{{ url_for('buyer.browse') }}">Shop</a> <span class="sep">/</span> <strong>{{ seller.first_name }} {{ seller.last_name[0] }}.</strong>{% endblock %}
+
+{% block content %}
+{# Public information only: no email, phone, street address, SSN or bank account #}
+<div class="title">
+  <div>
+    <h1>{{ seller.first_name }} <span class="dim">{{ seller.last_name[0] }}.</span></h1>
+    <p>{{ seller.city }}, {{ seller.state }}, selling since {{ seller.join_date.strftime("%B %Y") }}</p>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-label">Seller rating</div>
+    <div class="stat-value">{% if average %}{{ "%.1f"|format(average) }} <span class="stars"><span class="full">★</span></span>{% else %}New{% endif %}</div>
+    <div class="stat-note">{% if count %}{{ count }} review{{ "s" if count != 1 }}{% else %}No reviews yet{% endif %}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">For sale now</div>
+    <div class="stat-value">{{ items|length }}</div>
+    <div class="stat-note">item{{ "s" if items|length != 1 }} you can buy</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Sold</div>
+    <div class="stat-value">{{ seller.items_sold }}</div>
+    <div class="stat-note">item{{ "s" if seller.items_sold != 1 }} so far</div>
+  </div>
+</div>
+
+<!-- ===== What they sell now (same cards as the Shop page) ===== -->
+<h2 style="margin:6px 0 14px">For sale now</h2>
+{% if not items %}
+  <div class="panel"><p class="empty">This seller has nothing for sale right now.</p></div>
+{% else %}
+{% set color = {} %}{% for cid, cname in categories %}{% set _ = color.update({cname: loop.index0 % 6}) %}{% endfor %}
+<div class="products shop">
+  {% for it in items %}
+  {% set suffix = " (" ~ it.condition ~ ")" %}
+  {% set name = it.title[:-(suffix|length)] if it.title.endswith(suffix) else it.title %}
+  <a class="product" href="{{ url_for('buyer.item_page', product_id=it.product_ID) }}">
+    <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i>{{ it.category }}</span>
+    <span class="product-title" title="{{ it.title }}">{{ name }}</span>
+    <span class="product-price-row">
+      <span class="product-price">${{ "{:,.2f}".format(it.price) }}</span>
+      <span class="condition">{{ it.condition }}</span>
+    </span>
+    <span class="product-meta">
+      <span>{% if it.review_count %}<span class="rating"><b>★</b> {{ "%.1f"|format(it.avg_rating) }}</span>{% else %}No reviews{% endif %}</span>
+      <span>{{ it.quantity }} left</span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ===== What buyers say about them ===== -->
+<section class="panel" style="margin-top:22px">
+  <h2>Recent reviews</h2>
+  {% if not reviews %}
+    <p class="empty">Nobody has reviewed this seller's items yet.</p>
+  {% else %}
+    {% for r in reviews %}
+    <div class="review">
+      <div class="review-head">
+        {% with rating=r.rating %}{% include "buyer/stars.html" %}{% endwith %}
+        <span class="muted small">{{ r.review_date.strftime("%b %d, %Y") }}</span>
+      </div>
+      <p class="comment">{{ r.comment or "No comment." }}</p>
+      <div class="by">{{ r.buyer_first }} {{ r.buyer_last[0] }}. on
+        <a class="title-link" href="{{ url_for('buyer.item_page', product_id=r.product_ID) }}">{{ r.title }}</a></div>
+    </div>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -16,7 +16,7 @@
 
       <dl class="specs">
         <dt>Condition</dt> <dd>{{ item.condition }}</dd>
-        <dt>Seller</dt>    <dd>{{ item.seller_first }} {{ item.seller_last[0] }}., {{ item.seller_city }}, {{ item.seller_state }}</dd>
+        <dt>Seller</dt>    <dd><a href="{{ url_for('buyer.seller_page', seller_id=item.seller_ID) }}">{{ item.seller_first }} {{ item.seller_last[0] }}.</a>, {{ item.seller_city }}, {{ item.seller_state }}</dd>
         <dt>Rating</dt>
         <dd>
           {% if average %}<span class="rating"><b>★</b> {{ "%.1f"|format(average) }} from {{ reviews|length }} review{{ "s" if reviews|length != 1 }}</span>

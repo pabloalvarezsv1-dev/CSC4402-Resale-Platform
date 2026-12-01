@@ -113,8 +113,10 @@ def get_categories():
 # Browse / search
 
 
-def search_listings(keyword=None, category_id=None, sort="newest"):
+def search_listings(keyword=None, category_id=None, sort="newest", min_price=None, max_price=None):
     """Return the items a buyer can buy (Active, quantity > 0) as dictionaries.
+
+    min_price / max_price : only items in that price range (both optional)
 
     keyword     : matched against the title and the description (optional)
     category_id : only that category (optional)
@@ -142,6 +144,13 @@ def search_listings(keyword=None, category_id=None, sort="newest"):
     if category_id:
         sql += "AND l.category_ID = %s "
         params.append(category_id)
+
+    if min_price is not None:
+        sql += "AND l.price >= %s "
+        params.append(min_price)
+    if max_price is not None:
+        sql += "AND l.price <= %s "
+        params.append(max_price)
 
     sql += "GROUP BY l.product_ID "
 
@@ -193,6 +202,73 @@ def get_item_reviews(product_id):
         "WHERE r.product_ID = %s "
         "ORDER BY r.review_date DESC, r.review_ID DESC",
         (product_id,),
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+
+# A seller's public page (what any buyer may see about a seller)
+
+
+def get_seller_public(seller_id):
+    """Public information about a seller, or None if the ID doesn't exist.
+
+    Only safe columns: no SSN, bank account, email, phone or street address.
+    items_sold = units in orders that weren't cancelled.
+    """
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT s.seller_ID, s.first_name, s.last_name, s.city, s.state, s.join_date, "
+        "       (SELECT COALESCE(SUM(o.quantity), 0) FROM orders o "
+        "          JOIN listing l ON l.product_ID = o.product_ID "
+        "         WHERE l.seller_ID = s.seller_ID AND o.status <> 'Cancelled') AS items_sold "
+        "FROM seller s WHERE s.seller_ID = %s",
+        (seller_id,),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return row
+
+
+def get_seller_items(seller_id):
+    """The seller's items that can be bought now (Active, quantity > 0),
+    newest first, with each item's own rating."""
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT l.product_ID, l.title, l.price, l.`condition`, l.quantity, "
+        "       l.date_posted, c.name AS category, "
+        "       AVG(r.rating) AS avg_rating, COUNT(r.review_ID) AS review_count "
+        "FROM listing l "
+        "JOIN category c ON c.category_ID = l.category_ID "
+        "LEFT JOIN review r ON r.product_ID = l.product_ID "
+        "WHERE l.seller_ID = %s AND l.status = 'Active' AND l.quantity > 0 "
+        "GROUP BY l.product_ID "
+        "ORDER BY l.date_posted DESC, l.product_ID DESC",
+        (seller_id,),
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+
+def get_seller_reviews(seller_id, limit=10):
+    """The newest reviews of ANY of the seller's items (sold ones too)."""
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT r.rating, r.review_date, r.comment, "
+        "       l.product_ID, l.title, "
+        "       b.first_name AS buyer_first, b.last_name AS buyer_last "
+        "FROM review r "
+        "JOIN listing l ON l.product_ID = r.product_ID "
+        "JOIN buyer b   ON b.buyer_ID = r.buyer_ID "
+        "WHERE l.seller_ID = %s "
+        "ORDER BY r.review_date DESC, r.review_ID DESC "
+        "LIMIT %s",
+        (seller_id, limit),
     )
     rows = cursor.fetchall()
     conn.close()

@@ -9,8 +9,8 @@
 {% block content %}
 <div class="title">
   <div>
-    <h1>{% if keyword %}"{{ keyword }}" <span class="dim">{{ items|length }} found</span>
-        {% else %}Shop <span class="dim">{{ items|length }} items</span>{% endif %}</h1>
+    <h1>{% if keyword %}"{{ keyword }}" <span class="dim">{{ total }} found</span>
+      {% else %}Shop <span class="dim">{{ total }} items</span>{% endif %}</h1>
     <p>Used items from sellers on the platform. Click one to see details and buy it.</p>
   </div>
 </div>
@@ -20,40 +20,105 @@
     <input name="q" type="search" value="{{ keyword }}" placeholder="Drill, sneakers, monitor">
   </label>
   <label>Category
-    <select name="category">
+    <select name="category" onchange="this.form.submit()">
       <option value="">All categories</option>
       {% for cid, cname in categories %}
         <option value="{{ cid }}" {{ "selected" if cid == category_id }}>{{ cname }}</option>
       {% endfor %}
     </select>
   </label>
-  <label>Sort by
-    <select name="sort">
-      {% for key, text in sorts.items() %}
-        <option value="{{ key }}" {{ "selected" if key == sort }}>{{ text }}</option>
-      {% endfor %}
-    </select>
-  </label>
+
+  <!-- Price: dropdown, opens a small panel with Min / Max -->
+  <div class="field">
+    <span class="field-label">Price</span>
+    <details class="dropdown" id="price-dropdown">
+      <summary>
+        {% if min_price is not none and max_price is not none %}${{ "%.2f"|format(min_price) }} – ${{ "%.2f"|format(max_price) }}
+        {% elif min_price is not none %}From ${{ "%.2f"|format(min_price) }}
+        {% elif max_price is not none %}Up to ${{ "%.2f"|format(max_price) }}
+        {% else %}Any price{% endif %}
+      </summary>
+      <div class="dropdown-panel">
+        <label>Min price ($)
+          <input name="min_price" type="number" step="0.01" min="0" placeholder="No minimum"
+                 value="{{ '%.2f'|format(min_price) if min_price is not none }}">
+        </label>
+        <label>Max price ($)
+          <input name="max_price" type="number" step="0.01" min="0" placeholder="No maximum"
+                 value="{{ '%.2f'|format(max_price) if max_price is not none }}">
+        </label>
+        <button type="submit" class="btn primary">Apply</button>
+      </div>
+    </details>
+  </div>
   <button type="submit" class="btn primary">Apply</button>
-  {% if keyword or category_id %}<a class="btn" href="{{ url_for('buyer.browse') }}">Clear</a>{% endif %}
+  {% if keyword or category_id or min_price is not none or max_price is not none %}<a class="btn" href="{{ url_for('buyer.browse') }}">Clear</a>{% endif %}
 </form>
 
+<script>
+  // Close the Price dropdown when the user clicks somewhere else on the page
+  document.addEventListener("click", function (event) {
+    var box = document.getElementById("price-dropdown");
+    if (box && box.open && !box.contains(event.target)) box.open = false;
+  });
+</script>
+
 {% if not items %}
-  <div class="panel"><p class="empty">No items match your search. Try a shorter keyword or pick All categories.</p></div>
+  <div class="panel"><p class="empty">No items match your search. Try a shorter keyword, All categories or another price range.</p></div>
 {% else %}
 {% set color = {} %}{% for cid, cname in categories %}{% set _ = color.update({cname: loop.index0 % 6}) %}{% endfor %}
-<div class="products">
+<div class="products shop">
   {% for it in items %}
+  {# Titles end with the condition, e.g. "Kayak Paddle (Poor)": show the name alone and the condition as a tag #}
+  {% set suffix = " (" ~ it.condition ~ ")" %}
+  {% set name = it.title[:-(suffix|length)] if it.title.endswith(suffix) else it.title %}
   <a class="product" href="{{ url_for('buyer.item_page', product_id=it.product_ID) }}">
     <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i>{{ it.category }}</span>
-    <span class="product-price">${{ "{:,.2f}".format(it.price) }}</span>
-    <span class="product-title">{{ it.title }}</span>
+    <span class="product-title" title="{{ it.title }}">{{ name }}</span>
+    <span class="product-price-row">
+      <span class="product-price">${{ "{:,.2f}".format(it.price) }}</span>
+      <span class="condition">{{ it.condition }}</span>
+    </span>
     <span class="product-meta">
       <span>{{ it.seller_first }} {{ it.seller_last[0] }}.{% if it.review_count %} <span class="rating"><b>★</b> {{ "%.1f"|format(it.avg_rating) }}</span>{% endif %}</span>
       <span>{{ it.quantity }} left</span>
     </span>
   </a>
-  {% endfor %}
+    {% endfor %}
+</div>
+
+<!-- ===== Pagination ===== -->
+{# Every page link keeps the current search, category and price range #}
+{% set link_args = {"q": keyword or None, "category": category_id,
+                    "min_price": min_price, "max_price": max_price} %}
+<div class="pager">
+  <span class="pager-info">Showing {{ first }}–{{ last }} of {{ total }}</span>
+
+  {% if total_pages > 1 %}
+  <nav class="pages">
+    {% if current_page > 1 %}
+      <a href="{{ url_for('buyer.browse', page=current_page - 1, **link_args) }}">« Prev</a>
+    {% else %}
+      <span class="off">« Prev</span>
+    {% endif %}
+
+    {% for n in page_numbers %}
+      {% if n is none %}
+        <span class="gap">…</span>
+      {% elif n == current_page %}
+        <span class="on">{{ n }}</span>
+      {% else %}
+        <a href="{{ url_for('buyer.browse', page=n, **link_args) }}">{{ n }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if current_page < total_pages %}
+      <a href="{{ url_for('buyer.browse', page=current_page + 1, **link_args) }}">Next »</a>
+    {% else %}
+      <span class="off">Next »</span>
+    {% endif %}
+  </nav>
+  {% endif %}
 </div>
 {% endif %}
 {% endblock %}

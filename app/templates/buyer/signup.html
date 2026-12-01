@@ -65,7 +65,12 @@
             <input name="city" maxlength="50" value="{{ v.city or '' }}" required>
           </label>
           <label>State
-            <input name="state" maxlength="2" value="{{ v.state or '' }}" placeholder="LA" required>
+            <select name="state" required>
+              <option value="">Choose a state</option>
+              {% for code, state_name in us_states.items() %}
+                <option value="{{ code }}" {{ "selected" if code == v.state }}>{{ code }} - {{ state_name }}</option>
+              {% endfor %}
+            </select>
           </label>
           <label>ZIP code
             <input name="zip_code" maxlength="10" value="{{ v.zip_code or '' }}" autocomplete="postal-code" required>

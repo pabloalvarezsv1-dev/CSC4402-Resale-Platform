@@ -88,6 +88,22 @@ def read_listing_form(form):
     return values, None
 
 
+# The 50 states + DC, for the "State" dropdown (value saved in the database = the 2 letters)
+US_STATES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+    "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia",
+    "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois",
+    "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+    "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York",
+    "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon",
+    "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
+    "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia",
+    "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
+
+
 def read_account_fields(form):
     """Read and check the account fields shared by "Create account" and "Profile".
 
@@ -118,8 +134,8 @@ def read_account_fields(form):
         return v, "Street number, street name and city are required."
     if len(v["street_no"]) > 10 or len(v["street_name"]) > 100 or len(v["city"]) > 50:
         return v, "Part of the address is too long."
-    if not re.fullmatch(r"[A-Z]{2}", v["state"]):
-        return v, "State must be 2 letters, for example LA."
+    if v["state"] not in US_STATES:
+        return v, "Choose your state from the list."
     if not v["zip_code"] or len(v["zip_code"]) > 10:
         return v, "Enter a valid ZIP code."
     return v, None
@@ -541,3 +557,9 @@ def sidebar_counts():
         "to_ship": sum(1 for o in orders if o["status"] == "Paid"),
         "status": by_status,                         # {"Active": 12, "Sold": 3, ...}
     }}
+
+
+@seller_bp.app_context_processor
+def state_list():
+    """Every page (seller and buyer forms) can use `us_states` for the State dropdown."""
+    return {"us_states": US_STATES}

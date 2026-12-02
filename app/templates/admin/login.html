@@ -6,13 +6,18 @@
 <div class="auth">
   <a class="back" href="{{ url_for('home') }}">{{ icon("back") }} Back</a>
   <h1>Admin sign in</h1>
-  <p>The password is <code>ADMIN_PASSWORD</code> in your <code>app/config.py</code>.</p>
+  <p>Pick your admin account and enter the shared password (<code>ADMIN_PASSWORD</code> in <code>app/config.py</code>). Every change you make is saved in the activity log under your name.</p>
 
   <div class="panel">
     <form class="admin-login-form" method="post">
       <input type="hidden" name="token" value="{{ session.admin_token }}">
+      <label for="admin_id">Who are you?</label>
+      <select id="admin_id" name="admin_id" required>
+        <option value="">Choose your admin account</option>
+        {% for a in admins %}<option value="{{ a.admin_ID }}">{{ a.name }} ({{ a.role }})</option>{% endfor %}
+      </select>
       <label for="password">Admin password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
       <button class="btn primary block">Sign in</button>
     </form>
   </div>

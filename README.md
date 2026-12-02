@@ -183,7 +183,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 - **Code layers:** SQL lives only in the `*_db.py` files (`seller_db.py`, …): functions receive values and `return` results, with no `input()`/`print()`. The `*_gui.py` files only read forms, call those functions and choose which page/message to show. HTML goes in `app/templates/<role>/`, styles in `app/static/style.css`.
 - **Passwords:** stored only as a SHA-256 hash (`password_hash`). Test password of every user: `password-<their ID>` (see [Test accounts](#test-accounts)).
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
-- **Design is frozen:** the 8 tables in [docs/relational_schemas.md](docs/relational_schemas.md). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together.
+- **Design is frozen:** the 10 tables in [docs/relational_schemas.md](docs/relational_schemas.md). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together.
 
 ---
 
@@ -289,8 +289,8 @@ mysql -u root -p < database/schema.sql
 mysql -u root -p resale_platform < database/data.sql
 ```
 
-- `schema.sql` deletes any old `resale_platform` database and creates the 8 tables with all their constraints.
-- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews.
+- `schema.sql` deletes any old `resale_platform` database and creates the 10 tables with all their constraints.
+- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews, 3 admins and 17 admin actions.
 
 > **Windows PowerShell** does not support `<`. Use **Command Prompt (cmd)**, or in PowerShell write: `Get-Content database/schema.sql | mysql -u root -p`
 
@@ -336,7 +336,7 @@ The app protects the data with the same rules as the database: you can only see 
 
 **Buyer:** on the home page choose **Shop → Continue as buyer**, then **Sign in** (buyer ID or username, e.g. **38** / **password-38**) or **Create a buyer account** (name, date of birth (18+), username, email, password and shipping address). The side menu has the shop with search and categories, orders (pay, cancel, track), reviews and the profile.
 
-**Admin:** choose **Admin → Continue as admin** and sign in with the password **admin-4402** (it comes from `ADMIN_PASSWORD` in `app/config.example.py`; if you made your `config.py` before this line existed, add `ADMIN_PASSWORD = "admin-4402"` to it and restart the app). The side menu has one page per job:
+**Admin:** choose **Admin → Continue as admin**, pick **who you are** (one of the 3 rows of the `admin` table: Laura Bennett, Marcus Hill or Sofia Ramirez) and enter the shared password **admin-4402** (it comes from `ADMIN_PASSWORD` in `app/config.example.py`; if you made your `config.py` before this line existed, add `ADMIN_PASSWORD = "admin-4402"` to it and restart the app). Every change an admin makes (cancel an order, remove or restore a listing, add/rename/delete a category, delete an account) is saved in the `admin_action` table under that admin, in the same transaction as the change. The side menu has one page per job:
 
 | Admin page | What it shows and does |
 |---|---|
@@ -345,6 +345,7 @@ The app protects the data with the same rules as the database: you can only see 
 | **Listings** | Every listing as buyers see it, filtered by status or category. Each listing page shows its orders and reviews, with **Remove from the shop** or **Put back in the shop** |
 | **Categories** | Listings, active listings and revenue per category; add, rename, and delete categories nobody uses |
 | **Accounts** | Buyers and sellers with their orders and money; each account page shows their orders, listings and reviews, and lets you delete accounts without orders |
+| **Activity** | The `admin_action` log: every change, which admin made it and when, filtered by admin or by orders / listings / categories. Each order and listing page also shows its own admin history |
 
 ### Test accounts
 
@@ -354,7 +355,7 @@ Every user's password is `password-` followed by their ID. Buyers and sellers ca
 |---|---|---|---|
 | Seller | 1 – 30 | seller 8 → `password-8` | **11** (has Paid, Shipped, Pending and Delivered orders, and reviews) |
 | Buyer | 1 – 50 | buyer 12 → `password-12` | **38** (has delivered orders and reviews) |
-| Admin | — | `admin-4402` | one shared admin login (from `ADMIN_PASSWORD` in `app/config.py`) |
+| Admin | 1 – 3 | `admin-4402` (shared) | pick **Marcus Hill** (Moderator) or anyone from the list; the password is `ADMIN_PASSWORD` in `app/config.py` |
 
 ### Optional: command-line version (no browser)
 

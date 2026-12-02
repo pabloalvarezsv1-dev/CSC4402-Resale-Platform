@@ -16,35 +16,55 @@ def transaction():
             raise
 
 
-def change_category(action, category_id, name):
+def log_action(cursor, admin_id, action, order_id=None, product_id=None, category_id=None):
+    """Save one line in admin_action, inside the same transaction as the change
+    it describes (so either both are saved or neither is)."""
+    cursor.execute(
+        "INSERT INTO admin_action (action, admin_ID, order_ID, product_ID, category_ID) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (action, admin_id, order_id, product_id, category_id))
+
+
+def change_category(admin_id, action, category_id, name):
     with transaction() as cursor:
         if action in ("add", "rename") and not 1 <= len(name) <= 50:
             raise ValueError("Enter a category name between 1 and 50 characters.")
         if action == "add":
             cursor.execute("INSERT INTO category (name) VALUES (%s)", (name,))
-        elif action == "rename":
+            log_action(cursor, admin_id, f'Added category "{name}"', category_id=cursor.lastrowid)
+            return
+        cursor.execute("SELECT name FROM category WHERE category_ID=%s FOR UPDATE", (category_id,))
+        old = cursor.fetchone()
+        if old is None:
+            raise ValueError("Category not found.")
+        if action == "rename":
             cursor.execute("UPDATE category SET name=%s WHERE category_ID=%s", (name, category_id))
+            log_action(cursor, admin_id, f'Renamed category "{old["name"]}" to "{name}"',
+                       category_id=category_id)
         elif action == "delete":
+            # log first: after the DELETE, ON DELETE SET NULL empties category_ID but the text stays
+            log_action(cursor, admin_id, f'Deleted category "{old["name"]}"', category_id=category_id)
             cursor.execute("DELETE FROM category WHERE category_ID=%s", (category_id,))
         else:
             raise ValueError("Choose a category action.")
-        if not cursor.rowcount:
-            raise ValueError("Category not found.")
 
 
-def remove_listing(product_id):
+def remove_listing(admin_id, product_id):
     with transaction() as cursor:
         cursor.execute("UPDATE listing SET status='Removed' WHERE product_ID=%s AND status <> 'Removed'", (product_id,))
         if not cursor.rowcount:
             raise ValueError("Listing is missing or already removed.")
+        log_action(cursor, admin_id, f"Removed listing #{product_id} from the shop", product_id=product_id)
 
 
-def delete_account(role, account_id):
+def delete_account(admin_id, role, account_id):
     if role not in ("buyer", "seller"):
         raise ValueError("Choose a buyer or seller.")
     with transaction() as cursor:
-        cursor.execute(f"SELECT {role}_ID FROM {role} WHERE {role}_ID=%s FOR UPDATE", (account_id,))
-        if not cursor.fetchone():
+        cursor.execute(f"SELECT {role}_ID, first_name, last_name FROM {role} WHERE {role}_ID=%s FOR UPDATE",
+                       (account_id,))
+        person = cursor.fetchone()
+        if not person:
             raise ValueError("Account not found.")
         if role == "buyer":
             cursor.execute("SELECT order_ID FROM orders WHERE buyer_ID=%s LIMIT 1", (account_id,))
@@ -60,6 +80,8 @@ def delete_account(role, account_id):
                               WHERE l.seller_ID=%s""", (account_id,))
             cursor.execute("DELETE FROM listing WHERE seller_ID=%s", (account_id,))
         cursor.execute(f"DELETE FROM {role} WHERE {role}_ID=%s", (account_id,))
+        log_action(cursor, admin_id,
+                   f"Deleted {role} account #{account_id} ({person['first_name']} {person['last_name']})")
 
 
 # ---------- Small helpers ----------
@@ -139,6 +161,7 @@ def overview():
         "people": people, "late_shipping": late_shipping, "late_count": late_count,
         "unpaid": unpaid, "stuck": stuck, "empty_categories": empty_categories,
         "recent": _rows(ORDER_ROW + " ORDER BY o.order_date DESC, o.order_ID DESC LIMIT 8"),
+        "activity": list_actions(limit=6),
         "sales": sales_by_category(),
         "leaders": _rows(f"""
             SELECT s.seller_ID, CONCAT(s.first_name, ' ', s.last_name) AS name, s.username,
@@ -164,7 +187,8 @@ def counts():
         SELECT (SELECT COUNT(*) FROM orders WHERE status IN ('Pending', 'Paid')) AS open_orders,
                (SELECT COUNT(*) FROM listing WHERE status = 'Active') AS active_listings,
                (SELECT COUNT(*) FROM category) AS categories,
-               (SELECT COUNT(*) FROM buyer) + (SELECT COUNT(*) FROM seller) AS accounts""")
+               (SELECT COUNT(*) FROM buyer) + (SELECT COUNT(*) FROM seller) AS accounts,
+               (SELECT COUNT(*) FROM admin_action) AS actions""")
 
 
 # ---------- Orders ----------
@@ -211,7 +235,7 @@ def order_full(order_id):
     return order
 
 
-def cancel_order(order_id):
+def cancel_order(admin_id, order_id):
     """Cancel an order that hasn't shipped (Pending or Paid), same rules as a buyer cancel:
     a Completed payment becomes Refunded, a Pending one Failed, and the items go back
     in stock (a Sold listing becomes Active; a Removed one stays removed).
@@ -236,6 +260,9 @@ def cancel_order(order_id):
         cursor.execute("""UPDATE listing SET quantity = quantity + %s,
                                  status = IF(status = 'Sold', 'Active', status)
                           WHERE product_ID = %s""", (order["quantity"], order["product_ID"]))
+        text = (f"Cancelled order #{order_id} and refunded ${refunded:.2f}" if refunded
+                else f"Cancelled unpaid order #{order_id}")
+        log_action(cursor, admin_id, text, order_id=order_id, product_id=order["product_ID"])
         return refunded
 
 
@@ -280,13 +307,14 @@ def listing_full(product_id):
     return listing
 
 
-def restore_listing(product_id):
+def restore_listing(admin_id, product_id):
     """Put a removed listing back in the shop (Sold if nothing is left in stock)."""
     with transaction() as cursor:
         cursor.execute("""UPDATE listing SET status = IF(quantity > 0, 'Active', 'Sold')
                           WHERE product_ID = %s AND status = 'Removed'""", (product_id,))
         if not cursor.rowcount:
             raise ValueError("Only removed listings can be restored.")
+        log_action(cursor, admin_id, f"Put listing #{product_id} back in the shop", product_id=product_id)
 
 
 # ---------- Categories ----------
@@ -364,3 +392,53 @@ def account_full(role, account_id):
     person["paid_total"] = sum(o["amount"] or 0 for o in person["order_rows"]
                                if o["payment_status"] == "Completed" and o["status"] != "Cancelled")
     return person
+
+
+# ---------- Admins and their activity (admin, admin_action) ----------
+
+def list_admins():
+    return _rows("SELECT admin_ID, name, role FROM admin ORDER BY admin_ID")
+
+
+def get_admin(admin_id):
+    return _one("SELECT admin_ID, name, role FROM admin WHERE admin_ID = %s", (admin_id,))
+
+
+ACTION_ROW = """
+    SELECT a.action_ID, a.action, a.action_date, a.order_ID, a.product_ID, a.category_ID,
+           ad.admin_ID, ad.name AS admin_name, ad.role
+    FROM admin_action a JOIN admin ad USING (admin_ID)
+"""
+
+
+def list_actions(admin_id=None, kind=None, limit=None):
+    """The activity log, newest first. kind: "orders", "listings" or "categories"."""
+    sql, params = ACTION_ROW + " WHERE 1 = 1", []
+    if admin_id:
+        sql += " AND a.admin_ID = %s"
+        params.append(admin_id)
+    column = {"orders": "order_ID", "listings": "product_ID", "categories": "category_ID"}.get(kind)
+    if column:
+        sql += f" AND a.{column} IS NOT NULL"
+        if kind == "listings":
+            sql += " AND a.order_ID IS NULL"        # order cancellations also name the listing
+    sql += " ORDER BY a.action_date DESC, a.action_ID DESC"
+    if limit:
+        sql += f" LIMIT {int(limit)}"
+    return _rows(sql, params)
+
+
+def actions_for(column, record_id):
+    """History of one order (order_ID), listing (product_ID) or category (category_ID)."""
+    assert column in ("order_ID", "product_ID", "category_ID")
+    return _rows(ACTION_ROW + f" WHERE a.{column} = %s ORDER BY a.action_date DESC, a.action_ID DESC",
+                 (record_id,))
+
+
+def admin_summary():
+    """Each admin with how many actions they made and when the last one was."""
+    return _rows("""
+        SELECT ad.admin_ID, ad.name, ad.role, COUNT(a.action_ID) AS actions,
+               MAX(a.action_date) AS last_action
+        FROM admin ad LEFT JOIN admin_action a USING (admin_ID)
+        GROUP BY ad.admin_ID, ad.name, ad.role ORDER BY ad.admin_ID""")

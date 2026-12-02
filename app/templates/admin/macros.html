@@ -21,3 +21,26 @@
 {% macro order_head(show_buyer=True, show_seller=True) %}
 <thead><tr><th>Order</th><th>Item</th>{% if show_buyer %}<th>Buyer</th>{% endif %}{% if show_seller %}<th>Seller</th>{% endif %}<th class="num">Amount</th><th>Payment</th><th>Status</th></tr></thead>
 {% endmacro %}
+
+{# The admin_action log as a list. actions = rows from admin_db.list_actions / actions_for #}
+{% macro action_list(actions, empty="No admin changes yet.") %}
+{% if not actions %}<p class="empty">{{ empty }}</p>
+{% else %}
+<ul class="log">
+  {% for a in actions %}
+  <li>
+    <span class="avatar-sm" title="{{ a.admin_name }}">{{ a.admin_name[0] }}</span>
+    <div>
+      <strong>{{ a.action }}</strong>
+      <span>{{ a.admin_name }} ({{ a.role }}), {{ a.action_date.strftime("%b %d, %Y %I:%M %p") if a.action_date.hour or a.action_date.minute else a.action_date.strftime("%b %d, %Y") }}</span>
+    </div>
+    <span class="log-links">
+      {% if a.order_ID %}<a href="{{ url_for('admin.order', order_id=a.order_ID) }}">Order #{{ a.order_ID }}</a>{% endif %}
+      {% if a.product_ID %}<a href="{{ url_for('admin.listing', product_id=a.product_ID) }}">Listing #{{ a.product_ID }}</a>{% endif %}
+      {% if a.category_ID %}<a href="{{ url_for('admin.listings', category=a.category_ID) }}">Category</a>{% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}

@@ -386,6 +386,62 @@ for order in orders:
 
 
 # ---------------------------------------------------------------------------
+# 9. admin  (the people who run the platform)
+# ---------------------------------------------------------------------------
+admins = [
+    {"admin_ID": 1, "name": "Laura Bennett", "role": "Super Admin"},
+    {"admin_ID": 2, "name": "Marcus Hill",   "role": "Moderator"},
+    {"admin_ID": 3, "name": "Sofia Ramirez", "role": "Support"},
+]
+
+# ---------------------------------------------------------------------------
+# 10. admin_action  (log of what the admins did, consistent with the data above)
+#     Created last, so the random numbers used before don't change and the
+#     other tables stay exactly the same.
+# ---------------------------------------------------------------------------
+admin_actions = []
+
+
+def log_action(admin_id, when, action, order_ID=None, product_ID=None, category_ID=None):
+    admin_actions.append({
+        "action_ID": len(admin_actions) + 1,
+        "action": action,
+        "action_date": when,
+        "admin_ID": admin_id,
+        "order_ID": order_ID,
+        "product_ID": product_ID,
+        "category_ID": category_ID,
+    })
+
+
+# The Super Admin created the categories before the first seller joined
+launch = min(s["join_date"] for s in sellers) - timedelta(days=7)
+for category in categories:
+    log_action(1, launch, f'Added category "{category["name"]}"',
+               category_ID=category["category_ID"])
+
+# Support cancelled and refunded some of the cancelled orders for the buyers
+cancelled = [o for o in orders if o["status"] == "Cancelled"]
+for order in random.sample(cancelled, min(5, len(cancelled))):
+    refunded = sum(p["amount"] for p in payments
+                   if p["order_ID"] == order["order_ID"] and p["status"] == "Refunded")
+    log_action(3, min(order["order_date"] + timedelta(days=random.randint(0, 2)), TODAY),
+               f"Cancelled order #{order['order_ID']} and refunded ${refunded:.2f}",
+               order_ID=order["order_ID"], product_ID=order["product_ID"])
+
+# The Moderator took down two of the removed listings (the sellers removed the rest)
+removed = [l for l in listings if l["status"] == "Removed"]
+for listing in random.sample(removed, min(2, len(removed))):
+    log_action(2, random_date(listing["date_posted"], TODAY),
+               f"Removed listing #{listing['product_ID']} from the shop",
+               product_ID=listing["product_ID"])
+
+admin_actions.sort(key=lambda a: a["action_date"])
+for number, action in enumerate(admin_actions, start=1):
+    action["action_ID"] = number
+
+
+# ---------------------------------------------------------------------------
 # Write database/data.sql  (parents before children, so no FOREIGN KEY fails)
 # ---------------------------------------------------------------------------
 TABLES = [
@@ -407,6 +463,9 @@ TABLES = [
                              "delivery_date", "order_ID"]),
     ("review", reviews, ["review_ID", "rating", "review_date", "comment", "buyer_ID",
                          "product_ID"]),
+    ("admin", admins, ["admin_ID", "name", "role"]),
+    ("admin_action", admin_actions, ["action_ID", "action", "action_date", "admin_ID",
+                                     "order_ID", "product_ID", "category_ID"]),
 ]
 
 lines = [
@@ -429,4 +488,4 @@ OUTPUT_FILE.write_text("\n".join(lines), encoding="utf-8")
 
 print(f"Wrote {OUTPUT_FILE}")
 for table, rows, _ in TABLES:
-    print(f"  {table:<9} {len(rows):>4} rows")
+    print(f"  {table:<12} {len(rows):>4} rows")

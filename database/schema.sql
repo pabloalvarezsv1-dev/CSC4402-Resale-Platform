@@ -1,6 +1,6 @@
 -- =====================================================================
 -- CSC 4402 Project — Resale Platform
--- schema.sql: creates the database and its 8 tables (MySQL 8.4)
+-- schema.sql: creates the database and its 10 tables (MySQL 8.4)
 --
 -- Run:  mysql -u root -p < database/schema.sql
 --
@@ -14,6 +14,8 @@
 --   6. payment    -> orders
 --   7. shipment   -> orders
 --   8. review     -> buyer, listing
+--   9. admin      (no FKs)
+--  10. admin_action -> admin, orders, listing, category
 -- =====================================================================
 
 DROP DATABASE IF EXISTS resale_platform;
@@ -172,4 +174,47 @@ CREATE TABLE review (
     CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5),
     CONSTRAINT fk_review_buyer   FOREIGN KEY (buyer_ID)   REFERENCES buyer(buyer_ID),
     CONSTRAINT fk_review_listing FOREIGN KEY (product_ID) REFERENCES listing(product_ID)
+) ENGINE=InnoDB;
+
+
+-- ---------------------------------------------------------------------
+-- 9. admin: the people who run the platform
+--    They sign in to the admin pages (shared password in app/config.py)
+--    and choose who they are; every change they make is saved in
+--    admin_action.
+-- ---------------------------------------------------------------------
+CREATE TABLE admin (
+    admin_ID         INT AUTO_INCREMENT PRIMARY KEY,
+    name             VARCHAR(100) NOT NULL,
+    role             VARCHAR(20)  NOT NULL,
+    CONSTRAINT chk_admin_role CHECK (role IN ('Super Admin', 'Moderator', 'Support'))
+) ENGINE=InnoDB;
+
+
+-- ---------------------------------------------------------------------
+-- 10. admin_action: log of every change an admin made
+--    E-R: performs  (many actions -> one admin, total on admin_action)
+--         manage    (many actions -> one order,    optional)
+--         supervise (many actions -> one listing,  optional)
+--         edits     (many actions -> one category, optional)
+--    The three optional FKs are NULL when the action is not about that
+--    kind of record, and become NULL (ON DELETE SET NULL) if the record
+--    is deleted later, so the log entry stays.
+-- ---------------------------------------------------------------------
+CREATE TABLE admin_action (
+    action_ID        INT AUTO_INCREMENT PRIMARY KEY,
+    action           VARCHAR(255) NOT NULL,
+    action_date      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    admin_ID         INT          NOT NULL,
+    order_ID         INT,
+    product_ID       INT,
+    category_ID      INT,
+    CONSTRAINT chk_admin_action_text CHECK (CHAR_LENGTH(TRIM(action)) > 0),
+    CONSTRAINT fk_admin_action_admin    FOREIGN KEY (admin_ID)    REFERENCES admin(admin_ID),
+    CONSTRAINT fk_admin_action_orders   FOREIGN KEY (order_ID)    REFERENCES orders(order_ID)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_admin_action_listing  FOREIGN KEY (product_ID)  REFERENCES listing(product_ID)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_admin_action_category FOREIGN KEY (category_ID) REFERENCES category(category_ID)
+        ON DELETE SET NULL
 ) ENGINE=InnoDB;

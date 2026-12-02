@@ -12,6 +12,8 @@
     {{ icon("layers") }}<span>Categories</span>{% if side %}<span class="side-num">{{ side.categories }}</span>{% endif %}</a>
   <a href="{{ url_for('admin.accounts') }}" class="side-link {{ 'on' if page == 'accounts' }}">
     {{ icon("user") }}<span>Accounts</span>{% if side %}<span class="side-num">{{ side.accounts }}</span>{% endif %}</a>
+  <a href="{{ url_for('admin.activity') }}" class="side-link {{ 'on' if page == 'activity' }}">
+    {{ icon("chart") }}<span>Activity</span>{% if side %}<span class="side-num">{{ side.actions }}</span>{% endif %}</a>
 </nav>
 
 <div class="side-section">
@@ -22,6 +24,6 @@
 </div>
 
 <div class="side-foot">
-  <div class="side-user"><span class="avatar-sm">A</span><span><strong>Administrator</strong><small>admin</small></span></div>
+  <div class="side-user"><span class="avatar-sm">{{ me.name[0] if me else "A" }}</span><span><strong>{{ me.name if me else "Administrator" }}</strong><small>{{ me.role if me else "admin" }}, admin #{{ me.admin_ID if me }}</small></span></div>
   <a class="side-link" href="{{ url_for('admin.logout') }}">{{ icon("out") }}<span>Sign out</span></a>
 </div>

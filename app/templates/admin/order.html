@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
-{% from "admin/macros.html" import token, usd, date with context %}
+{% from "admin/macros.html" import token, usd, date, action_list with context %}
 {% block title %}Order #{{ o.order_ID }} · Admin · Resale Platform{% endblock %}
 {% block nav %}{% include "admin/nav.html" %}{% endblock %}
 {% block crumb %}{{ icon("inbox") }} <a href="{{ url_for('admin.orders') }}">Orders</a> <span class="sep">/</span> <strong>#{{ o.order_ID }}</strong>{% endblock %}
@@ -93,6 +93,11 @@
         <span>Delivered</span> <span>{{ date(sh.delivery_date) if sh.delivery_date else "Not yet" }}</span>
       </div>
       {% endfor %}{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Admin history</h2>
+      {{ action_list(history, "No admin has changed this order.") }}
     </section>
 
     {% if o.review %}

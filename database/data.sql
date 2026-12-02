@@ -878,3 +878,29 @@ INSERT INTO review (`review_ID`, `rating`, `review_date`, `comment`, `buyer_ID`,
   (49, 5, '2026-09-25', 'Great seller, would buy again.', 17, 300),
   (50, 1, '2026-06-09', 'Very disappointed, would not recommend.', 11, 183),
   (51, 5, '2025-04-25', 'Fantastic product, exceeded expectations.', 27, 181);
+
+-- admin: 3 rows
+INSERT INTO admin (`admin_ID`, `name`, `role`) VALUES
+  (1, 'Laura Bennett', 'Super Admin'),
+  (2, 'Marcus Hill', 'Moderator'),
+  (3, 'Sofia Ramirez', 'Support');
+
+-- admin_action: 17 rows
+INSERT INTO admin_action (`action_ID`, `action`, `action_date`, `admin_ID`, `order_ID`, `product_ID`, `category_ID`) VALUES
+  (1, 'Added category "Electronics"', '2023-01-24', 1, NULL, NULL, 1),
+  (2, 'Added category "Clothing"', '2023-01-24', 1, NULL, NULL, 2),
+  (3, 'Added category "Shoes"', '2023-01-24', 1, NULL, NULL, 3),
+  (4, 'Added category "Home & Kitchen"', '2023-01-24', 1, NULL, NULL, 4),
+  (5, 'Added category "Furniture"', '2023-01-24', 1, NULL, NULL, 5),
+  (6, 'Added category "Books"', '2023-01-24', 1, NULL, NULL, 6),
+  (7, 'Added category "Sports & Outdoors"', '2023-01-24', 1, NULL, NULL, 7),
+  (8, 'Added category "Toys & Games"', '2023-01-24', 1, NULL, NULL, 8),
+  (9, 'Added category "Tools"', '2023-01-24', 1, NULL, NULL, 9),
+  (10, 'Added category "Video Games"', '2023-01-24', 1, NULL, NULL, 10),
+  (11, 'Cancelled order #54 and refunded $145.73', '2025-06-05', 3, 54, 256, NULL),
+  (12, 'Removed listing #79 from the shop', '2025-10-05', 2, NULL, 79, NULL),
+  (13, 'Cancelled order #119 and refunded $187.22', '2025-12-07', 3, 119, 51, NULL),
+  (14, 'Cancelled order #61 and refunded $191.96', '2026-04-04', 3, 61, 65, NULL),
+  (15, 'Cancelled order #139 and refunded $110.54', '2026-05-08', 3, 139, 243, NULL),
+  (16, 'Removed listing #289 from the shop', '2026-05-22', 2, NULL, 289, NULL),
+  (17, 'Cancelled order #79 and refunded $52.78', '2026-10-04', 3, 79, 288, NULL);

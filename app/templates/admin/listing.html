@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
-{% from "admin/macros.html" import token, usd, date, order_row, order_head with context %}
+{% from "admin/macros.html" import token, usd, date, order_row, order_head, action_list with context %}
 {% block title %}{{ l.title }} · Admin · Resale Platform{% endblock %}
 {% block nav %}{% include "admin/nav.html" %}{% endblock %}
 {% block crumb %}{{ icon("tag") }} <a href="{{ url_for('admin.listings') }}">Listings</a> <span class="sep">/</span> <strong>#{{ l.product_ID }}</strong>{% endblock %}
@@ -32,6 +32,11 @@
       {% else %}
       <table>{{ order_head(show_seller=False) }}<tbody>{% for o in l.order_rows %}{{ order_row(o, show_seller=False) }}{% endfor %}</tbody></table>
       {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Admin history</h2>
+      {{ action_list(history, "No admin has changed this listing.") }}
     </section>
 
     <section class="panel">

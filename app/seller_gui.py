@@ -32,6 +32,8 @@ from seller_db import (
     update_profile,
     change_password,
 )
+import photo_db
+from photos import save_uploads, remove_files
 
 seller_bp = Blueprint("seller", __name__)
 
@@ -260,6 +262,8 @@ def seller_page():
         seller_id=seller_id,
         name=get_seller_name(seller_id),
         rows=get_listings(seller_id),
+        covers=photo_db.get_seller_covers(seller_id),
+        max_photos=photo_db.MAX_PHOTOS,
         categories=get_categories(),
         conditions=CONDITIONS,
         page="listings",
@@ -273,15 +277,62 @@ def add():
         return redirect(url_for("seller.login"))
 
     values, error = read_listing_form(request.form)
+    photos = []
+    if error is None:
+        # Check the photos before the listing is created, so a bad file doesn't leave a half-made listing
+        photos, error = save_uploads(request.files.getlist("photos"), photo_db.MAX_PHOTOS)
     if error:
         flash(error, "error")
     else:
         new_id = create_listing(seller_id, values["title"], values["price"],
                                 values["condition"], values["quantity"],
                                 values["description"], values["category_id"])
-        flash(f"Listing #{new_id} posted.", "success")
+        photo_db.add_photos(new_id, photos)
+        extra = f" with {len(photos)} photo{'s' if len(photos) != 1 else ''}" if photos else ""
+        flash(f"Listing #{new_id} posted{extra}.", "success")
 
     return redirect(url_for("seller.seller_page"))
+
+
+@seller_bp.route("/seller/listing/<int:product_id>/photos", methods=["POST"])
+def upload_photos(product_id):
+    seller_id = current_seller()
+    if seller_id is None:
+        return redirect(url_for("seller.login"))
+
+    if get_listing(seller_id, product_id) is None:
+        flash("Product not found or it's not yours.", "error")
+        return redirect(url_for("seller.seller_page"))
+
+    room = photo_db.MAX_PHOTOS - photo_db.count_photos(product_id)
+    if room <= 0:
+        flash(f"A listing can have up to {photo_db.MAX_PHOTOS} photos. Delete one first.", "error")
+        return redirect(url_for("seller.listing_page", product_id=product_id))
+
+    photos, error = save_uploads(request.files.getlist("photos"), room)
+    if error:
+        flash(error, "error")
+    elif not photos:
+        flash("Choose at least one photo to upload.", "warning")
+    else:
+        photo_db.add_photos(product_id, photos)
+        flash(f"{len(photos)} photo{'s' if len(photos) != 1 else ''} added.", "success")
+    return redirect(url_for("seller.listing_page", product_id=product_id))
+
+
+@seller_bp.route("/seller/listing/<int:product_id>/photos/<int:photo_id>/delete", methods=["POST"])
+def delete_photo(product_id, photo_id):
+    seller_id = current_seller()
+    if seller_id is None:
+        return redirect(url_for("seller.login"))
+
+    filename = photo_db.delete_photo(seller_id, product_id, photo_id)
+    if filename is None:
+        flash("Photo not found or it's not yours.", "error")
+    else:
+        remove_files([filename])
+        flash("Photo deleted.", "success")
+    return redirect(url_for("seller.listing_page", product_id=product_id))
 
 
 @seller_bp.route("/seller/price/<int:product_id>", methods=["POST"])
@@ -318,9 +369,11 @@ def delete(product_id):
     if seller_id is None:
         return redirect(url_for("seller.login"))
 
+    photo_files = photo_db.get_filenames(product_id=product_id)
     result = remove_listing(seller_id, product_id)
 
     if result == "deleted":
+        remove_files(photo_files)                 # the rows went with the listing (ON DELETE CASCADE)
         flash(f"Listing #{product_id} deleted.", "success")
     elif result == "not_found":
         flash("Product not found or it's not yours.", "error")
@@ -426,6 +479,8 @@ def listing_page(product_id):
         seller_id=seller_id,
         name=get_seller_name(seller_id),
         listing=listing,
+        photos=photo_db.get_photos(product_id),
+        max_photos=photo_db.MAX_PHOTOS,
         reviews=reviews,
         average=average,
         sales=sales,

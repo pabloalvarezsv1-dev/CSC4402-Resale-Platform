@@ -19,6 +19,7 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 | 6 | **payment**(<u>pay_ID</u>, pay_date, amount, method, status, order_ID) | PK: pay_ID · FK: order_ID → orders | Payments for an order (an order can have retries) |
 | 7 | **shipment**(<u>ship_ID</u>, ship_date, carrier, tracking_number, delivery_date, order_ID) | PK: ship_ID · FK: order_ID → orders | Shipments of an order |
 | 8 | **review**(<u>review_ID</u>, rating, review_date, comment, buyer_ID, product_ID) | PK: review_ID · FK: buyer_ID → buyer · FK: product_ID → listing | A buyer's review of an item |
+| 9 | **listing_photo**(<u>photo_ID</u>, product_ID, filename, uploaded_at) | PK: photo_ID · FK: product_ID → listing (ON DELETE CASCADE) · UNIQUE: filename | Photos a seller uploads for a listing. The image file is stored in `app/static/uploads/`; the table keeps its name. The first photo (lowest photo_ID) is the cover shown in the shop |
 
 ## Relationships → foreign keys
 
@@ -32,9 +33,14 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 | ships | many shipments → one order (total on shipment) | `shipment.order_ID` |
 | writes | many reviews → one buyer (total on review) | `review.buyer_ID` |
 | about | many reviews → one listing (total on review) | `review.product_ID` |
+| has_photo | many photos → one listing (total on listing_photo) | `listing_photo.product_ID` |
 
 ## Normalization
 
-In every table all non-key columns depend only on the primary key, so all 8 tables are in **BCNF**.
+In every table all non-key columns depend only on the primary key, so all 9 tables are in **BCNF**.
+
+## Administrator
+
+The administrator is a user of the application, not an entity stored in the database: there is a single admin account whose password is `ADMIN_PASSWORD` in `app/config.py`. (An earlier draft of the diagrams had `admin` and `admin_action` entities; they were never built, so they were removed from the diagrams to match `schema.sql`.)
 
 ![Relational schema diagram](Relational_Schema.png)

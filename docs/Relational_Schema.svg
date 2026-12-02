@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="840" viewBox="0 0 1260 840" font-family="Arial, Helvetica, sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+  </marker>
+</defs>
+<rect width="1260" height="840" fill="#fff"/>
+<text x="630.0" y="40" text-anchor="middle" font-size="26" font-weight="bold">Resale Platform — Relational Schema</text>
+<text x="630.0" y="64" text-anchor="middle" font-size="13" fill="#333">9 tables in MySQL (database/schema.sql) · underlined = primary key · arrow = foreign key → primary key it references</text>
+<polyline points="240,259.0 290,259.0 290,149.0 340,149.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="240,489.0 290,489.0 290,149.0 340,149.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="540,237.0 590,237.0 590,149.0 680,149.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="540,259.0 612,259.0 612,569.0 680,569.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="540,481.0 634,481.0 634,569.0 680,569.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="680,767.0 656,767.0 656,639.0 540,639.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1020,237.0 950,237.0 950,149.0 880,149.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="1020,259.0 928,259.0 928,569.0 880,569.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<polyline points="880,745.0 972,745.0 972,459.0 1020,459.0" fill="none" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="40" y="110" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="140.0" y="129" text-anchor="middle" font-size="15" font-weight="bold">payment</text>
+<rect x="40" y="138" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="153.5" font-size="13" text-decoration="underline" font-weight="bold">pay_ID</text>
+<rect x="40" y="160" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="175.5" font-size="13">pay_date</text>
+<rect x="40" y="182" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="197.5" font-size="13">amount</text>
+<rect x="40" y="204" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="219.5" font-size="13">method</text>
+<rect x="40" y="226" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="241.5" font-size="13">status</text>
+<rect x="40" y="248" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="47" y="263.5" font-size="13">order_ID</text>
+<text x="233" y="263.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="40" y="340" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="140.0" y="359" text-anchor="middle" font-size="15" font-weight="bold">shipment</text>
+<rect x="40" y="368" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="383.5" font-size="13" text-decoration="underline" font-weight="bold">ship_ID</text>
+<rect x="40" y="390" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="405.5" font-size="13">ship_date</text>
+<rect x="40" y="412" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="427.5" font-size="13">carrier</text>
+<rect x="40" y="434" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="449.5" font-size="13">tracking_number</text>
+<rect x="40" y="456" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="47" y="471.5" font-size="13">delivery_date</text>
+<rect x="40" y="478" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="47" y="493.5" font-size="13">order_ID</text>
+<text x="233" y="493.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="340" y="110" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="440.0" y="129" text-anchor="middle" font-size="15" font-weight="bold">orders</text>
+<rect x="340" y="138" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="153.5" font-size="13" text-decoration="underline" font-weight="bold">order_ID</text>
+<rect x="340" y="160" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="175.5" font-size="13">order_date</text>
+<rect x="340" y="182" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="197.5" font-size="13">status</text>
+<rect x="340" y="204" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="219.5" font-size="13">quantity</text>
+<rect x="340" y="226" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="347" y="241.5" font-size="13">buyer_ID</text>
+<text x="533" y="241.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="340" y="248" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="347" y="263.5" font-size="13">product_ID</text>
+<text x="533" y="263.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="340" y="420" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="440.0" y="439" text-anchor="middle" font-size="15" font-weight="bold">listing_photo</text>
+<rect x="340" y="448" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="463.5" font-size="13" text-decoration="underline" font-weight="bold">photo_ID</text>
+<rect x="340" y="470" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="347" y="485.5" font-size="13">product_ID</text>
+<text x="533" y="485.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="340" y="492" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="507.5" font-size="13">filename</text>
+<rect x="340" y="514" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="529.5" font-size="13">uploaded_at</text>
+<rect x="340" y="600" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="440.0" y="619" text-anchor="middle" font-size="15" font-weight="bold">category</text>
+<rect x="340" y="628" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="643.5" font-size="13" text-decoration="underline" font-weight="bold">category_ID</text>
+<rect x="340" y="650" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="347" y="665.5" font-size="13">name</text>
+<rect x="680" y="110" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="780.0" y="129" text-anchor="middle" font-size="15" font-weight="bold">buyer</text>
+<rect x="680" y="138" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="153.5" font-size="13" text-decoration="underline" font-weight="bold">buyer_ID</text>
+<rect x="680" y="160" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="175.5" font-size="13">first_name</text>
+<rect x="680" y="182" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="197.5" font-size="13">last_name</text>
+<rect x="680" y="204" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="219.5" font-size="13">date_of_birth</text>
+<rect x="680" y="226" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="241.5" font-size="13">bank_account_no</text>
+<rect x="680" y="248" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="263.5" font-size="13">street_no</text>
+<rect x="680" y="270" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="285.5" font-size="13">street_name</text>
+<rect x="680" y="292" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="307.5" font-size="13">city</text>
+<rect x="680" y="314" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="329.5" font-size="13">state</text>
+<rect x="680" y="336" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="351.5" font-size="13">zip_code</text>
+<rect x="680" y="358" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="373.5" font-size="13">username</text>
+<rect x="680" y="380" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="395.5" font-size="13">password_hash</text>
+<rect x="680" y="402" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="417.5" font-size="13">phone_number</text>
+<rect x="680" y="424" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="439.5" font-size="13">email</text>
+<rect x="680" y="446" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="461.5" font-size="13">join_date</text>
+<rect x="680" y="530" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="780.0" y="549" text-anchor="middle" font-size="15" font-weight="bold">listing</text>
+<rect x="680" y="558" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="573.5" font-size="13" text-decoration="underline" font-weight="bold">product_ID</text>
+<rect x="680" y="580" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="595.5" font-size="13">title</text>
+<rect x="680" y="602" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="617.5" font-size="13">price</text>
+<rect x="680" y="624" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="639.5" font-size="13">condition</text>
+<rect x="680" y="646" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="661.5" font-size="13">quantity</text>
+<rect x="680" y="668" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="683.5" font-size="13">status</text>
+<rect x="680" y="690" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="705.5" font-size="13">date_posted</text>
+<rect x="680" y="712" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="687" y="727.5" font-size="13">description</text>
+<rect x="680" y="734" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="687" y="749.5" font-size="13">seller_ID</text>
+<text x="873" y="749.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="680" y="756" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="687" y="771.5" font-size="13">category_ID</text>
+<text x="873" y="771.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="1020" y="110" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="1120.0" y="129" text-anchor="middle" font-size="15" font-weight="bold">review</text>
+<rect x="1020" y="138" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="153.5" font-size="13" text-decoration="underline" font-weight="bold">review_ID</text>
+<rect x="1020" y="160" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="175.5" font-size="13">rating</text>
+<rect x="1020" y="182" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="197.5" font-size="13">review_date</text>
+<rect x="1020" y="204" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="219.5" font-size="13">comment</text>
+<rect x="1020" y="226" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="1027" y="241.5" font-size="13">buyer_ID</text>
+<text x="1213" y="241.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="1020" y="248" width="200" height="22" fill="#fff8e1" stroke="#222" stroke-width="1"/>
+<text x="1027" y="263.5" font-size="13">product_ID</text>
+<text x="1213" y="263.5" font-size="10" text-anchor="end" fill="#8a6d00">FK</text>
+<rect x="1020" y="420" width="200" height="28" rx="4" fill="#a9c7ec" stroke="#222" stroke-width="1.3"/>
+<text x="1120.0" y="439" text-anchor="middle" font-size="15" font-weight="bold">seller</text>
+<rect x="1020" y="448" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="463.5" font-size="13" text-decoration="underline" font-weight="bold">seller_ID</text>
+<rect x="1020" y="470" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="485.5" font-size="13">first_name</text>
+<rect x="1020" y="492" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="507.5" font-size="13">last_name</text>
+<rect x="1020" y="514" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="529.5" font-size="13">SSN</text>
+<rect x="1020" y="536" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="551.5" font-size="13">date_of_birth</text>
+<rect x="1020" y="558" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="573.5" font-size="13">bank_account_no</text>
+<rect x="1020" y="580" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="595.5" font-size="13">street_no</text>
+<rect x="1020" y="602" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="617.5" font-size="13">street_name</text>
+<rect x="1020" y="624" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="639.5" font-size="13">city</text>
+<rect x="1020" y="646" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="661.5" font-size="13">state</text>
+<rect x="1020" y="668" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="683.5" font-size="13">zip_code</text>
+<rect x="1020" y="690" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="705.5" font-size="13">username</text>
+<rect x="1020" y="712" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="727.5" font-size="13">password_hash</text>
+<rect x="1020" y="734" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="749.5" font-size="13">phone_number</text>
+<rect x="1020" y="756" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="771.5" font-size="13">email</text>
+<rect x="1020" y="778" width="200" height="22" fill="#fff" stroke="#222" stroke-width="1"/>
+<text x="1027" y="793.5" font-size="13">join_date</text>
+<rect x="40" y="600" width="250" height="110" rx="6" fill="#fafafa" stroke="#999"/>
+<text x="52" y="622" font-size="13" font-weight="bold">Legend</text>
+<text x="52" y="644" font-size="12" font-weight="bold" text-decoration="underline">column</text><text x="120" y="644" font-size="12">primary key</text>
+<rect x="52" y="653" width="56" height="16" fill="#fff8e1" stroke="#222"/><text x="120" y="665" font-size="12">foreign key (FK)</text>
+<line x1="52" y1="688" x2="108" y2="688" stroke="#222" stroke-width="1.3" marker-end="url(#arrow)"/><text x="120" y="692" font-size="12">FK → referenced key</text>
+</svg>

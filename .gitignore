@@ -8,3 +8,7 @@ Thumbs.db
 .idea/
 # personal MySQL settings (each person has their own)
 app/config.py
+# photos sellers upload while testing
+app/static/uploads/
+# built submission ZIP (rebuild it, don't commit it)
+submission/

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
+{% from "photos.html" import gallery, photo_url %}
 {% block title %}{{ listing.title }} · Resale Platform{% endblock %}
 
 {% block nav %}{% include "seller/nav.html" %}{% endblock %}
@@ -11,6 +12,7 @@
 <div class="item">
   <div class="item-main">
     <section class="panel">
+      {{ gallery(photos, listing.title) }}
       <div class="item-path">{{ listing.category }}, item #{{ listing.product_ID }}</div>
       <h1 class="item-title">{{ listing.title }}</h1>
       <div class="item-price">${{ "%.2f"|format(listing.price) }}</div>
@@ -29,6 +31,40 @@
 
       <h2 style="margin-bottom:10px">Description</h2>
       <p class="description">{{ listing.description or "No description." }}</p>
+    </section>
+
+    <section class="panel" id="photos">
+      <div class="panel-head">
+        <h2>Photos</h2>
+        <span class="mono muted">{{ photos|length }} / {{ max_photos }}</span>
+      </div>
+      {% if photos %}
+      <div class="photo-grid">
+        {% for p in photos %}
+        <div class="photo-tile">
+          <img src="{{ photo_url(p.filename) }}" alt="Photo {{ loop.index }} of {{ listing.title }}" loading="lazy">
+          {% if loop.first %}<span class="photo-cover">Cover</span>{% endif %}
+          <form action="{{ url_for('seller.delete_photo', product_id=listing.product_ID, photo_id=p.photo_ID) }}" method="post"
+                onsubmit="return confirm('Delete this photo?');">
+            <button type="submit" class="btn small danger">Delete</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="empty">No photos yet. Listings with photos are easier for buyers to trust.</p>
+      {% endif %}
+
+      {% if photos|length < max_photos %}
+      <form class="photo-upload" action="{{ url_for('seller.upload_photos', product_id=listing.product_ID) }}"
+            method="post" enctype="multipart/form-data">
+        <label>Add photos <span class="optional">(JPG, PNG, GIF or WebP, up to 5 MB each)</span>
+          <input name="photos" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple required>
+        </label>
+        <button type="submit" class="btn primary">Upload</button>
+      </form>
+      <p class="hint">The first photo is the cover buyers see in the shop.</p>
+      {% endif %}
     </section>
 
     <section class="panel">

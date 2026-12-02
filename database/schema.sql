@@ -1,6 +1,6 @@
 -- =====================================================================
 -- CSC 4402 Project — Resale Platform
--- schema.sql: creates the database and its 8 tables (MySQL 8.4)
+-- schema.sql: creates the database and its 9 tables (MySQL 8.4)
 --
 -- Run:  mysql -u root -p < database/schema.sql
 --
@@ -14,6 +14,7 @@
 --   6. payment    -> orders
 --   7. shipment   -> orders
 --   8. review     -> buyer, listing
+--   9. listing_photo -> listing   (added later for item photos)
 -- =====================================================================
 
 DROP DATABASE IF EXISTS resale_platform;
@@ -172,4 +173,20 @@ CREATE TABLE review (
     CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5),
     CONSTRAINT fk_review_buyer   FOREIGN KEY (buyer_ID)   REFERENCES buyer(buyer_ID),
     CONSTRAINT fk_review_listing FOREIGN KEY (product_ID) REFERENCES listing(product_ID)
+) ENGINE=InnoDB;
+
+
+-- ---------------------------------------------------------------------
+-- 9. listing_photo: photos a seller uploads for a listing
+--    The image files are in app/static/uploads/; only the name is stored.
+--    ON DELETE CASCADE: deleting a listing deletes its photo rows too.
+--    (The app also creates this table on startup if it's missing.)
+-- ---------------------------------------------------------------------
+CREATE TABLE listing_photo (
+    photo_ID         INT AUTO_INCREMENT PRIMARY KEY,
+    product_ID       INT          NOT NULL,
+    filename         VARCHAR(100) NOT NULL UNIQUE,
+    uploaded_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_photo_listing FOREIGN KEY (product_ID)
+        REFERENCES listing(product_ID) ON DELETE CASCADE
 ) ENGINE=InnoDB;

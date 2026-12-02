@@ -316,21 +316,22 @@ SQL injection.
 
 Contributions as recorded in the GitHub history. Each member checks their row.
 
-- Pablo Benitez Alvarez (pabloalvarezsv1-dev): database schema with all
-   constraints (database/schema.sql); data generator and data.sql; the five
-   test queries and sample output; Flask application structure (main.py,
-   db.py) and the seller interface (web and command line); buyer sign-up; the
-   multi-page administrator interface and the admin and admin_action tables
-   with activity logging; visual design of the site; README and setup
-   instructions; merging the team's work.
+- Pablo Benitez Alvarez (pabloalvarezsv1-dev): project setup and task plan;
+   first E-R diagram and schemas; database schema with all constraints; data
+   generator; the five test queries; Flask app structure and home page;
+   seller interface (web and command line); seller and buyer sign-up; final
+   design of the site and of the admin interface (multi-page admin, admin and
+   admin_action tables, activity log); combining the team's work; README;
+   final report.
 - Minh Nguyen (Minh240103): buyer interface (shop, search, item page,
-   ordering with the payment transaction, orders, reviews, profile); shop
-   pagination, price filter and seller page; E-R and relational schema
-   diagrams.
-- Truong An Nguyen (TruongAnNguyen0607): first version of the administrator
-   interface (dashboard, orders, listings, categories, accounts); E-R
-   diagram and relational schema updates for the administrator entities.
+   ordering and payment, orders, reviews, profile); shop pagination, price
+   filter and seller page; final E-R and relational schema design with the
+   admin and admin_action tables.
+- Truong An Nguyen (TruongAnNguyen0607): first version of the admin
+   interface (sign-in and one-page dashboard with reports, order cancel,
+   listing removal, categories and accounts); whiteboard E-R diagram that
+   added the admin entities; README updates for the admin page.
 - Brandon Braswell (brandonbraswell): listing photos feature (listing_photo
-   table, upload and gallery on seller, buyer and admin pages); final E-R and
-   relational schema diagrams; report draft and screenshots; testing of the
-   submission ZIP.
+   table, upload and gallery on seller, buyer and admin pages); diagrams
+   redrawn as SVG with listing_photo; input checks in the seller
+   command-line program; report draft and first screenshots.

@@ -4,9 +4,13 @@ Every file gets a new random name, so two sellers uploading "photo.jpg"
 never overwrite each other, and nobody can choose a path on the server.
 """
 import os
+import re
+import shutil
 import uuid
 
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "uploads")
+# The 70 sample product photos that come with the project (one per kind of product)
+SAMPLE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "sample_photos")
 MAX_FILE_BYTES = 5 * 1024 * 1024        # 5 MB per photo
 
 # The first bytes of each allowed image type -> the extension we save it with.
@@ -70,3 +74,24 @@ def remove_files(names):
             os.remove(path)
         except FileNotFoundError:
             pass
+
+
+def ensure_sample_photos(names):
+    """Make sure every sample photo row from data.sql has its file in uploads/.
+
+    data.sql gives each listing a row like 'sample-7-fishing-rod.jpg'. Its picture
+    is data/sample_photos/fishing-rod.jpg, copied here under the listing's own name,
+    so deleting one listing only deletes its own copy. Returns how many were copied.
+    """
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    copied = 0
+    for name in names:
+        match = re.fullmatch(r"sample-\d+-([a-z0-9-]+\.jpg)", name)
+        destination = os.path.join(UPLOAD_DIR, name)
+        if not match or os.path.exists(destination):
+            continue
+        source = os.path.join(SAMPLE_DIR, match.group(1))
+        if os.path.exists(source):
+            shutil.copyfile(source, destination)
+            copied += 1
+    return copied

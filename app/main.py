@@ -23,8 +23,8 @@ from seller_gui import seller_bp
 from seller_db import get_seller_name
 from buyer_gui import buyer_bp
 from buyer_db import get_buyer_name
-from photo_db import ensure_table, MAX_PHOTOS
-from photos import MAX_FILE_BYTES
+from photo_db import ensure_table, sample_filenames, MAX_PHOTOS
+from photos import MAX_FILE_BYTES, ensure_sample_photos
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)   # signs the session cookie and flash() messages
@@ -39,11 +39,13 @@ def upload_too_big(error):
     return redirect(request.referrer or url_for("home"))
 
 
-# Databases created before photos were added don't have the listing_photo table yet
+# Databases created before photos were added don't have the listing_photo table yet.
+# Then copy the sample product photos that data.sql refers to into static/uploads/.
 try:
     ensure_table()
+    ensure_sample_photos(sample_filenames())
 except Exception as error:                      # e.g. MySQL not running: pages will show the real error
-    print("Could not check the listing_photo table:", error)
+    print("Could not check the listing photos:", error)
 
 # ---- Plug in each group of pages ----
 app.register_blueprint(admin_bp)

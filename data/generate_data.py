@@ -442,6 +442,35 @@ for number, action in enumerate(admin_actions, start=1):
 
 
 # ---------------------------------------------------------------------------
+# 11. listing_photo  (one sample photo per listing)
+#    The 70 photos are in data/sample_photos/, one per kind of product
+#    ("fishing-rod.jpg"). Each listing gets its own row and its own file name,
+#    sample-<product_ID>-<product>.jpg, because filename is UNIQUE. When the app
+#    starts it copies data/sample_photos/<product>.jpg to that name in
+#    app/static/uploads/ (see photos.py: ensure_sample_photos).
+#    No random numbers are used here, so the other tables don't change.
+# ---------------------------------------------------------------------------
+def photo_slug(title):
+    """'Levi's Jeans (Good)' -> 'levis-jeans', 'Bar Stools (set of 2) (Fair)' -> 'bar-stools'."""
+    name = title.split(" (", 1)[0].lower().replace("'", "")
+    return "-".join("".join(ch if ch.isalnum() else " " for ch in name).split())
+
+
+SAMPLE_PHOTO_DIR = Path(__file__).resolve().parent / "sample_photos"
+listing_photos = []
+for listing in listings:
+    slug = photo_slug(listing["title"])
+    if not (SAMPLE_PHOTO_DIR / f"{slug}.jpg").exists():
+        raise SystemExit(f"Missing sample photo data/sample_photos/{slug}.jpg")
+    listing_photos.append({
+        "photo_ID": len(listing_photos) + 1,
+        "product_ID": listing["product_ID"],
+        "filename": f"sample-{listing['product_ID']}-{slug}.jpg",
+        "uploaded_at": f"{listing['date_posted'].isoformat()} 12:00:00",
+    })
+
+
+# ---------------------------------------------------------------------------
 # Write database/data.sql  (parents before children, so no FOREIGN KEY fails)
 # ---------------------------------------------------------------------------
 TABLES = [
@@ -466,6 +495,7 @@ TABLES = [
     ("admin", admins, ["admin_ID", "name", "role"]),
     ("admin_action", admin_actions, ["action_ID", "action", "action_date", "admin_ID",
                                      "order_ID", "product_ID", "category_ID"]),
+    ("listing_photo", listing_photos, ["photo_ID", "product_ID", "filename", "uploaded_at"]),
 ]
 
 lines = [

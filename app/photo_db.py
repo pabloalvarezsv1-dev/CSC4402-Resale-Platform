@@ -119,3 +119,14 @@ def get_filenames(product_id=None, seller_id=None):
     names = [r[0] for r in cursor.fetchall()]
     conn.close()
     return names
+
+
+def sample_filenames():
+    """File names of the sample photos that data.sql gave the listings
+    (sample-<product_ID>-<product>.jpg)."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT filename FROM listing_photo WHERE filename LIKE 'sample-%'")
+    names = [row[0] for row in cursor.fetchall()]
+    conn.close()
+    return names

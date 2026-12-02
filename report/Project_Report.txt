@@ -41,7 +41,8 @@ Why it needs a database
 - Volume and many users: thousands of listings, orders and payments created by
   many sellers and buyers at the same time. Our sample data alone has 30
   sellers, 50 buyers, 300 listings, 150 orders, 165 payments, 92 shipments,
-  51 reviews, 3 administrators and 17 administrator actions.
+  51 reviews, 3 administrators, 17 administrator actions and 300 listing
+  photos.
 - Consistency of money and stock: placing an order must lower the stock, record
   the order and record the payment together, or not at all. The application
   runs these steps as one transaction, and the database enforces the rules

@@ -1,17 +1,9 @@
 CSC 4402 - Introduction to Database Management Systems, Fall 2026
 Project Report: Resale Platform Database
-Team: Pablo, Minh, Truong, [your name]   (replace with full names and GitHub usernames)
+Team: Pablo Benitez Alvarez (pabloalvarezsv1-dev), Minh Nguyen (Minh240103),
+Truong An Nguyen (TruongAnNguyen0607), Brandon Braswell (brandonbraswell)
+Final formatted version: report/Project_Report.docx and Project_Report.pdf
 
-=====================================================================
-FORMAT NOTES FOR WHOEVER BUILDS THE PDF (delete this block before submitting)
-- Arial 11 pt, single-spaced, single column, at most 8 pages including figures.
-- Figures to insert are marked [FIGURE n: file]. All files are in the project folder.
-- Section 4 test-query outputs are shortened; keep them as tables in monospace
-  (e.g. Consolas 9 pt is allowed only if the instructor accepts it; otherwise Arial
-  11 pt tables). Query 4 shows the first 8 of its 30 rows.
-- Section 5: two or three screenshots per page, about half a page wide each,
-  fits in about 2.5 pages. Pick the ones listed; the rest are optional.
-=====================================================================
 
 
 1. DESCRIPTION OF THE ENTERPRISE
@@ -271,9 +263,6 @@ seller interface (app/seller_ui.py) is also included. All SQL is in the
 *_db.py files and uses parameterized queries (%s placeholders), which prevents
 SQL injection.
 
-(Optional extra figure if space allows: report/screenshots/01_home.png, the
-home page where the user chooses Shop, Sell or Admin.)
-
 5.1 Seller interface (sign in with ID or username and password, or sign up)
 - Listings [FIGURE 3: 02_seller_listings.png]: all of the seller's items with
   status, price, stock and a photo thumbnail. Insert a new listing (with up to
@@ -325,20 +314,23 @@ home page where the user chooses Shop, Sell or Admin.)
 
 6. PARTICIPATION
 
-Each member fills in their own row (these 2 points are graded individually).
+Contributions as recorded in the GitHub history. Each member checks their row.
 
-- Pablo (GitHub: [user]) - Tasks 1-4: database schema, data generation,
-   test queries, seller interface and main menu. Wrote database/schema.sql
-   (tables with PK, FK, NOT NULL, UNIQUE and CHECK constraints), the data
-   generator data/generate_data.py, the five test queries and their sample
-   output, the Flask application structure (main.py, db.py) and all seller
-   pages plus the command-line version. [edit]
-- Minh (GitHub: [user]) - Task 5: buyer interface. Browse and search, item
-   page, ordering with the payment transaction, orders (pay, cancel, track),
-   reviews (insert, update, delete), profile and sign-up. [edit]
-- Truong (GitHub: [user]) - Task 6: administrator interface. Dashboard and
-   reports, orders (cancel and refund), listings (remove and restore),
-   categories, accounts. [edit]
-- [Your name] (GitHub: [user]) - [your tasks]. [Describe your own
-   contribution, for example: listing photos feature, updated E-R and
-   relational schema diagrams, report, final testing and submission.]
+- Pablo Benitez Alvarez (pabloalvarezsv1-dev): database schema with all
+   constraints (database/schema.sql); data generator and data.sql; the five
+   test queries and sample output; Flask application structure (main.py,
+   db.py) and the seller interface (web and command line); buyer sign-up; the
+   multi-page administrator interface and the admin and admin_action tables
+   with activity logging; visual design of the site; README and setup
+   instructions; merging the team's work.
+- Minh Nguyen (Minh240103): buyer interface (shop, search, item page,
+   ordering with the payment transaction, orders, reviews, profile); shop
+   pagination, price filter and seller page; E-R and relational schema
+   diagrams.
+- Truong An Nguyen (TruongAnNguyen0607): first version of the administrator
+   interface (dashboard, orders, listings, categories, accounts); E-R
+   diagram and relational schema updates for the administrator entities.
+- Brandon Braswell (brandonbraswell): listing photos feature (listing_photo
+   table, upload and gallery on seller, buyer and admin pages); final E-R and
+   relational schema diagrams; report draft and screenshots; testing of the
+   submission ZIP.

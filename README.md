@@ -152,12 +152,12 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 
 | # | Section | Points | Status |
 |---|---|---|---|
-| 1 | Description of the enterprise: background, how it operates, why it needs a database | 2 | 🟡 drafted in `report/Project_Report.txt` |
+| 1 | Description of the enterprise: background, how it operates, why it needs a database | 2 | ✅ `report/Project_Report.docx` / `.pdf` |
 | 2 | E-R diagram (can be split into sub-diagrams; clear names) | 2.5 | ✅ `docs/ER_Diagram.*` (11 entities, matches schema.sql) |
-| 3 | Relational schemas, with a brief explanation of each | 2 | ✅ `docs/Relational_Schema.*` + drafted text |
-| 4 | Test queries (up to 5) **with sample output** | 2 | 🟡 drafted (output verified against MySQL 8.4) |
-| 5 | Application user interfaces **with illustrations (screenshots)** and what the user can do | 2 | 🟡 drafted; screenshots in `report/screenshots/` |
-| 6 | Participation: each member and their tasks (**graded individually**) | 2 | ⬜ each member fills in their own row |
+| 3 | Relational schemas, with a brief explanation of each | 2 | ✅ `docs/Relational_Schema.*` + one explanation per table |
+| 4 | Test queries (up to 5) **with sample output** | 2 | ✅ copied from `queries/sample_output.txt` (MySQL 8.4) |
+| 5 | Application user interfaces **with illustrations (screenshots)** and what the user can do | 2 | ✅ 8 screenshots in the report; all in `report/screenshots/` |
+| 6 | Participation: each member and their tasks (**graded individually**) | 2 | ✅ written from the Git history; each member checks their own row |
 
 ### 2. Code — one ZIP (12.5 pts)
 

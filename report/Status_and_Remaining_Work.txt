@@ -5,28 +5,19 @@ Written Dec 1, 2026, evening. DEADLINE: TODAY, Monday Dec 1, 11:59 PM CT (Grades
 A. WHAT IS LEFT (only people can do these)
 =====================================================================
 
-1. Build the report PDF (12.5 pts)
-   - FASTEST: report/Project_Report_DRAFT.pdf is already laid out (Arial 11,
-     single column, figures in place, exactly 8 pages). It still has
-     placeholders: team names, GitHub usernames, the participation rows.
-     If you edit in Word instead, keep it at 8 pages or fewer.
-   - Or start from report/Project_Report.txt. Paste it into Word or Google Docs.
-   - Insert the figures where it says [FIGURE n]: docs/ER_Diagram.png,
-     docs/Relational_Schema.png and the screenshots in report/screenshots/.
-   - Format: Arial 11 pt, single-spaced, single column, 8 pages MAXIMUM.
-     If it runs long: shorten Query 4's output, use fewer screenshots
-     (two or three per page, half-page wide).
-   - Replace the team line at the top with full names.
-   - Delete the "FORMAT NOTES" block at the top.
+1. Report PDF (12.5 pts) - DONE
+   - report/Project_Report.docx and report/Project_Report.pdf: Arial 11,
+     single column, single-spaced, 8 pages, all six sections, figures in place.
+   - Open the .docx in Word and export it to PDF so the PDF uses real Arial;
+     check that it is still 8 pages.
 
 2. Participation (2 pts, graded individually)
-   - Each member checks and edits their own row in section 6. The rows for
-     Pablo, Minh and Truong come from TASKS.md; your own row is blank.
+   - Section 6 has a row for each of the four members, written from the Git
+     history. Each member checks their own row before submission.
 
 3. Submit on Gradescope
    - Report: the PDF.
-   - Code: the ZIP MUST BE REBUILT from the combined main branch (the one in
-     submission/ was built before admin/admin_action were merged); see D.
+   - Code: the ZIP rebuilt from the combined 11-table main branch.
    - The project description also says "Group List: Enter your Group
      Information Here": make sure the group is registered/added as a group
      on Gradescope.
@@ -99,7 +90,7 @@ D. CHANGES MADE TODAY
   pages. Uploads are checked by their real content (JPG, PNG, GIF, WebP),
   limited to 5 MB and 8 per listing, and saved with random names in
   app/static/uploads/ (ignored by Git, not in the ZIP).
-- New E-R and relational schema diagrams matching the real 9-table database.
+- New E-R and relational schema diagrams matching the real database (now 11 tables).
   The old ones showed admin/admin_action tables that don't exist, which a
   grader would notice ("the schema should map the E-R diagram").
 - README links to docs/ER_Diagram.png and docs/Relational_Schema.png used to
@@ -108,7 +99,7 @@ D. CHANGES MADE TODAY
   and photos; TASKS.md status updated.
 - Seller CLI: now asks for the password (before, anyone could type any seller
   ID), and no longer crashes on bad price/condition input.
-- report/Project_Report.txt (report draft), report/screenshots/ (15 PNGs),
+- report/Project_Report.txt (report text), report/Project_Report.docx/.pdf (final report), report/screenshots/ (17 PNGs),
   this file.
 - submission/CSC4402_Resale_Platform_Code.zip: database/, data/, queries/,
   app/ (no config.py, no __pycache__, no uploads), docs/, README.md,

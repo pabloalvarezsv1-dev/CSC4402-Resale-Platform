@@ -2,6 +2,8 @@
 from contextlib import contextmanager
 
 from db import get_connection
+from photo_db import get_filenames
+from photos import remove_files
 
 
 @contextmanager
@@ -60,6 +62,7 @@ def remove_listing(admin_id, product_id):
 def delete_account(admin_id, role, account_id):
     if role not in ("buyer", "seller"):
         raise ValueError("Choose a buyer or seller.")
+    photo_files = get_filenames(seller_id=account_id) if role == "seller" else []
     with transaction() as cursor:
         cursor.execute(f"SELECT {role}_ID, first_name, last_name FROM {role} WHERE {role}_ID=%s FOR UPDATE",
                        (account_id,))
@@ -82,6 +85,7 @@ def delete_account(admin_id, role, account_id):
         cursor.execute(f"DELETE FROM {role} WHERE {role}_ID=%s", (account_id,))
         log_action(cursor, admin_id,
                    f"Deleted {role} account #{account_id} ({person['first_name']} {person['last_name']})")
+    remove_files(photo_files)       # only reached when the delete was committed
 
 
 # ---------- Small helpers ----------
@@ -304,6 +308,8 @@ def listing_full(product_id):
         FROM review r JOIN buyer b USING (buyer_ID) WHERE r.product_ID = %s
         ORDER BY r.review_date DESC""", (product_id,))
     listing["order_rows"] = _rows(ORDER_ROW + " WHERE o.product_ID = %s ORDER BY o.order_date DESC", (product_id,))
+    listing["photos"] = _rows("SELECT photo_ID, filename FROM listing_photo WHERE product_ID = %s "
+                              "ORDER BY photo_ID", (product_id,))
     return listing
 
 

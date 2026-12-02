@@ -19,8 +19,9 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 | 6 | **payment**(<u>pay_ID</u>, pay_date, amount, method, status, order_ID) | PK: pay_ID · FK: order_ID → orders | Payments for an order (an order can have retries) |
 | 7 | **shipment**(<u>ship_ID</u>, ship_date, carrier, tracking_number, delivery_date, order_ID) | PK: ship_ID · FK: order_ID → orders | Shipments of an order |
 | 8 | **review**(<u>review_ID</u>, rating, review_date, comment, buyer_ID, product_ID) | PK: review_ID · FK: buyer_ID → buyer · FK: product_ID → listing | A buyer's review of an item |
-| 9 | **admin**(<u>admin_ID</u>, name, role) | PK: admin_ID | The people who run the platform (role: Super Admin, Moderator or Support) |
-| 10 | **admin_action**(<u>action_ID</u>, action, action_date, admin_ID, order_ID, product_ID, category_ID) | PK: action_ID · FK: admin_ID → admin · FK: order_ID → orders · FK: product_ID → listing · FK: category_ID → category | Log of every change an admin made. order_ID, product_ID and category_ID are NULL when the action isn't about that kind of record |
+| 9 | **listing_photo**(<u>photo_ID</u>, product_ID, filename, uploaded_at) | PK: photo_ID · FK: product_ID → listing (ON DELETE CASCADE) · UNIQUE: filename | Photos a seller uploads for a listing. The image file is stored in `app/static/uploads/`; the table keeps its name. The first photo (lowest photo_ID) is the cover shown in the shop |
+| 10 | **admin**(<u>admin_ID</u>, name, role) | PK: admin_ID | The people who run the platform (role: Super Admin, Moderator or Support) |
+| 11 | **admin_action**(<u>action_ID</u>, action, action_date, admin_ID, order_ID, product_ID, category_ID) | PK: action_ID · FK: admin_ID → admin · FK: order_ID → orders · FK: product_ID → listing · FK: category_ID → category | Log of every change an admin made. order_ID, product_ID and category_ID are NULL when the action isn't about that kind of record |
 
 ## Relationships → foreign keys
 
@@ -38,10 +39,11 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 | manage | many admin actions → one order (partial) | `admin_action.order_ID` (NULL allowed, ON DELETE SET NULL) |
 | supervise | many admin actions → one listing (partial) | `admin_action.product_ID` (NULL allowed, ON DELETE SET NULL) |
 | edits | many admin actions → one category (partial) | `admin_action.category_ID` (NULL allowed, ON DELETE SET NULL) |
+| has_photo | many photos → one listing (total on listing_photo) | `listing_photo.product_ID` |
 
 ## Normalization
 
-In every table all non-key columns depend only on the primary key, so all 10 tables are in **BCNF**.
+In every table all non-key columns depend only on the primary key, so all 11 tables are in **BCNF**.
 
 ![Relational schema diagram](Relational_Schema.png)
 

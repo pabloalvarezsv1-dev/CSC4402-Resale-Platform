@@ -1,0 +1,344 @@
+CSC 4402 - Introduction to Database Management Systems, Fall 2026
+Project Report: Resale Platform Database
+Team: Pablo, Minh, Truong, [your name]   (replace with full names and GitHub usernames)
+
+=====================================================================
+FORMAT NOTES FOR WHOEVER BUILDS THE PDF (delete this block before submitting)
+- Arial 11 pt, single-spaced, single column, at most 8 pages including figures.
+- Figures to insert are marked [FIGURE n: file]. All files are in the project folder.
+- Section 4 test-query outputs are shortened; keep them as tables in monospace
+  (e.g. Consolas 9 pt is allowed only if the instructor accepts it; otherwise Arial
+  11 pt tables). Query 4 shows the first 8 of its 30 rows.
+- Section 5: two or three screenshots per page, about half a page wide each,
+  fits in about 2.5 pages. Pick the ones listed; the rest are optional.
+=====================================================================
+
+
+1. DESCRIPTION OF THE ENTERPRISE
+
+Background
+Resale Platform is an online marketplace for used goods, similar to eBay or
+Facebook Marketplace, aimed at students and residents of Louisiana and nearby
+states. Individuals who no longer need an item (a textbook, a game console, a
+desk, a pair of shoes) post it for sale; other people browse, buy and pay
+online, and the seller ships the item. The platform earns trust by keeping a
+complete history of every order, payment, shipment and review.
+
+How it operates
+- Sellers create an account (identity, payout bank account, address) and post
+  listings: title, price, condition (New, Like New, Good, Fair, Poor),
+  quantity, category, description and up to eight photos.
+- Buyers create an account, search the active listings by keyword, category
+  and price, and place an order for a quantity of one listing. Each order is
+  paid with a payment method (credit or debit card, PayPal, Apple Pay, gift
+  card). A failed payment can be retried, so an order may have several
+  payments.
+- The seller ships paid orders with a carrier (USPS, UPS, FedEx, DHL) and a
+  tracking number, and the order moves from Paid to Shipped to Delivered.
+  Orders that have not shipped can be cancelled, which refunds the payment and
+  puts the stock back.
+- After delivery, the buyer may review the item (1 to 5 stars and a comment).
+  Ratings are combined per listing and per seller.
+- Platform administrators (Super Admin, Moderator, Support) oversee the
+  marketplace: they manage categories, cancel and refund problem orders,
+  remove inappropriate listings, delete inactive accounts and read sales
+  reports. Every change an administrator makes is recorded with who made it
+  and when.
+
+Why it needs a database
+- Volume and many users: thousands of listings, orders and payments created by
+  many sellers and buyers at the same time. Our sample data alone has 30
+  sellers, 50 buyers, 300 listings, 150 orders, 165 payments, 92 shipments,
+  51 reviews, 3 administrators and 17 administrator actions.
+- Consistency of money and stock: placing an order must lower the stock, record
+  the order and record the payment together, or not at all. The application
+  runs these steps as one transaction, and the database enforces the rules
+  (price > 0, quantity >= 0, rating 1-5, valid status values, delivery date
+  not before ship date).
+- Relationships: every order points to one buyer and one listing, every
+  listing to one seller and one category. Foreign keys guarantee that no order
+  refers to a missing buyer or item, and that an item with orders cannot be
+  deleted.
+- Questions the business asks every day (best sellers, sales by category,
+  orders waiting to ship, buyers who never reviewed) are answered with SQL
+  queries instead of searching files by hand.
+- Privacy: sensitive data (SSN, bank accounts, passwords) is kept in one
+  controlled place; passwords are stored only as SHA-256 hashes.
+
+
+2. E-R DIAGRAM
+
+[FIGURE 1: docs/ER_Diagram.png  (or docs/ER_Diagram.pdf for a sharper print)]
+Figure 1. E-R diagram of the Resale Platform. Underlined attributes are
+primary keys, indented attributes are parts of a composite attribute (name,
+address), italic (total_amount) is derived, an arrow points to the "one" side
+of a relationship, and a double line shows total participation.
+
+The diagram has eleven entity sets and thirteen relationship sets. Every
+relationship is many-to-one. In most of them the entity on the "many" side
+participates totally (for example, every listing must be sold by exactly one
+seller, but a seller may have zero or many listings).
+
+- seller -sells- listing -belongs_to- category: a seller posts many listings;
+  each listing has one category.
+- buyer -places- orders -purchases- listing: each order is one buyer buying a
+  quantity of one listing. total_amount (price x quantity) is derived and not
+  stored.
+- orders -paid_by- payment and orders -ships- shipment: an order can have
+  several payments (a failed attempt followed by a successful one) and its
+  shipment record.
+- buyer -writes- review -about- listing: a buyer reviews an item they received.
+- listing -has_photo- listing_photo: a listing has zero to eight photos.
+- admin -performs- admin_action: every change an administrator makes is one
+  admin_action (total participation: each action has exactly one admin). An
+  action may concern one order (manage), one listing (supervise) or one
+  category (edits); these three participations are partial, because an
+  action such as deleting an account is about none of them.
+
+
+3. RELATIONAL SCHEMAS
+
+The E-R diagram was converted with the textbook rules: each entity set becomes
+a relation; composite attributes are flattened; each many-to-one relationship
+becomes a foreign key on the "many" side (no separate relation is needed,
+since there are no many-to-many relationships); derived attributes are not
+stored. Primary keys are underlined below as _key_.
+
+[FIGURE 2: docs/Relational_Schema.png]
+Figure 2. Relational schema diagram. Arrows go from each foreign key to the
+primary key it references.
+
+- seller(_seller_ID_, first_name, last_name, SSN, date_of_birth,
+   bank_account_no, street_no, street_name, city, state, zip_code, username,
+   password_hash, phone_number, email, join_date): people who sell items.
+   SSN, username and email are UNIQUE.
+- buyer(_buyer_ID_, first_name, last_name, date_of_birth, bank_account_no,
+   street_no, street_name, city, state, zip_code, username, password_hash,
+   phone_number, email, join_date): people who buy items. username and email
+   are UNIQUE; the bank account is optional.
+- category(_category_ID_, name): product categories (Electronics, Books,
+   ...). name is UNIQUE.
+- listing(_product_ID_, title, price, condition, quantity, status,
+   date_posted, description, seller_ID, category_ID): each item for sale.
+   FK seller_ID -> seller, FK category_ID -> category. CHECK price > 0,
+   quantity >= 0, condition and status from fixed lists.
+- orders(_order_ID_, order_date, status, quantity, buyer_ID, product_ID):
+   each purchase of one listing. FK buyer_ID -> buyer, FK product_ID ->
+   listing. Status Pending, Paid, Shipped, Delivered or Cancelled. Named
+   "orders" because ORDER is a reserved word.
+- payment(_pay_ID_, pay_date, amount, method, status, order_ID): payment
+   attempts of an order. FK order_ID -> orders. CHECK amount > 0.
+- shipment(_ship_ID_, ship_date, carrier, tracking_number, delivery_date,
+   order_ID): shipment of an order. FK order_ID -> orders. tracking_number
+   UNIQUE; delivery_date is NULL until delivered and cannot be before
+   ship_date.
+- review(_review_ID_, rating, review_date, comment, buyer_ID, product_ID): a
+   buyer's review of an item. FK buyer_ID -> buyer, FK product_ID -> listing.
+   CHECK rating BETWEEN 1 AND 5.
+- listing_photo(_photo_ID_, product_ID, filename, uploaded_at): photos of a
+   listing. FK product_ID -> listing with ON DELETE CASCADE (a deleted
+   listing takes its photos with it). The image file is stored on disk; the
+   table keeps its unique file name.
+- admin(_admin_ID_, name, role): the people who run the platform. CHECK role
+   IN ('Super Admin', 'Moderator', 'Support').
+- admin_action(_action_ID_, action, action_date, admin_ID, order_ID,
+   product_ID, category_ID): log of every change an administrator made.
+   FK admin_ID -> admin (NOT NULL). FK order_ID -> orders, FK product_ID ->
+   listing and FK category_ID -> category are optional (NULL when the action
+   is not about that kind of record) and use ON DELETE SET NULL, so the log
+   entry stays if the record is deleted later.
+
+Every non-key attribute depends only on the key of its relation, so all
+eleven relations are in BCNF. The schema is implemented in MySQL 8 (InnoDB, so
+foreign keys are enforced) in database/schema.sql.
+
+
+4. TEST QUERIES
+
+The five queries are in queries/test_queries.sql and run with
+    mysql -u root -p -t resale_platform < queries/test_queries.sql
+The complete output is in queries/sample_output.txt.
+
+Query 1. Active listings and average price per category
+(JOIN, WHERE, GROUP BY, COUNT/SUM/AVG)
+    SELECT c.name AS category, COUNT(l.product_ID) AS active_listings,
+           SUM(l.quantity) AS units_in_stock, ROUND(AVG(l.price), 2) AS avg_price
+    FROM category c JOIN listing l ON l.category_ID = c.category_ID
+    WHERE l.status = 'Active'
+    GROUP BY c.category_ID, c.name
+    ORDER BY active_listings DESC, category;
+Sample output (10 rows):
+    category           active_listings  units_in_stock  avg_price
+    Video Games                     30             110      37.30
+    Tools                           29              88     133.38
+    Books                           28              80      49.79
+    Sports & Outdoors               25              77     236.44
+    Home & Kitchen                  22              58     178.23
+    Toys & Games                    22              50      76.70
+    Furniture                       21              79     187.93
+    Clothing                        19              42      76.84
+    Electronics                     17              59     287.56
+    Shoes                           16              54      88.83
+
+Query 2. Top 5 sellers by sales revenue (three-table JOIN, GROUP BY,
+ORDER BY, LIMIT). Revenue = price x quantity of orders that were not
+cancelled.
+    SELECT s.seller_ID, CONCAT(s.first_name, ' ', s.last_name) AS seller, s.city,
+           COUNT(o.order_ID) AS orders_sold,
+           ROUND(SUM(l.price * o.quantity), 2) AS total_revenue
+    FROM seller s JOIN listing l ON l.seller_ID = s.seller_ID
+                  JOIN orders o ON o.product_ID = l.product_ID
+    WHERE o.status <> 'Cancelled'
+    GROUP BY s.seller_ID, seller, s.city
+    ORDER BY total_revenue DESC LIMIT 5;
+Sample output:
+    seller_ID  seller          city         orders_sold  total_revenue
+           14  Kevin Sanchez   Lafayette              8        2782.59
+           23  Grace Wilson    Lafayette              5        1888.42
+           11  Minh White      Baton Rouge            7        1567.01
+            2  Matthew Perez   Atlanta                5        1466.12
+           30  Barbara Perez   Atlanta                6        1310.21
+
+Query 3. Buyers with delivered orders who never wrote a review
+(EXISTS and NOT EXISTS subqueries) - a list for "rate your purchase" emails.
+    SELECT b.buyer_ID, CONCAT(b.first_name, ' ', b.last_name) AS buyer, b.email
+    FROM buyer b
+    WHERE EXISTS (SELECT 1 FROM orders o
+                  WHERE o.buyer_ID = b.buyer_ID AND o.status = 'Delivered')
+      AND NOT EXISTS (SELECT 1 FROM review r WHERE r.buyer_ID = b.buyer_ID)
+    ORDER BY b.buyer_ID;
+Sample output (7 rows):
+    buyer_ID  buyer              email
+           2  Elizabeth Garcia   elizabeth.garcia32@lsu.edu
+           6  Karen Jones        karen.jones36@outlook.com
+           8  Susan Harris       susan.harris38@icloud.com
+          12  Daniel Jones       daniel.jones42@lsu.edu
+          31  Nancy Jackson      nancy.jackson61@gmail.com
+          49  Charlotte Sanchez  charlotte.sanchez79@icloud.com
+          50  Olivia Wilson      olivia.wilson80@icloud.com
+
+Query 4. Paid orders that have not been shipped yet (LEFT JOIN ... IS NULL,
+DATEDIFF) - the sellers' to-do list, oldest first. The data was generated
+with "today" fixed at 2026-11-10, so the query uses that date.
+    SELECT o.order_ID, o.order_date, l.title,
+           CONCAT(s.first_name, ' ', s.last_name) AS seller, p.amount AS paid,
+           DATEDIFF('2026-11-10', o.order_date) AS days_waiting
+    FROM orders o
+    JOIN payment p ON p.order_ID = o.order_ID AND p.status = 'Completed'
+    JOIN listing l ON l.product_ID = o.product_ID
+    JOIN seller s ON s.seller_ID = l.seller_ID
+    LEFT JOIN shipment sh ON sh.order_ID = o.order_ID
+    WHERE sh.ship_ID IS NULL
+    ORDER BY days_waiting DESC;
+Sample output (first 8 of 30 rows):
+    order_ID  order_date  title                        seller           paid    days_waiting
+          70  2024-08-03  Dell Monitor 27in (Poor)     Matthew Perez    528.57           829
+          93  2025-11-10  Smash Bros (Like New)        Minh White        53.95           365
+           9  2025-12-07  Catan Board Game (Fair)      Camila Perez     222.92           338
+           2  2025-12-16  AirPods Pro (Good)           Joshua Miller    638.17           329
+         118  2026-01-03  Timberland Boots (Like New)  Sofia Moore       41.50           311
+          48  2026-01-09  Instant Pot (Poor)           Minh White       173.69           305
+          84  2026-01-15  Crock-Pot (Fair)             Lisa Benitez      52.31           299
+           6  2026-02-04  Jordan 1 Mid (New)           Andrew Martinez   94.23           279
+    ... (30 rows in total)
+
+Query 5. Sellers with an average rating of 4 or more and at least 3 reviews
+(GROUP BY with HAVING on aggregates).
+    SELECT s.seller_ID, CONCAT(s.first_name, ' ', s.last_name) AS seller,
+           COUNT(r.review_ID) AS reviews, ROUND(AVG(r.rating), 2) AS avg_rating
+    FROM seller s JOIN listing l ON l.seller_ID = s.seller_ID
+                  JOIN review r ON r.product_ID = l.product_ID
+    GROUP BY s.seller_ID, seller
+    HAVING COUNT(r.review_ID) >= 3 AND AVG(r.rating) >= 4
+    ORDER BY avg_rating DESC, reviews DESC;
+Sample output:
+    seller_ID  seller           reviews  avg_rating
+           20  Lisa Jones             4        5.00
+           13  Michael Taylor         3        4.67
+           14  Kevin Sanchez          3        4.33
+           15  Maria Broussard        3        4.00
+
+
+5. APPLICATION USER INTERFACES
+
+The interfaces are web pages built with Python (Flask) on top of MySQL. One
+command (python3 app/main.py) starts the site and opens the browser. The home
+page offers three interfaces, one per type of user: Seller, Buyer and
+Administrator. Each has a side menu, shows a green or red message after every
+action, and checks input in Python before it reaches the database, so wrong
+input shows a message instead of an error. A command-line version of the
+seller interface (app/seller_ui.py) is also included. All SQL is in the
+*_db.py files and uses parameterized queries (%s placeholders), which prevents
+SQL injection.
+
+(Optional extra figure if space allows: report/screenshots/01_home.png, the
+home page where the user chooses Shop, Sell or Admin.)
+
+5.1 Seller interface (sign in with ID or username and password, or sign up)
+- Listings [FIGURE 3: 02_seller_listings.png]: all of the seller's items with
+  status, price, stock and a photo thumbnail. Insert a new listing (with up to
+  8 photos), update the price of an active listing, delete a listing (refused
+  with a message if it already has orders or reviews, because of the foreign
+  keys).
+- Item page [FIGURE 4: 03_seller_item_photos.png]: photo gallery, details,
+  reviews and sales of one item. Edit every field of an active listing,
+  upload or delete photos (JPG/PNG/GIF/WebP, 5 MB max).
+- Orders [optional figure: 04_seller_orders.png]: paid orders waiting to ship.
+  Ship an order (carrier + tracking number: inserts a shipment and updates the
+  order in one transaction) and mark shipped orders delivered.
+- Profile [optional: 05_seller_profile.png]: update name, contact, address and
+  payout account (SSN and bank number shown masked); change password.
+
+5.2 Buyer interface (sign in or create an account)
+- Shop [FIGURE 5: 06_buyer_shop.png]: active items as cards with cover photo,
+  price, condition, seller and rating; search by keyword, filter by category
+  and price range, 15 items per page.
+- Item page [FIGURE 6: 07_buyer_item.png]: photos, details, seller and
+  reviews. Buy: choose quantity and payment method; inserts the order and the
+  payment and lowers the stock (marking the listing Sold at 0) in one
+  transaction.
+- Orders [optional: 08_buyer_orders.png]: each order with payment status and
+  shipment tracking; pay a pending order, cancel an order that has not
+  shipped (the payment is refunded and the stock returns).
+- Reviews [optional: 09_buyer_reviews.png]: insert, update and delete reviews,
+  allowed only for items whose order was delivered.
+- Profile: update contact information and address; change password.
+
+5.3 Administrator interface (pick your admin account + admin password)
+- Dashboard [FIGURE 7: 10_admin_dashboard.png]: revenue (last 30 days and all
+  time), open orders, number of users, a "needs attention" list (paid orders
+  not shipped after 3 days, unpaid orders, shipments not delivered after 14
+  days, removed listings), orders by status, sales by category, top sellers.
+- Orders [optional: 11_admin_orders.png, 12_admin_order.png]: every order,
+  filter by status, search; each order's page shows its payments, shipment
+  and review, and can cancel and refund an order that has not shipped.
+- Listings [optional: 13_admin_listings.png]: every listing; remove an item
+  from the shop (status Removed) or put it back.
+- Categories [FIGURE 8: 14_admin_categories.png]: insert, rename and delete
+  categories (deleting one that still has listings is refused).
+- Accounts [optional: 15_admin_accounts.png]: buyers and sellers with their
+  orders and money; delete an account that has no orders.
+- Activity: the admin_action log, which admin did what and when, filtered by
+  admin or by orders, listings and categories. Every insert, update and
+  delete above also inserts one admin_action row in the same transaction.
+
+
+6. PARTICIPATION
+
+Each member fills in their own row (these 2 points are graded individually).
+
+- Pablo (GitHub: [user]) - Tasks 1-4: database schema, data generation,
+   test queries, seller interface and main menu. Wrote database/schema.sql
+   (tables with PK, FK, NOT NULL, UNIQUE and CHECK constraints), the data
+   generator data/generate_data.py, the five test queries and their sample
+   output, the Flask application structure (main.py, db.py) and all seller
+   pages plus the command-line version. [edit]
+- Minh (GitHub: [user]) - Task 5: buyer interface. Browse and search, item
+   page, ordering with the payment transaction, orders (pay, cancel, track),
+   reviews (insert, update, delete), profile and sign-up. [edit]
+- Truong (GitHub: [user]) - Task 6: administrator interface. Dashboard and
+   reports, orders (cancel and refund), listings (remove and restore),
+   categories, accounts. [edit]
+- [Your name] (GitHub: [user]) - [your tasks]. [Describe your own
+   contribution, for example: listing photos feature, updated E-R and
+   relational schema diagrams, report, final testing and submission.]

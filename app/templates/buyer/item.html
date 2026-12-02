@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
+{% from "photos.html" import gallery %}
 {% block title %}{{ item.title }} · Resale Platform{% endblock %}
 
 {% block nav %}{% include "buyer/nav.html" %}{% endblock %}
@@ -11,6 +12,7 @@
 <div class="item">
   <div class="item-main">
     <section class="panel">
+      {{ gallery(photos, item.title) }}
       <div class="item-path">{{ item.category }}, item #{{ item.product_ID }}</div>
       <h1 class="item-title">{{ item.title }}</h1>
 

@@ -16,16 +16,34 @@ import secrets
 import threading
 import webbrowser
 
-from flask import Flask, render_template, session
+from flask import Flask, render_template, session, flash, redirect, request, url_for
 
 from admin_gui import admin_bp
 from seller_gui import seller_bp
 from seller_db import get_seller_name
 from buyer_gui import buyer_bp
 from buyer_db import get_buyer_name
+from photo_db import ensure_table, MAX_PHOTOS
+from photos import MAX_FILE_BYTES
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)   # signs the session cookie and flash() messages
+
+# Biggest upload Flask accepts: every photo a listing can have, plus the form fields
+app.config["MAX_CONTENT_LENGTH"] = MAX_PHOTOS * MAX_FILE_BYTES + 1024 * 1024
+
+
+@app.errorhandler(413)
+def upload_too_big(error):
+    flash(f"That upload is too big. Each photo can be up to {MAX_FILE_BYTES // (1024 * 1024)} MB.", "error")
+    return redirect(request.referrer or url_for("home"))
+
+
+# Databases created before photos were added don't have the listing_photo table yet
+try:
+    ensure_table()
+except Exception as error:                      # e.g. MySQL not running: pages will show the real error
+    print("Could not check the listing_photo table:", error)
 
 # ---- Plug in each group of pages ----
 app.register_blueprint(admin_bp)

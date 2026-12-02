@@ -152,12 +152,12 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 
 | # | Section | Points | Status |
 |---|---|---|---|
-| 1 | Description of the enterprise: background, how it operates, why it needs a database | 2 | ⬜ |
-| 2 | E-R diagram (can be split into sub-diagrams; clear names) | 2.5 | ✅ diagram done |
-| 3 | Relational schemas, with a brief explanation of each | 2 | ✅ schemas done |
-| 4 | Test queries (up to 5) **with sample output** | 2 | ⬜ |
-| 5 | Application user interfaces **with illustrations (screenshots)** and what the user can do | 2 | ⬜ |
-| 6 | Participation: each member and their tasks (**graded individually**) | 2 | ⬜ |
+| 1 | Description of the enterprise: background, how it operates, why it needs a database | 2 | 🟡 drafted in `report/Project_Report.txt` |
+| 2 | E-R diagram (can be split into sub-diagrams; clear names) | 2.5 | ✅ `docs/ER_Diagram.*` (11 entities, matches schema.sql) |
+| 3 | Relational schemas, with a brief explanation of each | 2 | ✅ `docs/Relational_Schema.*` + drafted text |
+| 4 | Test queries (up to 5) **with sample output** | 2 | 🟡 drafted (output verified against MySQL 8.4) |
+| 5 | Application user interfaces **with illustrations (screenshots)** and what the user can do | 2 | 🟡 drafted; screenshots in `report/screenshots/` |
+| 6 | Participation: each member and their tasks (**graded individually**) | 2 | ⬜ each member fills in their own row |
 
 ### 2. Code — one ZIP (12.5 pts)
 
@@ -167,7 +167,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 | 2 | Data in the database (synthetic is fine) **+ the script that generated it** | 3 | ✅ `data/generate_data.py` → `database/data.sql` |
 | 3 | 5 test queries in an **executable file** | 2 | ✅ `queries/test_queries.sql` + `sample_output.txt` |
 | 4 | Application user interface code (CLI is accepted) — input, update, delete | 2.5 | ✅ Seller (web + CLI), Buyer and Admin |
-| 5 | README with **detailed instructions** to run everything | 2 | 🟡 run steps written below; final check in Task 7 |
+| 5 | README with **detailed instructions** to run everything | 2 | ✅ followed from zero on a clean Linux/MySQL 8.4 setup (Dec 1): every step works |
 
 > ⚠️ "If we are unable to run your code, you will only be partially graded." Everything must run on a clean computer with **only MySQL and Python installed**, following the README.
 
@@ -183,7 +183,8 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 - **Code layers:** SQL lives only in the `*_db.py` files (`seller_db.py`, …): functions receive values and `return` results, with no `input()`/`print()`. The `*_gui.py` files only read forms, call those functions and choose which page/message to show. HTML goes in `app/templates/<role>/`, styles in `app/static/style.css`.
 - **Passwords:** stored only as a SHA-256 hash (`password_hash`). Test password of every user: `password-<their ID>` (see [Test accounts](#test-accounts)).
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
-- **Design is frozen:** the 10 tables in [docs/relational_schemas.md](docs/relational_schemas.md). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together.
+- **Design is frozen:** the 11 tables in [docs/relational_schemas.md](docs/relational_schemas.md): the original 8, `listing_photo` (item photos), and `admin` + `admin_action` (who the administrators are and every change they make). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together. The diagrams are in `docs/ER_Diagram.*` and `docs/Relational_Schema.*` (SVG source, PNG, PDF).
+- **Photos:** image files go in `app/static/uploads/` (ignored by Git; created on the first upload). Only JPG, PNG, GIF and WebP, up to 5 MB each and 8 per listing; each file gets a random name. If your database was created before photos existed, the app creates the `listing_photo` table by itself when it starts.
 
 ---
 
@@ -206,6 +207,9 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 │   ├── seller_db.py       ← seller SQL (data layer)
 │   ├── seller_gui.py      ← seller web pages (Flask Blueprint)
 │   ├── seller_ui.py       ← seller command-line version (backup)
+│   ├── buyer_db.py, buyer_gui.py, admin_db.py, admin_gui.py  ← buyer and admin pages
+│   ├── photo_db.py        ← listing photo SQL (listing_photo table)
+│   ├── photos.py          ← checks and saves uploaded photo files (static/uploads/)
 │   ├── templates/         ← HTML: base.html, home.html, seller/…
 │   └── static/            ← style.css (design) and fonts/ (Geist, works offline)
 └── report/                ← report drafts, screenshots, final PDF
@@ -289,8 +293,8 @@ mysql -u root -p < database/schema.sql
 mysql -u root -p resale_platform < database/data.sql
 ```
 
-- `schema.sql` deletes any old `resale_platform` database and creates the 10 tables with all their constraints.
-- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews, 3 admins and 17 admin actions.
+- `schema.sql` deletes any old `resale_platform` database and creates the 11 tables with all their constraints.
+- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews, 3 admins and 17 admin actions. (`listing_photo` starts empty: sellers add photos from the website.)
 
 > **Windows PowerShell** does not support `<`. Use **Command Prompt (cmd)**, or in PowerShell write: `Get-Content database/schema.sql | mysql -u root -p`
 
@@ -327,8 +331,8 @@ The Terminal shows `Running on http://127.0.0.1:5001` and your **browser opens b
 
 | Page | What the seller can do | Database actions |
 |---|---|---|
-| **Listings** | See all their items; **add** a new listing; **change the price** of an active item; **delete** an item | `SELECT`, `INSERT`, `UPDATE`, `DELETE` on `listing` |
-| **Item page** (click a title) | See every detail (description, date posted, category); **edit** the listing; read the **reviews** of that item; see its **sales** | `SELECT` with `JOIN`s; `UPDATE listing` |
+| **Listings** | See all their items (with a thumbnail of each one's cover photo); **add** a new listing, optionally with up to 8 **photos**; **change the price** of an active item; **delete** an item | `SELECT`, `INSERT`, `UPDATE`, `DELETE` on `listing`; `INSERT listing_photo` |
+| **Item page** (click a title) | See every detail (photos, description, date posted, category); **edit** the listing; **upload or delete photos**; read the **reviews** of that item; see its **sales** | `SELECT` with `JOIN`s; `UPDATE listing`; `INSERT` / `DELETE listing_photo` |
 | **Orders** | See paid orders waiting to ship and **ship them** (carrier + tracking number); **mark shipped orders delivered**; order history with payment status | `INSERT shipment` + `UPDATE orders` in one transaction |
 | **Profile** | See and **update** their information (name, username, email, phone, address, payout account); **change password**. SSN and bank account are shown masked | `UPDATE seller` |
 
@@ -367,7 +371,7 @@ python3 app/seller_ui.py
 py app\seller_ui.py
 ```
 
-Enter a seller ID, then use the menu: 1) Add listing 2) View my listings 3) Update price 4) Delete listing 5) Exit.
+Sign in with a seller ID (or username) and password (e.g. **11** / `password-11`), then use the menu: 1) Add listing 2) View my listings 3) Update price 4) Delete listing 5) Exit.
 
 ### If something goes wrong
 

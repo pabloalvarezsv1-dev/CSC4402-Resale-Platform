@@ -112,6 +112,10 @@ def get_categories():
 
 # Browse / search
 
+# The file name of a listing's first photo (NULL when it has none), for the item cards
+COVER_PHOTO = ("(SELECT ph.filename FROM listing_photo ph WHERE ph.product_ID = l.product_ID "
+               " ORDER BY ph.photo_ID LIMIT 1) AS photo")
+
 
 def search_listings(keyword=None, category_id=None, sort="newest", min_price=None, max_price=None):
     """Return the items a buyer can buy (Active, quantity > 0) as dictionaries.
@@ -128,7 +132,8 @@ def search_listings(keyword=None, category_id=None, sort="newest", min_price=Non
         "SELECT l.product_ID, l.title, l.price, l.`condition`, l.quantity, "
         "       l.date_posted, c.name AS category, "
         "       s.first_name AS seller_first, s.last_name AS seller_last, "
-        "       AVG(r.rating) AS avg_rating, COUNT(r.review_ID) AS review_count "
+        "       AVG(r.rating) AS avg_rating, COUNT(r.review_ID) AS review_count, "
+        f"      {COVER_PHOTO} "
         "FROM listing l "
         "JOIN category c ON c.category_ID = l.category_ID "
         "JOIN seller s   ON s.seller_ID = l.seller_ID "
@@ -240,7 +245,8 @@ def get_seller_items(seller_id):
     cursor.execute(
         "SELECT l.product_ID, l.title, l.price, l.`condition`, l.quantity, "
         "       l.date_posted, c.name AS category, "
-        "       AVG(r.rating) AS avg_rating, COUNT(r.review_ID) AS review_count "
+        "       AVG(r.rating) AS avg_rating, COUNT(r.review_ID) AS review_count, "
+        f"      {COVER_PHOTO} "
         "FROM listing l "
         "JOIN category c ON c.category_ID = l.category_ID "
         "LEFT JOIN review r ON r.product_ID = l.product_ID "

@@ -1,0 +1,51 @@
+{# Listing photos, shared by the seller, buyer and admin pages.
+   Use: {% from "photos.html" import gallery, cover %}
+     gallery(photos, alt)        big photo + clickable thumbnails (item pages)
+     cover(filename, alt)        one photo for an item card (or a placeholder) #}
+{% from "icons.html" import icon %}
+
+{% macro photo_url(filename) -%}
+{{ url_for('static', filename='uploads/' ~ filename) }}
+{%- endmacro %}
+
+{% macro gallery(photos, alt) -%}
+{% if photos %}
+<div class="gallery">
+  <div class="gallery-main">
+    <img src="{{ photo_url(photos[0].filename) }}" alt="{{ alt }}" class="gallery-big">
+  </div>
+  {% if photos|length > 1 %}
+  <div class="gallery-thumbs">
+    {% for p in photos %}
+    <button type="button" class="thumb{{ ' on' if loop.first }}" data-src="{{ photo_url(p.filename) }}"
+            aria-label="Show photo {{ loop.index }} of {{ photos|length }}">
+      <img src="{{ photo_url(p.filename) }}" alt="" loading="lazy">
+    </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+<script>
+  // Clicking a thumbnail shows that photo in the big frame
+  document.querySelectorAll(".gallery").forEach(function (gallery) {
+    var big = gallery.querySelector(".gallery-big");
+    gallery.querySelectorAll(".thumb").forEach(function (thumb) {
+      thumb.addEventListener("click", function () {
+        big.src = thumb.dataset.src;
+        gallery.querySelectorAll(".thumb").forEach(function (t) { t.classList.remove("on"); });
+        thumb.classList.add("on");
+      });
+    });
+  });
+</script>
+{% else %}
+<div class="gallery"><div class="gallery-main no-photo">{{ icon("image") }}<span>No photos</span></div></div>
+{% endif %}
+{%- endmacro %}
+
+{% macro cover(filename, alt) -%}
+<span class="product-photo{{ ' no-photo' if not filename }}">
+  {%- if filename %}<img src="{{ photo_url(filename) }}" alt="{{ alt }}" loading="lazy">
+  {%- else %}{{ icon("image") }}{% endif -%}
+</span>
+{%- endmacro %}

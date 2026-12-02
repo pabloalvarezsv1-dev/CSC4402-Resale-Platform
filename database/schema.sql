@@ -1,6 +1,6 @@
 -- =====================================================================
 -- CSC 4402 Project — Resale Platform
--- schema.sql: creates the database and its 10 tables (MySQL 8.4)
+-- schema.sql: creates the database and its 11 tables (MySQL 8.4)
 --
 -- Run:  mysql -u root -p < database/schema.sql
 --
@@ -14,8 +14,9 @@
 --   6. payment    -> orders
 --   7. shipment   -> orders
 --   8. review     -> buyer, listing
---   9. admin      (no FKs)
---  10. admin_action -> admin, orders, listing, category
+--   9. listing_photo -> listing   (item photos)
+--  10. admin      (no FKs)
+--  11. admin_action -> admin, orders, listing, category
 -- =====================================================================
 
 DROP DATABASE IF EXISTS resale_platform;
@@ -178,7 +179,23 @@ CREATE TABLE review (
 
 
 -- ---------------------------------------------------------------------
--- 9. admin: the people who run the platform
+-- 9. listing_photo: photos a seller uploads for a listing
+--    The image files are in app/static/uploads/; only the name is stored.
+--    ON DELETE CASCADE: deleting a listing deletes its photo rows too.
+--    (The app also creates this table on startup if it's missing.)
+-- ---------------------------------------------------------------------
+CREATE TABLE listing_photo (
+    photo_ID         INT AUTO_INCREMENT PRIMARY KEY,
+    product_ID       INT          NOT NULL,
+    filename         VARCHAR(100) NOT NULL UNIQUE,
+    uploaded_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_photo_listing FOREIGN KEY (product_ID)
+        REFERENCES listing(product_ID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+-- ---------------------------------------------------------------------
+-- 10. admin: the people who run the platform
 --    They sign in to the admin pages (shared password in app/config.py)
 --    and choose who they are; every change they make is saved in
 --    admin_action.
@@ -192,7 +209,7 @@ CREATE TABLE admin (
 
 
 -- ---------------------------------------------------------------------
--- 10. admin_action: log of every change an admin made
+-- 11. admin_action: log of every change an admin made
 --    E-R: performs  (many actions -> one admin, total on admin_action)
 --         manage    (many actions -> one order,    optional)
 --         supervise (many actions -> one listing,  optional)

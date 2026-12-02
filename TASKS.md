@@ -32,9 +32,10 @@ Task 9: Report part B (after Tasks 3–6)
 | 4. Seller interface + main menu ✅ (PR #16) | Pablo | Fri Nov 21 | 1 |
 | 5. Buyer interface ✅ (PR #18, sign-up added later) | Minh | Fri Nov 21 | 1, 4 (helper) |
 | 6. Admin interface ✅ (PR #23, multi-page admin added later) | Truong | Fri Nov 21 | 1, 4 (helper) |
-| 7. README + final test + ZIP | _ | Wed Nov 26 | 1–6 |
-| 8. Report part A | _ | Mon Nov 24 | — |
-| 9. Report part B + final PDF | _ | Sat Nov 29 | 3–8 |
+| 7. README + final test + ZIP 🟡 (ZIP built in `submission/`, tested from zero) | _ | Wed Nov 26 | 1–6 |
+| 8. Report part A 🟡 (draft in `report/Project_Report.txt`) | _ | Mon Nov 24 | — |
+| 9. Report part B + final PDF 🟡 (draft + screenshots; PDF still to build) | _ | Sat Nov 29 | 3–8 |
+| Extra: listing photos + updated diagrams ✅ | _ | Dec 1 | 1, 4 |
 | **Submit on Gradescope** | everyone checks | **Sun Nov 30** | all |
 
 Thanksgiving is Thu Nov 27: try to have the code finished before it.
@@ -136,7 +137,7 @@ Done when:
 - [x] Insert, update and delete all work and the change is visible in the database
 - [x] Wrong input shows a message, it does not crash
 - [x] The Buyer card on the home page works (Blueprint registered in `main.py`)
-- [ ] Screenshots of each page saved in `report/screenshots/`
+- [x] Screenshots of each page saved in `report/screenshots/`
 
 Added later: buyers can create an account and sign in with their ID or username.
 

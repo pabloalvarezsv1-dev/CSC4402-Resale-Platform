@@ -37,10 +37,14 @@ def view_my_listings(seller_id):
 
 
 def add_listing(seller_id):
-    title = input("Enter product title: ")
-    
     while True:
-        price = float(input("Enter product price: "))
+        title = input("Enter product title: ").strip()
+        if 0 < len(title) <= 100:
+            break
+        print("Title is required (up to 100 characters).")
+
+    while True:
+        price = ask_float("Enter product price: ")
         if price > 0:
             break
         else:
@@ -54,7 +58,7 @@ def add_listing(seller_id):
     print("5. Poor")
     
     while True:
-        condition_key = int(input())
+        condition_key = ask_int("")
         if condition_key in [1, 2, 3, 4, 5]:
             break
         else:
@@ -145,8 +149,18 @@ def delete_listing(seller_id):
     
     
 if __name__ == "__main__":
-    seller_id = ask_int("Enter your seller ID: ")
-    
+    from getpass import getpass
+    from seller_db import login_seller
+
+    # Same sign-in as the web page: seller ID (or username) + password ("password-<ID>" for test accounts)
+    while True:
+        login = input("Seller ID or username: ").strip()
+        seller_id = login_seller(login, getpass("Password: ")) if login else None
+        if seller_id is not None:
+            break
+        print("Wrong seller ID / username or password.\n")
+    print(f"\nSigned in as seller #{seller_id}.\n")
+
     while True:
         path = ask_int("Enter your choice (1. Add Listing, 2. View My Listings, 3. Update Price, 4. Delete Listing, 5. Exit): ")
         if path == 1:

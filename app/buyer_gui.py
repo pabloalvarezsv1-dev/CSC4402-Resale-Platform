@@ -8,6 +8,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 
 from seller_gui import read_account_fields      # same name/contact/address checks as sellers
 from seller_db import get_rating_summary        # a seller's average rating and number of reviews
+from photo_db import get_photos
 from buyer_db import (
     get_seller_public,
     get_seller_items,
@@ -257,6 +258,7 @@ def item_page(product_id):
     return render_template(
         "buyer/item.html",
         item=item,
+        photos=get_photos(product_id),
         reviews=reviews,
         average=average,
         methods=PAYMENT_METHODS,

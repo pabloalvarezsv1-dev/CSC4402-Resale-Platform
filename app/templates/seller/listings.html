@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
+{% from "photos.html" import photo_url %}
 {% block title %}My listings · Resale Platform{% endblock %}
 
 {% block nav %}{% include "seller/nav.html" %}{% endblock %}
@@ -54,8 +55,17 @@
       {% for product_id, title, price, quantity, status in rows %}
       <tr>
         <td>
-          <a class="title-link" href="{{ url_for('seller.listing_page', product_id=product_id) }}">{{ title }}</a>
-          <span class="sub">Item #{{ product_id }}</span>
+          <div class="item-cell">
+            <a class="thumb-sm{{ ' no-photo' if product_id not in covers }}" href="{{ url_for('seller.listing_page', product_id=product_id) }}#photos"
+               title="{{ 'Photos' if product_id in covers else 'Add photos' }}">
+              {%- if product_id in covers %}<img src="{{ photo_url(covers[product_id]) }}" alt="" loading="lazy">
+              {%- else %}{{ icon("image") }}{% endif -%}
+            </a>
+            <div>
+              <a class="title-link" href="{{ url_for('seller.listing_page', product_id=product_id) }}">{{ title }}</a>
+              <span class="sub">Item #{{ product_id }}</span>
+            </div>
+          </div>
         </td>
         <td><span class="badge {{ status|lower }}">{{ status }}</span></td>
         <td class="num nowrap">${{ "%.2f"|format(price) }}</td>
@@ -86,7 +96,7 @@
 
 <section class="panel" id="new-listing">
   <h2>New listing</h2>
-  <form class="grid" action="{{ url_for('seller.add') }}" method="post">
+  <form class="grid" action="{{ url_for('seller.add') }}" method="post" enctype="multipart/form-data">
     <label class="span2">Title
       <input name="title" type="text" maxlength="100" placeholder="What are you selling?" required>
     </label>
@@ -117,6 +127,10 @@
 
     <label class="wide"><span>Description <span class="optional">(optional)</span></span>
       <textarea name="description" rows="3" placeholder="Size, model, what's included, any flaws"></textarea>
+    </label>
+
+    <label class="wide"><span>Photos <span class="optional">(optional, up to {{ max_photos }}: JPG, PNG, GIF or WebP, 5 MB each)</span></span>
+      <input name="photos" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
     </label>
 
     <div class="wide actions">

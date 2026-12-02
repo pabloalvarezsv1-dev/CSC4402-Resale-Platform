@@ -421,6 +421,20 @@ tr.row-link { cursor: pointer; }
 .timeline li.cancelled { color: var(--red); }
 .timeline li.cancelled .tl-dot { background: var(--red); border-color: var(--red); }
 
+/* ---------- Activity log (admin_action) ---------- */
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: none; padding-top: 0; }
+.log li > div { flex: 1; min-width: 0; }
+.log strong { display: block; font-weight: 500; font-size: 14.5px; }
+.log li > div span { display: block; font-family: var(--mono); font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.log-links { display: flex; gap: 10px; font-size: 13px; white-space: nowrap; }
+.log-links a { color: var(--text-2); text-decoration: none; }
+.log-links a:hover { color: var(--text); text-decoration: underline; }
+a.stat-link { text-decoration: none; color: var(--text); }
+a.stat-link:hover { border-color: var(--line-2); }
+a.stat-link.on { border-color: var(--text-2); }
+
 /* ---------- Small screens ---------- */
 @media (max-width: 1000px) {
   .item { grid-template-columns: minmax(0, 1fr); }

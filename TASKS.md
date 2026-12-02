@@ -43,7 +43,7 @@ Thanksgiving is Thu Nov 27: try to have the code finished before it.
 
 ## Task 1 — Database schema (`database/`)
 
-**Goal:** create the 8 tables in MySQL with all their constraints. Worth 3 points.
+**Goal:** create the 10 tables in MySQL with all their constraints. Worth 3 points.
 
 Steps:
 1. Create `database/schema.sql`. It starts with:
@@ -52,11 +52,11 @@ Steps:
    CREATE DATABASE resale_platform;
    USE resale_platform;
    ```
-2. Then one `CREATE TABLE` per table in [docs/relational_schemas.md](docs/relational_schemas.md), in this order (a table must exist before another points to it): `seller`, `buyer`, `category`, `listing`, `orders`, `payment`, `shipment`, `review`. End each one with `ENGINE=InnoDB`.
+2. Then one `CREATE TABLE` per table in [docs/relational_schemas.md](docs/relational_schemas.md), in this order (a table must exist before another points to it): `seller`, `buyer`, `category`, `listing`, `orders`, `payment`, `shipment`, `review`, `admin`, `admin_action`. End each one with `ENGINE=InnoDB`.
 3. For every table add:
    - `PRIMARY KEY` — IDs as `INT AUTO_INCREMENT PRIMARY KEY`.
    - `FOREIGN KEY (...) REFERENCES ...` for every FK.
-   - `NOT NULL` on columns that must always have a value (names, prices, dates, every FK because participation is total).
+   - `NOT NULL` on columns that must always have a value (names, prices, dates, every FK where participation is total). The three optional FKs of `admin_action` (order_ID, product_ID, category_ID) allow NULL and use `ON DELETE SET NULL`.
    - `UNIQUE` on `username` and `email` in `seller` and `buyer`.
    - `CHECK` rules, for example: `price > 0`, `quantity >= 0`, `rating BETWEEN 1 AND 5`, `status IN (...)`.
    - Good types: `DECIMAL(10,2)` for money, `DATE` for dates, `VARCHAR(n)` for text, `CHAR(2)` for state.
@@ -171,7 +171,7 @@ Done when:
 Steps:
 1. **Enterprise description** (2 pts): background of the resale platform, how it operates (sellers post, buyers order, payments, shipping, reviews), and why it needs a database (many users, thousands of items, keeping orders/payments consistent).
 2. **E-R diagram** (2.5 pts): insert `docs/ER_Diagram.pdf` (split into sub-diagrams if it is too small to read on the page) + one paragraph on the main relationships.
-3. **Relational schemas** (2 pts): the 8 schemas with a one-sentence explanation each (from `docs/relational_schemas.md`).
+3. **Relational schemas** (2 pts): the 10 schemas with a one-sentence explanation each (from `docs/relational_schemas.md`).
 
 ## Task 9 — Report part B + final PDF
 

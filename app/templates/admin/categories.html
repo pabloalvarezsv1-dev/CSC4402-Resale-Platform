@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
-{% from "admin/macros.html" import token, usd with context %}
+{% from "admin/macros.html" import token, usd, action_list with context %}
 {% block title %}Categories · Admin · Resale Platform{% endblock %}
 {% block nav %}{% include "admin/nav.html" %}{% endblock %}
 {% block crumb %}{{ icon("layers") }} <strong>Categories</strong>{% endblock %}
@@ -54,6 +54,10 @@
         <label>Name <input name="name" maxlength="50" required></label>
         <button class="btn primary block" name="action" value="add">{{ icon("plus") }} Add category</button>
       </form>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Recent changes</h2><a class="small muted" href="{{ url_for('admin.activity', kind='categories') }}">All</a></div>
+      {{ action_list(history) }}
     </section>
   </aside>
 </div>

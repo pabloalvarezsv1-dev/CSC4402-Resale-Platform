@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
-{% from "admin/macros.html" import usd, date, order_row, order_head with context %}
+{% from "admin/macros.html" import usd, date, order_row, order_head, action_list with context %}
 {% block title %}Dashboard · Admin · Resale Platform{% endblock %}
 {% block nav %}{% include "admin/nav.html" %}{% endblock %}
 {% block crumb %}{{ icon("grid") }} <strong>Dashboard</strong>{% endblock %}
@@ -157,4 +157,8 @@
     </table>
   </section>
 </div>
+<section class="panel">
+  <div class="panel-head"><h2>Recent admin activity</h2><a class="small muted" href="{{ url_for('admin.activity') }}">All activity</a></div>
+  {{ action_list(activity) }}
+</section>
 {% endblock %}

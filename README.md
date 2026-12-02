@@ -184,7 +184,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 - **Passwords:** stored only as a SHA-256 hash (`password_hash`). Test password of every user: `password-<their ID>` (see [Test accounts](#test-accounts)).
 - **Names:** `snake_case` for tables, columns, files and functions. The order table is `orders` (because `ORDER` is a reserved SQL word).
 - **Design is frozen:** the 11 tables in [docs/relational_schemas.md](docs/relational_schemas.md): the original 8, `listing_photo` (item photos), and `admin` + `admin_action` (who the administrators are and every change they make). Any change must be agreed by the team first, and then the E-R diagram, the schemas doc and `schema.sql` are updated together. The diagrams are in `docs/ER_Diagram.*` and `docs/Relational_Schema.*` (SVG source, PNG, PDF).
-- **Photos:** image files go in `app/static/uploads/` (ignored by Git; created on the first upload). Only JPG, PNG, GIF and WebP, up to 5 MB each and 8 per listing; each file gets a random name. If your database was created before photos existed, the app creates the `listing_photo` table by itself when it starts.
+- **Photos:** image files go in `app/static/uploads/` (ignored by Git; created when the app starts). The sample data gives every listing one photo from `data/sample_photos/` (70 free Unsplash photos, one per kind of product; credits in `data/sample_photos/CREDITS.md`); the app copies them into `uploads/` the first time it runs. Only JPG, PNG, GIF and WebP, up to 5 MB each and 8 per listing; each file gets a random name. If your database was created before photos existed, the app creates the `listing_photo` table by itself when it starts.
 
 ---
 
@@ -198,7 +198,7 @@ The project is worth **25 points**: 12.5 for the report and 12.5 for the code.
 ├── requirements.txt       ← mysql-connector-python, flask
 ├── docs/                  ← E-R diagram, relational schemas
 ├── database/              ← schema.sql (CREATE TABLE) + data.sql (INSERTs)
-├── data/                  ← generate_data.py (writes database/data.sql)
+├── data/                  ← generate_data.py (writes database/data.sql) + sample_photos/ (70 product photos)
 ├── queries/               ← test_queries.sql + sample_output.txt
 ├── app/                   ← the application (see app/README.md)
 │   ├── main.py            ← START HERE: web app + home page
@@ -294,7 +294,7 @@ mysql -u root -p resale_platform < database/data.sql
 ```
 
 - `schema.sql` deletes any old `resale_platform` database and creates the 11 tables with all their constraints.
-- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews, 3 admins and 17 admin actions. (`listing_photo` starts empty: sellers add photos from the website.)
+- `data.sql` inserts the synthetic data: 30 sellers, 50 buyers, 10 categories, 300 listings, 150 orders, 165 payments, 92 shipments, 51 reviews, 3 admins, 17 admin actions and 300 listing photos (one sample photo per listing, from `data/sample_photos/`).
 
 > **Windows PowerShell** does not support `<`. Use **Command Prompt (cmd)**, or in PowerShell write: `Get-Content database/schema.sql | mysql -u root -p`
 

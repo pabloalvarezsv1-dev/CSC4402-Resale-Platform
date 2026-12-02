@@ -24,7 +24,7 @@ Browser ──▶ main.py ──▶ seller_gui.py ──▶ seller_db.py ──�
 | `seller_db.py`, `buyer_db.py`, `admin_db.py` | Every SQL statement each role needs. No `input()` / `print()`: functions get values as parameters and `return` the result. |
 | `seller_gui.py`, `buyer_gui.py`, `admin_gui.py` | The pages of each role (Flask **Blueprints** `seller`, `buyer`, `admin`; URLs under `/seller`, `/buyer`, `/admin`). |
 | `photo_db.py` | SQL for the `listing_photo` table (add, list and delete a listing's photos; creates the table if an old database doesn't have it). |
-| `photos.py` | Checks uploaded image files (JPG, PNG, GIF or WebP, up to 5 MB, 8 per listing), saves them with a random name in `static/uploads/` and deletes them. |
+| `photos.py` | Checks uploaded image files (JPG, PNG, GIF or WebP, up to 5 MB, 8 per listing), saves them with a random name in `static/uploads/` and deletes them; copies the sample photos from `data/sample_photos/` on startup. |
 | `seller_ui.py` | Command-line version of the seller interface (backup, runs on its own). |
 | `templates/base.html` | Side menu + flash messages; every page extends it. |
 | `templates/home.html` | Home page with the Shop / Sell / Admin cards. |
@@ -33,7 +33,7 @@ Browser ──▶ main.py ──▶ seller_gui.py ──▶ seller_db.py ──�
 | `templates/seller/`, `templates/buyer/`, `templates/admin/` | The HTML of each role. `nav.html` in each folder is its side menu. |
 | `static/style.css` | All the design. Colors and sizes are variables at the top (`--green`, `--card`, …). |
 | `static/fonts/` | Geist fonts (OFL license), stored here so the pages look right without internet. |
-| `static/uploads/` | Photos sellers upload (created on the first upload; ignored by Git and not in the ZIP). |
+| `static/uploads/` | Listing photos: the sample photos the app copies from `data/sample_photos/` when it starts, plus the ones sellers upload (ignored by Git). |
 
 ## Adding a page
 

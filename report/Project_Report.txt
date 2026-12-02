@@ -325,12 +325,11 @@ Contributions as recorded in the GitHub history. Each member checks their row.
    instructions; merging the team's work.
 - Minh Nguyen (Minh240103): buyer interface (shop, search, item page,
    ordering with the payment transaction, orders, reviews, profile); shop
-   pagination, price filter and seller page; E-R and relational schema
-   diagrams.
+   pagination, price filter and seller page; final E-R and relational
+   schema diagrams.
 - Truong An Nguyen (TruongAnNguyen0607): first version of the administrator
    interface (dashboard, orders, listings, categories, accounts); E-R
    diagram and relational schema updates for the administrator entities.
 - Brandon Braswell (brandonbraswell): listing photos feature (listing_photo
-   table, upload and gallery on seller, buyer and admin pages); final E-R and
-   relational schema diagrams; report draft and screenshots; testing of the
-   submission ZIP.
+   table, upload and gallery on seller, buyer and admin pages); report draft
+   and screenshots; testing of the submission ZIP.

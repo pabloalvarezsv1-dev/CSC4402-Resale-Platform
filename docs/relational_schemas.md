@@ -19,6 +19,8 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 | 6 | **payment**(<u>pay_ID</u>, pay_date, amount, method, status, order_ID) | PK: pay_ID · FK: order_ID → orders | Payments for an order (an order can have retries) |
 | 7 | **shipment**(<u>ship_ID</u>, ship_date, carrier, tracking_number, delivery_date, order_ID) | PK: ship_ID · FK: order_ID → orders | Shipments of an order |
 | 8 | **review**(<u>review_ID</u>, rating, review_date, comment, buyer_ID, product_ID) | PK: review_ID · FK: buyer_ID → buyer · FK: product_ID → listing | A buyer's review of an item |
+| 9 | **admin**(<u>admin_ID</u>, name, role) | PK: admin_ID | The people who run the platform (role: Super Admin, Moderator or Support) |
+| 10 | **admin_action**(<u>action_ID</u>, action, action_date, admin_ID, order_ID, product_ID, category_ID) | PK: action_ID · FK: admin_ID → admin · FK: order_ID → orders · FK: product_ID → listing · FK: category_ID → category | Log of every change an admin made. order_ID, product_ID and category_ID are NULL when the action isn't about that kind of record |
 
 ## Relationships → foreign keys
 
@@ -32,9 +34,15 @@ Converted from the [E-R diagram](ER_Diagram.png) with the textbook rules:
 | ships | many shipments → one order (total on shipment) | `shipment.order_ID` |
 | writes | many reviews → one buyer (total on review) | `review.buyer_ID` |
 | about | many reviews → one listing (total on review) | `review.product_ID` |
+| performs | many admin actions → one admin (total on admin_action) | `admin_action.admin_ID` (NOT NULL) |
+| manage | many admin actions → one order (partial) | `admin_action.order_ID` (NULL allowed, ON DELETE SET NULL) |
+| supervise | many admin actions → one listing (partial) | `admin_action.product_ID` (NULL allowed, ON DELETE SET NULL) |
+| edits | many admin actions → one category (partial) | `admin_action.category_ID` (NULL allowed, ON DELETE SET NULL) |
 
 ## Normalization
 
-In every table all non-key columns depend only on the primary key, so all 8 tables are in **BCNF**.
+In every table all non-key columns depend only on the primary key, so all 10 tables are in **BCNF**.
 
 ![Relational schema diagram](Relational_Schema.png)
+
+PDF versions: [E-R diagram](ER_Diagram.pdf) · [Relational schema](Relational_Schema.pdf)

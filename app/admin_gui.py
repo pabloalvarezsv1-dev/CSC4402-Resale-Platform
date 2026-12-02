@@ -29,13 +29,20 @@ def protect():
 def login():
     if session.get("admin_id"):
         return redirect(url_for("admin.dashboard"))
+    admins = admin_db.list_admins()
     if request.method == "POST":
         password = getattr(config, "ADMIN_PASSWORD", "")
-        if password and hmac.compare_digest(password.encode(), request.form.get("password", "").encode()):
-            session["admin_id"] = 1
+        chosen = admin_db.get_admin(request.form.get("admin_id", type=int) or 0)
+        if not password:
+            flash("Set ADMIN_PASSWORD in app/config.py first.", "error")
+        elif chosen is None:
+            flash("Choose who you are.", "error")
+        elif hmac.compare_digest(password.encode(), request.form.get("password", "").encode()):
+            session["admin_id"] = chosen["admin_ID"]      # every change is logged under this admin
             return redirect(url_for("admin.dashboard"))
-        flash("Incorrect password." if password else "Set ADMIN_PASSWORD in app/config.py first.", "error")
-    return render_template("admin/login.html")
+        else:
+            flash("Incorrect password.", "error")
+    return render_template("admin/login.html", admins=admins)
 
 
 @admin_bp.get("/logout")
@@ -56,7 +63,12 @@ def side_counts():
     """Numbers next to the links in the admin side menu."""
     if not session.get("admin_id") or request.endpoint == "admin.login":
         return {}
-    return {"side": admin_db.counts()}
+    return {"side": admin_db.counts(), "me": admin_db.get_admin(session["admin_id"])}
+
+
+def me():
+    """The admin_ID of the admin who is signed in (saved at login)."""
+    return session["admin_id"]
 
 
 def run(action, success_message):
@@ -96,7 +108,8 @@ def order(order_id):
     if found is None:
         flash(f"Order #{order_id} was not found.", "error")
         return redirect(url_for("admin.orders"))
-    return render_template("admin/order.html", page="orders", o=found)
+    return render_template("admin/order.html", page="orders", o=found,
+                           history=admin_db.actions_for("order_ID", order_id))
 
 
 @admin_bp.post("/orders/<int:order_id>/cancel")
@@ -105,7 +118,7 @@ def cancel_order(order_id):
         if refunded:
             return f"Order #{order_id} cancelled and ${refunded:,.2f} refunded. The items are back in stock."
         return f"Order #{order_id} cancelled. Nothing had been paid, and the items are back in stock."
-    run(lambda: admin_db.cancel_order(order_id), message)
+    run(lambda: admin_db.cancel_order(me(), order_id), message)
     return redirect(url_for("admin.order", order_id=order_id))
 
 
@@ -128,19 +141,20 @@ def listing(product_id):
     if found is None:
         flash(f"Listing #{product_id} was not found.", "error")
         return redirect(url_for("admin.listings"))
-    return render_template("admin/listing.html", page="listings", l=found)
+    return render_template("admin/listing.html", page="listings", l=found,
+                           history=admin_db.actions_for("product_ID", product_id))
 
 
 @admin_bp.post("/listings/<int:product_id>/remove")
 def remove_listing(product_id):
-    run(lambda: admin_db.remove_listing(product_id),
+    run(lambda: admin_db.remove_listing(me(), product_id),
         f"Listing #{product_id} removed. Buyers can't see or buy it anymore.")
     return redirect(url_for("admin.listing", product_id=product_id))
 
 
 @admin_bp.post("/listings/<int:product_id>/restore")
 def restore_listing(product_id):
-    run(lambda: admin_db.restore_listing(product_id), f"Listing #{product_id} is back in the shop.")
+    run(lambda: admin_db.restore_listing(me(), product_id), f"Listing #{product_id} is back in the shop.")
     return redirect(url_for("admin.listing", product_id=product_id))
 
 
@@ -149,7 +163,8 @@ def restore_listing(product_id):
 @admin_bp.get("/categories")
 def categories():
     return render_template("admin/categories.html", page="categories",
-                           categories=admin_db.list_categories(), sales=admin_db.sales_by_category())
+                           categories=admin_db.list_categories(), sales=admin_db.sales_by_category(),
+                           history=admin_db.list_actions(kind="categories", limit=10))
 
 
 @admin_bp.post("/categories")
@@ -160,7 +175,7 @@ def change_category():
     messages = {"add": f'Category "{name}" added.',
                 "rename": f'Category renamed to "{name}".',
                 "delete": "Category deleted."}
-    run(lambda: admin_db.change_category(action, category_id, name),
+    run(lambda: admin_db.change_category(me(), action, category_id, name),
         messages.get(action, "Done."))
     return redirect(url_for("admin.categories"))
 
@@ -186,7 +201,18 @@ def account(role, account_id):
 
 @admin_bp.post("/<any(buyer, seller):role>s/<int:account_id>/delete")
 def delete_account(role, account_id):
-    if run(lambda: admin_db.delete_account(role, account_id),
+    if run(lambda: admin_db.delete_account(me(), role, account_id),
            f"{role.capitalize()} account #{account_id} deleted."):
         return redirect(url_for("admin.accounts", role=role))
     return redirect(url_for("admin.account", role=role, account_id=account_id))
+
+
+# ---------- Activity (admin_action log) ----------
+
+@admin_bp.get("/activity")
+def activity():
+    admin_id = request.args.get("admin", type=int)
+    kind = request.args.get("kind") if request.args.get("kind") in ("orders", "listings", "categories") else None
+    return render_template("admin/activity.html", page="activity", admin_filter=admin_id, kind=kind,
+                           admins=admin_db.admin_summary(),
+                           actions=admin_db.list_actions(admin_id, kind))

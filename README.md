@@ -383,6 +383,8 @@ Enter a seller ID, then use the menu: 1) Add listing 2) View my listings 3) Upda
 | Browser says "This site can't be reached" | The server isn't running | Start it again (step 6) and keep the Terminal open |
 | "Wrong seller ID / username or password" (or buyer) | Typo, or the password was changed during testing | Use `password-<ID>`, or reset the data (step 4) |
 | "Set ADMIN_PASSWORD in app/config.py first." | Your `config.py` is older than the admin page | Add the line `ADMIN_PASSWORD = "admin-4402"` to `app/config.py` and restart the app |
+| `Table 'resale_platform.admin' doesn't exist` (or `admin_action`) | Your database was created before these two tables were added | Reload the database (step 4): `schema.sql` then `data.sql` |
+| "Choose who you are." on the admin sign-in | No admin account was picked in the list | Pick Laura Bennett, Marcus Hill or Sofia Ramirez, then enter the password |
 | Old colors/design after an update | The browser cached the old CSS | Reload with Cmd + Shift + R (macOS) or Ctrl + F5 (Windows) |
 
 ### Regenerating the data (only if `data/generate_data.py` changes)

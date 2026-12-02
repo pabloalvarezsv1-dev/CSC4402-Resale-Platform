@@ -32,9 +32,9 @@ Task 9: Report part B (after Tasks 3–6)
 | 4. Seller interface + main menu ✅ (PR #16) | Pablo | Fri Nov 21 | 1 |
 | 5. Buyer interface ✅ (PR #18, sign-up added later) | Minh | Fri Nov 21 | 1, 4 (helper) |
 | 6. Admin interface ✅ (PR #23, multi-page admin added later) | Truong | Fri Nov 21 | 1, 4 (helper) |
-| 7. README + final test + ZIP 🟡 (ZIP built in `submission/`, tested from zero) | _ | Wed Nov 26 | 1–6 |
-| 8. Report part A 🟡 (draft in `report/Project_Report.txt`) | _ | Mon Nov 24 | — |
-| 9. Report part B + final PDF 🟡 (draft + screenshots; PDF still to build) | _ | Sat Nov 29 | 3–8 |
+| 7. README + final test + ZIP ✅ (rebuilt from the 11-table main, tested from zero) | _ | Wed Nov 26 | 1–6 |
+| 8. Report part A ✅ (`report/Project_Report.docx`) | _ | Mon Nov 24 | — |
+| 9. Report part B + final PDF ✅ (`report/Project_Report.pdf`, 8 pages) | _ | Sat Nov 29 | 3–8 |
 | Extra: listing photos + updated diagrams ✅ | _ | Dec 1 | 1, 4 |
 | **Submit on Gradescope** | everyone checks | **Sun Nov 30** | all |
 
@@ -44,7 +44,7 @@ Thanksgiving is Thu Nov 27: try to have the code finished before it.
 
 ## Task 1 — Database schema (`database/`)
 
-**Goal:** create the 10 tables in MySQL with all their constraints. Worth 3 points.
+**Goal:** create the 11 tables in MySQL with all their constraints. Worth 3 points.
 
 Steps:
 1. Create `database/schema.sql`. It starts with:
@@ -122,7 +122,7 @@ What was built:
 - `app/seller_ui.py` — command-line version (insert / view / update price / delete).
 - Input is validated in Python and errors show as red messages instead of crashing.
 
-**How to add Tasks 5 and 6:** follow [app/README.md](app/README.md#adding-the-buyer-task-5-or-admin-task-6-pages) — same pattern as the seller: `<role>_db.py` + `<role>_gui.py` + `templates/<role>/`, then two lines in `main.py`.
+**How to add Tasks 5 and 6:** follow [app/README.md](app/README.md#adding-a-page) — same pattern as the seller: `<role>_db.py` + `<role>_gui.py` + `templates/<role>/`, then two lines in `main.py`.
 
 ## Task 5 — Buyer interface (`app/buyer_db.py`, `app/buyer_gui.py`, `app/templates/buyer/`)
 
@@ -172,7 +172,7 @@ Done when:
 Steps:
 1. **Enterprise description** (2 pts): background of the resale platform, how it operates (sellers post, buyers order, payments, shipping, reviews), and why it needs a database (many users, thousands of items, keeping orders/payments consistent).
 2. **E-R diagram** (2.5 pts): insert `docs/ER_Diagram.pdf` (split into sub-diagrams if it is too small to read on the page) + one paragraph on the main relationships.
-3. **Relational schemas** (2 pts): the 10 schemas with a one-sentence explanation each (from `docs/relational_schemas.md`).
+3. **Relational schemas** (2 pts): the 11 schemas with a one-sentence explanation each (from `docs/relational_schemas.md`).
 
 ## Task 9 — Report part B + final PDF
 

@@ -181,6 +181,7 @@ CREATE TABLE review (
 -- ---------------------------------------------------------------------
 -- 9. listing_photo: photos a seller uploads for a listing
 --    The image files are in app/static/uploads/; only the name is stored.
+--    The sample data gives every listing one photo (data/sample_photos/).
 --    ON DELETE CASCADE: deleting a listing deletes its photo rows too.
 --    (The app also creates this table on startup if it's missing.)
 -- ---------------------------------------------------------------------

@@ -43,7 +43,7 @@ Code ZIP (12.5 pts)
  [x] 2. Data + generating script (3): data/generate_data.py writes
         database/data.sql (30 sellers, 50 buyers, 10 categories, 300
         listings, 150 orders, 165 payments, 92 shipments, 51 reviews,
-        3 admins, 17 admin actions).
+        3 admins, 17 admin actions, 300 listing photos).
         Verified: the script reproduces data.sql byte for byte.
  [x] 3. Five test queries in an executable file (2): queries/test_queries.sql.
         Verified: output matches queries/sample_output.txt exactly.
@@ -89,7 +89,9 @@ D. CHANGES MADE TODAY
   app/photos.py, templates/photos.html; photos on seller, buyer and admin
   pages. Uploads are checked by their real content (JPG, PNG, GIF, WebP),
   limited to 5 MB and 8 per listing, and saved with random names in
-  app/static/uploads/ (ignored by Git, not in the ZIP).
+  app/static/uploads/ (ignored by Git). Later: every listing got a sample
+  photo from data/sample_photos/ (70 Unsplash photos), copied into
+  uploads/ when the app starts.
 - New E-R and relational schema diagrams matching the real database (now 11 tables).
   The old ones showed admin/admin_action tables that don't exist, which a
   grader would notice ("the schema should map the E-R diagram").

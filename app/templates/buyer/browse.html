@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
+{% from "photos.html" import cover %}
 {% block title %}Shop · Resale Platform{% endblock %}
 
 {% block nav %}{% include "buyer/nav.html" %}{% endblock %}
@@ -73,6 +74,7 @@
   {% set suffix = " (" ~ it.condition ~ ")" %}
   {% set name = it.title[:-(suffix|length)] if it.title.endswith(suffix) else it.title %}
   <a class="product" href="{{ url_for('buyer.item_page', product_id=it.product_ID) }}">
+    {{ cover(it.photo, name) }}
     <span class="product-cat"><i class="dot c{{ color.get(it.category, 0) }}"></i>{{ it.category }}</span>
     <span class="product-title" title="{{ it.title }}">{{ name }}</span>
     <span class="product-price-row">
